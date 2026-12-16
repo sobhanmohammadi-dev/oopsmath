@@ -22,7 +22,6 @@ use shared::world::MobKind;
 
 use crate::mob::Mob;
 use crate::state::GameState;
-use crate::ui::menus::round_results::RoundResults;
 
 /// What each player of the server wears, by id; a player not here wears nothing.
 #[derive(Resource, Debug, Default, Clone, PartialEq)]
@@ -281,16 +280,12 @@ fn worn(id: Option<&String>) -> Option<&'static Cosmetic> {
 pub struct Worn {
     trail_from: HashMap<PlayerId, Vec3>,
     aura_wait: HashMap<PlayerId, f32>,
-    /// The results whose winners' auras flared.
-    flared: Option<Vec<String>>,
 }
 
-/// Leaves the trails of the players who move, raises their auras, and flares those of the
-/// winners when the results of a round come.
+/// Leaves the trails of the players who move and raises their auras.
 pub fn draw_player_cosmetics(
     time: Res<Time>,
     looks: Res<PlayerLooks>,
-    results: Option<Res<RoundResults>>,
     players: Query<(&Player, &GlobalTransform)>,
     mut state: Local<Worn>,
     mut motes: Motes,
@@ -298,18 +293,6 @@ pub fn draw_player_cosmetics(
 ) {
     let mut rng = rand::thread_rng();
     let dt = time.delta_secs();
-    let winners: Option<Vec<String>> = results.as_ref().and_then(|results| {
-        let view = results.0.as_ref()?;
-        Some(
-            view.rows
-                .iter()
-                .filter(|row| row.placement == 1)
-                .map(|row| row.name.clone())
-                .collect(),
-        )
-    });
-    let flare = winners.is_some() && winners != state.flared;
-    state.flared = winners.clone();
     for (player, transform) in &players {
         let feet = transform.translation() - player.gravity.to_world(Vec3::Y * PLAYER_HEIGHT / 2.0);
         let Some(look) = looks.0.get(&player.id) else {
@@ -328,15 +311,11 @@ pub fn draw_player_cosmetics(
             }
         }
         if let Some(aura) = worn(look.aura.as_ref()) {
-            let won = flare
-                && winners
-                    .as_ref()
-                    .is_some_and(|names| names.contains(&player.name));
             let wait = state.aura_wait.entry(player.id).or_insert(0.0);
             *wait -= dt;
-            if won || *wait <= 0.0 {
+            if *wait <= 0.0 {
                 *wait = AURA_PERIOD;
-                for spec in aura_motes(aura, feet, won, &mut rng) {
+                for spec in aura_motes(aura, feet, false, &mut rng) {
                     motes.spawn(&mut commands, spec, None);
                 }
             }

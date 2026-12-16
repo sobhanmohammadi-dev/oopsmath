@@ -4,23 +4,17 @@
 
 // Reading the `RenderDevice` resource overflows the default limit of the trait solver (benches)
 #![recursion_limit = "256"]
-mod account;
 mod app;
 mod audio;
-mod bench;
 #[cfg(feature = "brp")]
 mod brp;
 mod camera;
-mod cloud;
 mod constants;
 mod dropped_items;
-#[cfg(test)]
-mod e2e;
 pub mod features;
 #[cfg(feature = "dev")]
 mod file_watch;
 mod frame_work;
-mod friends;
 mod game;
 #[cfg(feature = "hot")]
 mod hot;
@@ -73,7 +67,6 @@ use bevy_inspector_egui::{
 };
 use clap::Parser;
 use constants::{TEXTURE_PATH_BASE, TEXTURE_PATH_CUSTOM};
-use rustcraft_protocol::{check_hub_url, DEFAULT_HUB};
 use shared::get_game_folder_paths;
 use std::path::{Path, PathBuf};
 #[cfg(debug_assertions)]
@@ -99,58 +92,8 @@ struct Args {
     )]
     assets_folder_path: Option<String>,
 
-    #[arg(
-        short,
-        long,
-        help = "Player name for this run, instead of the account's, to test servers of your own without one"
-    )]
+    #[arg(short, long, help = "Player name for this run")]
     player_name: Option<String>,
-
-    #[arg(
-        long,
-        default_value = DEFAULT_HUB,
-        value_parser = check_hub_url,
-        help = "The hub that accounts are made on and logged in to: https://, or http:// on this computer only"
-    )]
-    hub: String,
-
-    #[arg(
-        long,
-        value_name = "GAME",
-        help = "Opens a game of the official network on the bench, without the hub: the network pack GAME (games/GAME, data/network/GAME in a release), whose mod is swapped in at each build (docs/MINIGAMES.md, \"The bench\"); or, for a pack of the content (abyss), a new world of it, in Creative at the rim of its place; or, for vehicles, every vehicle of the game at the spawn of a new world, with the Space"
-    )]
-    bench: Option<String>,
-
-    #[arg(
-        long,
-        value_name = "ADDRESS",
-        conflicts_with = "bench",
-        help = "Joins the server at ADDRESS (ip:port) at once, as `just bench GAME N` does for each of its clients"
-    )]
-    join: Option<std::net::SocketAddr>,
-
-    #[arg(
-        long,
-        conflicts_with_all = ["bench", "join"],
-        help = "Joins the official server at once, with the account logged in, as the launcher's installation of the official server does"
-    )]
-    official: bool,
-
-    #[arg(
-        long,
-        value_name = "ACCOUNT",
-        conflicts_with_all = ["bench", "join", "official"],
-        help = "Joins the friend whose account id is ACCOUNT at once, as the Join button of the friends panel does, with the account logged in: the launcher's button to join a friend starts the game so"
-    )]
-    join_friend: Option<uuid::Uuid>,
-
-    #[arg(
-        long,
-        value_name = "NAME",
-        requires = "join_friend",
-        help = "The name of the friend of --join-friend, for the messages of the join (its account id when not given)"
-    )]
-    join_friend_name: Option<String>,
 
     #[arg(
         long,
@@ -202,20 +145,10 @@ pub fn run() -> AppExit {
         }
     }
 
-    // before all that may fail: a crash of the start is reported too
-    #[cfg(not(target_arch = "wasm32"))]
-    if !perf_probe::enabled() {
-        perf_report::telemetry::run::start(&game_folder_paths, &args.hub);
-    }
-
     // Bevy makes the span of a system when the system is added: the report's timing of the
-    // systems (`perf_report::systems`), which telemetry sends too, is decided before any plugin
+    // systems (`perf_report::systems`) is decided before any plugin
     let video = world::rendering::render_distance::load_video_settings(&game_folder_paths).3;
     let report_on = video.perf_data;
-    if !web::IS_WEB {
-        // kept now, for the report of a crash of the start to go
-        rc_telemetry::consent::Consent::of_game(&game_folder_paths.game_folder_path, report_on);
-    }
     let spans_wanted = report_on || perf_report::forced() || perf_probe::enabled();
     perf_report::systems::want_spans(spans_wanted);
 
@@ -246,8 +179,6 @@ pub fn run() -> AppExit {
     app.insert_resource(bevy::render::error_handler::RenderErrorHandler(
         |_, _, _| bevy::render::error_handler::RenderErrorPolicy::Ignore,
     ));
-    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
-    app.insert_resource(perf_report::telemetry::run::render_error_handler());
     // before the `AssetPlugin`
     #[cfg(target_arch = "wasm32")]
     web::register_pack_source(&mut app);
@@ -283,18 +214,9 @@ pub fn run() -> AppExit {
         Err(err) => {
             let reason = format!("The content files cannot be read: {err}");
             error!("{reason}");
-            #[cfg(not(target_arch = "wasm32"))]
-            perf_report::telemetry::run::ends(
-                rustcraft_protocol::telemetry::Outcome::Error,
-                &reason,
-            );
             return AppExit::error();
         }
     }
-
-    // `--bench abyss` names the world of the pack
-    let bench =
-        (args.bench).map(|name| bench::bench_id(&game_folder_paths.assets_folder_path, &name));
 
     #[cfg(debug_assertions)]
     add_debug_inspector(&mut app);
@@ -304,24 +226,8 @@ pub fn run() -> AppExit {
             game_folder_paths,
             texture_path: texture_path.to_string(),
             player_name: args.player_name,
-            hub: args.hub,
         },
     );
-    if let Some(game) = bench {
-        app.insert_resource(bench::BenchAutostart(game));
-    }
-    if let Some(address) = args.join {
-        app.insert_resource(bench::JoinAtStart(address));
-    }
-    if args.official {
-        app.insert_resource(bench::JoinOfficialAtStart);
-    }
-    if let Some(account) = args.join_friend {
-        app.insert_resource(bench::JoinFriendAtStart {
-            account,
-            name: args.join_friend_name,
-        });
-    }
     if args.touch {
         input::touch::force_touch(&mut app);
     }
@@ -336,10 +242,7 @@ pub fn run() -> AppExit {
     }
     #[cfg(target_arch = "wasm32")]
     app.add_plugins(web::plugin);
-    let exit = app.run();
-    #[cfg(not(target_arch = "wasm32"))]
-    perf_report::telemetry::run::ended(&exit);
-    exit
+    app.run()
 }
 
 /// The layers of the log: the lines the performance report keeps (`perf_report::log`), and
@@ -347,8 +250,6 @@ pub fn run() -> AppExit {
 fn log_layers(app: &mut App) -> Option<bevy::log::BoxedLayer> {
     #[allow(unused_mut)]
     let mut layers = vec![perf_report::log::layer()];
-    #[cfg(not(target_arch = "wasm32"))]
-    layers.push(perf_report::telemetry::run::layer());
     #[cfg(feature = "hot")]
     layers.extend(hot::patched_systems_layer(app));
     let _ = app;
@@ -520,44 +421,6 @@ fn add_debug_inspector(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_official_server_is_joined_alone_never_with_another_start() {
-        let parse = |args: &[&str]| {
-            Args::try_parse_from(std::iter::once("rustcraft").chain(args.iter().copied()))
-        };
-        assert!(parse(&["--official"]).unwrap().official);
-        assert!(parse(&["--official", "--join", "127.0.0.1:8000"]).is_err());
-        assert!(parse(&["--official", "--bench", "arena"]).is_err());
-    }
-
-    #[test]
-    fn a_friend_is_joined_by_account_id_alone_never_with_another_start() {
-        let parse = |args: &[&str]| {
-            Args::try_parse_from(std::iter::once("rustcraft").chain(args.iter().copied()))
-        };
-        let account = uuid::Uuid::new_v4().to_string();
-        let args = parse(&["--join-friend", &account]).unwrap();
-        assert_eq!(
-            args.join_friend.map(|id| id.to_string()),
-            Some(account.clone())
-        );
-        assert_eq!(args.join_friend_name, None);
-        let named = parse(&["--join-friend", &account, "--join-friend-name", "Alex"]).unwrap();
-        assert_eq!(named.join_friend_name.as_deref(), Some("Alex"));
-        // a name alone, or an id that is not one, joins nobody
-        assert!(parse(&["--join-friend-name", "Alex"]).is_err());
-        assert!(parse(&["--join-friend", "not-an-account"]).is_err());
-        for other in [
-            &["--official"][..],
-            &["--join", "127.0.0.1:8000"],
-            &["--bench", "arena"],
-        ] {
-            let mut args = vec!["--join-friend", account.as_str()];
-            args.extend_from_slice(other);
-            assert!(parse(&args).is_err(), "--join-friend with {other:?}");
-        }
-    }
 
     #[test]
     fn the_data_folder_next_to_the_binaries_is_used() {

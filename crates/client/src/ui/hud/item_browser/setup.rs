@@ -8,18 +8,16 @@ use bevy::{
 };
 use shared::world::{ItemCategory, ItemId};
 
-use super::catalog::{catalog, category_detail, pack_label, CatalogItems, NO_MATCH_HINT};
+use super::catalog::{catalog, category_detail, CatalogItems, NO_MATCH_HINT};
 use super::creative::{TRASH_HINT, TRASH_LABEL};
 use super::display::browser_shown;
 use super::layout::BrowserLayout;
-use super::recipes::item_keys_hint;
 use super::{
-    choose_category, clear_or_leave_search, cycle_pack, open_drawer, search_arrow_down,
-    spawn_recipe_panel, submit_search, toggle_craftable, BookmarkBar, BookmarkRow, BookmarkSlot,
-    BrowserTitle, CatalogGrid, CatalogList, CatalogPart, CatalogSlot, CategoryChip, CraftableChip,
-    CraftableDot, DrawerHandle, ItemBrowser, ItemBrowserState, ItemCount, ItemSearchField,
-    ModeFooter, NoMatch, NoMatchHint, NoMatchMessage, PackChip, RecentBar, RecentRow, RecentSlot,
-    TrashSlot, ITEM_BROWSER_TITLE, SEARCH_LABEL,
+    choose_category, clear_or_leave_search, open_drawer, search_arrow_down, submit_search,
+    BookmarkBar, BookmarkRow, BookmarkSlot, BrowserTitle, CatalogGrid, CatalogList, CatalogPart,
+    CatalogSlot, CategoryChip, DrawerHandle, ItemBrowser, ItemBrowserState, ItemCount,
+    ItemSearchField, ModeFooter, NoMatch, NoMatchHint, NoMatchMessage, TrashSlot,
+    ITEM_BROWSER_TITLE, SEARCH_LABEL,
 };
 use crate::ui::assets::{load_font, MONO_FONT_PATH};
 use crate::ui::hud::{item_name, HudBottom, InventoryRoot};
@@ -31,17 +29,11 @@ use crate::ui::widgets::safe_area::KeepClear;
 use crate::ui::widgets::slot::{slot, SlotIcon, SLOT_SIZE};
 use crate::ui::widgets::text_field::{set_text, spawn_text_field, TextField};
 use crate::ui::widgets::tooltip::Tooltip;
-use crate::world::content::ContentGeneration;
-use crate::world::{AtlasWrapper, MaterialResource, TexturesRebuilt};
+use crate::world::{AtlasWrapper, MaterialResource};
 
 /// The most characters the search field takes.
 const SEARCH_MAX_CHARACTERS: usize = 32;
-/// The label of the chip keeping the items craftable now.
-pub const CRAFTABLE_CHIP: &str = "browser.craftable";
-/// The side of the dot of a craftable item, its border included.
-const DOT_SIZE: f32 = 8.0;
-/// The room above and below the label of a chip; beside it, `theme::space_xs()`, so that the chips
-/// take three rows in four columns.
+/// The room above and below the label of a chip.
 const CHIP_PADDING_Y: f32 = 2.0;
 /// The width of the handle of the drawer.
 const HANDLE_WIDTH: f32 = 34.0;
@@ -62,8 +54,7 @@ fn label(text: &str, font: &Handle<Font>, size: f32, color: Color) -> impl Bundl
     )
 }
 
-/// A text to read in the browser (a name, a note, a hint), in the text font: the
-/// titles, the chips and the figures keep the display font of `label`.
+/// A text to read in the browser, in the text font.
 fn prose(text: &str, font: &Handle<Font>, size: f32, color: Color) -> impl Bundle {
     (
         Text::new(text),
@@ -99,9 +90,8 @@ pub fn setup_item_browser(
         .spawn((
             ItemBrowser,
             KeepClear::Anchored,
-            // the role before the label: the label's default node must not win
             AccessibilityNode(accesskit::Node::new(Role::Group)),
-            AccessibleLabel::new(crate::i18n::tr(ITEM_BROWSER_TITLE)),
+            AccessibleLabel::new(tr(ITEM_BROWSER_TITLE)),
             Node {
                 position_type: PositionType::Absolute,
                 top: px(theme::space_l()),
@@ -115,9 +105,7 @@ pub fn setup_item_browser(
             },
             BackgroundColor(theme::panel()),
             theme::panel_border(),
-            // A click outside it closes the drawer
             Hovered::default(),
-            // The arrows move between its chips and its slots as they lie
             ArrowNav,
             Visibility::Hidden,
             ChildOf(*bottom),
@@ -136,7 +124,7 @@ pub fn setup_item_browser(
             (
                 BrowserTitle,
                 label(
-                    crate::i18n::tr(ITEM_BROWSER_TITLE),
+                    tr(ITEM_BROWSER_TITLE),
                     &font,
                     theme::font_l(),
                     theme::text()
@@ -148,18 +136,14 @@ pub fn setup_item_browser(
 
     spawn_handle(&mut commands, *bottom, &font, &glyph_font);
     spawn_search_field(&mut commands, panel, &state, &font, &glyph_font);
-    spawn_chips(&mut commands, panel, &state, &font);
+    spawn_chips(&mut commands, panel, &font);
     spawn_bookmark_bar(&mut commands, panel, &font);
-    spawn_recent_bar(&mut commands, panel, &font);
     spawn_grid(&mut commands, panel, &font);
-    spawn_recipe_panel(&mut commands, panel, atlas, &font, &glyph_font);
-
     spawn_footer(&mut commands, panel, &font, &glyph_font);
+    let _ = atlas;
 }
 
-/// The footer: in Survival the gestures of the catalog, where a click opens the recipes, and A,
-/// which bookmarks; in
-/// Creative the trash, beside what it is for.
+/// The footer: in Creative the trash, with its hint; in Survival just the bookmark key.
 fn spawn_footer(
     commands: &mut Commands,
     panel: Entity,
@@ -179,7 +163,7 @@ fn spawn_footer(
             ChildOf(panel),
         ))
         .id();
-    let row = commands
+    let survival = commands
         .spawn((
             ModeFooter(true),
             Node {
@@ -193,29 +177,19 @@ fn spawn_footer(
             ChildOf(footer),
         ))
         .id();
-    for (index, (key, action)) in [
-        ("LMB", "browser.footer.recipes"),
-        ("RMB", "browser.footer.uses"),
-        ("A", "browser.footer.bookmark"),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        if index > 0 {
-            commands.spawn((
-                Node {
-                    width: px(theme::space_s()),
-                    ..default()
-                },
-                ChildOf(row),
-            ));
-        }
-        commands.spawn((key_cap(key, font.clone(), glyph_font.clone()), ChildOf(row)));
-        commands.spawn((
-            prose(tr(action), font, theme::font_s(), theme::muted()),
-            ChildOf(row),
-        ));
-    }
+    commands.spawn((
+        key_cap("A", font.clone(), glyph_font.clone()),
+        ChildOf(survival),
+    ));
+    commands.spawn((
+        prose(
+            tr("browser.footer.bookmark"),
+            font,
+            theme::font_s(),
+            theme::muted(),
+        ),
+        ChildOf(survival),
+    ));
 
     let creative = commands
         .spawn((
@@ -233,12 +207,7 @@ fn spawn_footer(
     commands
         .spawn((
             TrashSlot,
-            slot(
-                crate::i18n::tr(TRASH_LABEL),
-                None,
-                ImageNode::default(),
-                font.clone(),
-            ),
+            slot(tr(TRASH_LABEL), None, ImageNode::default(), font.clone()),
             ChildOf(creative),
         ))
         .with_child((
@@ -249,18 +218,12 @@ fn spawn_footer(
             },
         ));
     commands.spawn((
-        prose(
-            crate::i18n::tr(TRASH_HINT),
-            font,
-            theme::font_s(),
-            theme::muted(),
-        ),
+        prose(tr(TRASH_HINT), font, theme::font_s(), theme::muted()),
         ChildOf(creative),
     ));
 }
 
-/// The handle of the drawer, at mid-height of the right edge: a `B` key cap over the title of the
-/// browser, turned a quarter to read downwards. Shown by `show_item_browser`.
+/// The handle of the drawer, at mid-height of the right edge.
 fn spawn_handle(
     commands: &mut Commands,
     bottom: Entity,
@@ -270,9 +233,8 @@ fn spawn_handle(
     commands
         .spawn((
             DrawerHandle,
-            // the widget before the label: its `Role::Button` must win over the label's node
             UiButton,
-            AccessibleLabel::new(crate::i18n::tr(ITEM_BROWSER_TITLE)),
+            AccessibleLabel::new(tr(ITEM_BROWSER_TITLE)),
             TabIndex(-1),
             FocusRing,
             Hovered::default(),
@@ -285,7 +247,6 @@ fn spawn_handle(
                 align_items: AlignItems::Center,
                 row_gap: px(theme::space_s()),
                 padding: UiRect::vertical(px(theme::space_s())),
-                // against the edge of the window: no bevel on that side
                 border: UiRect {
                     left: px(theme::bevel_width()),
                     right: px(0),
@@ -309,12 +270,7 @@ fn spawn_handle(
                     },
                     Pickable::IGNORE,
                     children![(
-                        label(
-                            crate::i18n::tr(ITEM_BROWSER_TITLE),
-                            font,
-                            theme::font_s(),
-                            theme::text()
-                        ),
+                        label(tr(ITEM_BROWSER_TITLE), font, theme::font_s(), theme::text()),
                         Node {
                             position_type: PositionType::Absolute,
                             left: percent(50),
@@ -344,8 +300,8 @@ fn spawn_search_field(
     let field = spawn_text_field(
         commands,
         &TextField {
-            label: crate::i18n::tr(SEARCH_LABEL),
-            placeholder: crate::i18n::tr(SEARCH_LABEL),
+            label: tr(SEARCH_LABEL),
+            placeholder: tr(SEARCH_LABEL),
             max_characters: Some(SEARCH_MAX_CHARACTERS),
             font: crate::ui::fonts::TEXT_FONT,
             font_size: theme::font_s(),
@@ -355,7 +311,6 @@ fn spawn_search_field(
     commands
         .entity(field.root)
         .insert((CatalogPart, ChildOf(panel)));
-    // the cap at the right end: the placeholder sits at the left of the field
     commands
         .entity(field.frame)
         .entry::<Node>()
@@ -380,17 +335,9 @@ fn spawn_search_field(
 
 /// The label of the bookmarks, and of their row.
 pub const BOOKMARKS_LABEL: &str = "browser.bookmarks";
-/// The label of the recent crafts, and of their row.
-pub const RECENT_LABEL: &str = "browser.recent";
 
-/// The category chips, All first, then Craftable, then the pack chip showing the pack of `state`:
-/// they wrap, so that every one is in view.
-fn spawn_chips(
-    commands: &mut Commands,
-    panel: Entity,
-    state: &ItemBrowserState,
-    font: &Handle<Font>,
-) {
+/// The category chips, All first, then each category in order.
+fn spawn_chips(commands: &mut Commands, panel: Entity, font: &Handle<Font>) {
     let row = commands
         .spawn((
             AccessibilityNode(accesskit::Node::new(Role::Toolbar)),
@@ -411,7 +358,6 @@ fn spawn_chips(
         let name = category.map_or(tr("browser.all"), crate::i18n::category_name);
         commands
             .spawn((
-                // the widget before the label: its `Role::Button` must win over the label's node
                 UiButton,
                 AccessibleLabel::new(name),
                 CategoryChip(category),
@@ -431,58 +377,9 @@ fn spawn_chips(
             ))
             .observe(choose_category);
     }
-    commands
-        .spawn((
-            // the widget before the label: its `Role::Button` must win over the label's node
-            UiButton,
-            AccessibleLabel::new(crate::i18n::tr(CRAFTABLE_CHIP)),
-            CraftableChip,
-            TabIndex(0),
-            FocusRing,
-            Hovered::default(),
-            Node {
-                flex_shrink: 0.0,
-                padding: UiRect::axes(px(theme::space_xs()), px(CHIP_PADDING_Y)),
-                border: UiRect::all(px(theme::bevel_width())),
-                ..default()
-            },
-            BackgroundColor(theme::raise()),
-            theme::panel_border(),
-            ChildOf(row),
-            children![label(
-                crate::i18n::tr(CRAFTABLE_CHIP),
-                font,
-                theme::font_s(),
-                theme::muted()
-            )],
-        ))
-        .observe(toggle_craftable);
-    let pack = pack_label(state.pack.as_deref());
-    commands
-        .spawn((
-            // the widget before the label: its `Role::Button` must win over the label's node
-            UiButton,
-            AccessibleLabel::new(pack.clone()),
-            PackChip,
-            TabIndex(0),
-            FocusRing,
-            Hovered::default(),
-            Node {
-                flex_shrink: 0.0,
-                padding: UiRect::axes(px(theme::space_xs()), px(CHIP_PADDING_Y)),
-                border: UiRect::all(px(theme::bevel_width())),
-                ..default()
-            },
-            BackgroundColor(theme::raise()),
-            theme::panel_border(),
-            ChildOf(row),
-            children![label(&pack, font, theme::font_s(), theme::muted())],
-        ))
-        .observe(cycle_pack);
 }
 
-/// The slot of `item` in the catalog, in `parent`: the grid or the row of bookmarks. Its tooltip
-/// and the dot of an item craftable now are kept up to date by `mark_craftable_items`.
+/// The slot of `item` in the catalog, in `parent`: the grid or the row of bookmarks.
 pub(super) fn spawn_catalog_slot(
     commands: &mut Commands,
     parent: Entity,
@@ -501,46 +398,18 @@ pub(super) fn spawn_catalog_slot(
                     .to_string(),
                 detail: category_detail(item),
                 note: String::new(),
-                hint: item_keys_hint(false),
+                hint: String::new(),
             },
             slot(&name, None, icon(atlas, item), font.clone()),
             ChildOf(parent),
         ))
-        // after the icon and the count: drawn over them
-        .with_child((
-            CraftableDot,
-            Node {
-                display: Display::None,
-                position_type: PositionType::Absolute,
-                top: px(1),
-                right: px(1),
-                width: px(DOT_SIZE),
-                height: px(DOT_SIZE),
-                border: UiRect::all(px(1)),
-                ..default()
-            },
-            BackgroundColor(theme::ok()),
-            BorderColor::all(theme::bevel_lo()),
-            Pickable::IGNORE,
-        ))
         .id()
 }
 
-/// The most slots of the catalog made in a frame: making all of them at once as the browser opens
-/// takes some 45 ms (spawning, then laying out and measuring their nodes).
+/// The most slots of the catalog made in a frame.
 const SLOTS_PER_FRAME: usize = 48;
 
-/// Gives the catalog a slot per item while the browser shows, and none while it is hidden: the
-/// slots are some 3600 UI nodes, which Bevy lays out at every frame even hidden (2.2 ms of the
-/// main thread a frame, measured in game). They come as the browser opens, `SLOTS_PER_FRAME` a
-/// frame in the order of the catalog, the first rows first, before the systems that fill and
-/// filter them run (`Added<CatalogSlot>`).
-///
-/// While it shows, the catalog gets a slot for each item the content gained, as the item of a
-/// block only the content files define, read again while the game runs, after the others; and
-/// the slots of the items only the files define their icons again, whose textures may have been
-/// loaded since (`TexturesRebuilt`). The items are those of `CatalogItems` when there is one, as
-/// in the goldens.
+/// Gives the catalog a slot per item while the browser shows, and none while it is hidden.
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub fn keep_catalog_slots(
     mut commands: Commands,
@@ -549,19 +418,14 @@ pub fn keep_catalog_slots(
     layout: Res<BrowserLayout>,
     state: Res<ItemBrowserState>,
     inventory_root: Query<&Visibility, With<InventoryRoot>>,
-    content: Res<ContentGeneration>,
-    mut rebuilt: MessageReader<TexturesRebuilt>,
     mut done: Local<Option<bool>>,
     grid: Single<Entity, With<CatalogGrid>>,
-    slots: Query<(Entity, &CatalogSlot, &Children), (Without<BookmarkSlot>, Without<RecentSlot>)>,
-    mut icons: Query<&mut ImageNode, With<SlotIcon>>,
+    slots: Query<(Entity, &CatalogSlot), (Without<BookmarkSlot>,)>,
     fixed: Option<Res<CatalogItems>>,
 ) {
     let open = matches!(inventory_root.single(), Ok(&Visibility::Visible));
     let shown = browser_shown(open, &layout, &state);
-    let textures = rebuilt.read().count() > 0;
-    // `Some(false)` once emptied while hidden, `Some(true)` once full while shown
-    if *done == Some(shown) && !content.is_changed() && !textures {
+    if *done == Some(shown) {
         return;
     }
     if !shown {
@@ -574,18 +438,7 @@ pub fn keep_catalog_slots(
     let Some(atlas) = materials.items.as_ref() else {
         return;
     };
-    let mut listed = HashSet::new();
-    for (_, slot, children) in &slots {
-        listed.insert(slot.0);
-        if !textures || slot.0.index() < ItemId::ENGINE.len() {
-            continue;
-        }
-        for child in children.iter() {
-            if let Ok(mut icon) = icons.get_mut(child) {
-                icon.texture_atlas = atlas.sprite(&format!("{:?}", slot.0));
-            }
-        }
-    }
+    let listed: HashSet<ItemId> = slots.iter().map(|(_, slot)| slot.0).collect();
     let font = load_font(&asset_server);
     let items = fixed.map_or_else(catalog, |fixed| fixed.0.clone());
     let missing: Vec<ItemId> = items
@@ -598,42 +451,11 @@ pub fn keep_catalog_slots(
     *done = Some(missing.len() <= SLOTS_PER_FRAME);
 }
 
-/// The bookmarks, hidden until there is one: a label over a row of slots, which wraps as the
-/// chips do. `show_shelf` fills the row.
+/// The bookmarks, hidden until there is one.
 fn spawn_bookmark_bar(commands: &mut Commands, panel: Entity, font: &Handle<Font>) {
-    spawn_shelf_bar(
-        commands,
-        panel,
-        font,
-        crate::i18n::tr(BOOKMARKS_LABEL),
-        BookmarkBar,
-        BookmarkRow,
-    );
-}
-
-/// The recent crafts, under the bookmarks, hidden until there is one, as the bookmarks.
-fn spawn_recent_bar(commands: &mut Commands, panel: Entity, font: &Handle<Font>) {
-    spawn_shelf_bar(
-        commands,
-        panel,
-        font,
-        crate::i18n::tr(RECENT_LABEL),
-        RecentBar,
-        RecentRow,
-    );
-}
-
-/// A shelf of the catalog named `name`, hidden: `bar`, a label over `row`, which wraps.
-fn spawn_shelf_bar(
-    commands: &mut Commands,
-    panel: Entity,
-    font: &Handle<Font>,
-    name: &'static str,
-    bar: impl Component,
-    row: impl Component,
-) {
+    let name = tr(BOOKMARKS_LABEL);
     commands.spawn((
-        bar,
+        BookmarkBar,
         Node {
             display: Display::None,
             flex_shrink: 0.0,
@@ -645,15 +467,13 @@ fn spawn_shelf_bar(
         children![
             prose(name, font, theme::font_s(), theme::muted()),
             (
-                row,
-                // the role before the label: the label's default node must not win
+                BookmarkRow,
                 AccessibilityNode(accesskit::Node::new(Role::Grid)),
                 AccessibleLabel::new(name),
                 Node {
                     flex_wrap: FlexWrap::Wrap,
                     column_gap: px(theme::space_xs()),
                     row_gap: px(theme::space_xs()),
-                    // under the grid's columns, which leave room for the focus ring
                     padding: UiRect::horizontal(px(ring_room())),
                     ..default()
                 },
@@ -662,15 +482,13 @@ fn spawn_shelf_bar(
     ));
 }
 
-/// The scrolling grid of the catalog, and what it says when nothing matches. The slots come
-/// while the browser shows (`keep_catalog_slots`).
+/// The scrolling grid of the catalog, and what it says when nothing matches.
 fn spawn_grid(commands: &mut Commands, panel: Entity, font: &Handle<Font>) {
     let ScrollListParts { frame, well, list } =
         spawn_scroll_list(commands, WheelStep::Px(SLOT_SIZE + theme::space_xs()));
     commands
         .entity(frame)
         .insert((CatalogPart, CatalogList, Hovered::default(), ChildOf(panel)));
-    // the slots sit on the panel, as in the inventory: no well around them
     commands
         .entity(well)
         .insert((BackgroundColor(Color::NONE), BorderColor::all(Color::NONE)));
@@ -681,7 +499,7 @@ fn spawn_grid(commands: &mut Commands, panel: Entity, font: &Handle<Font>) {
     commands.spawn((
         CatalogGrid,
         AccessibilityNode(accesskit::Node::new(Role::Grid)),
-        AccessibleLabel::new(crate::i18n::tr(ITEM_BROWSER_TITLE)),
+        AccessibleLabel::new(tr(ITEM_BROWSER_TITLE)),
         Node {
             display: Display::Grid,
             grid_template_columns: RepeatedGridTrack::px(1, SLOT_SIZE),
@@ -709,12 +527,7 @@ fn spawn_grid(commands: &mut Commands, panel: Entity, font: &Handle<Font>) {
             ),
             (
                 NoMatchHint,
-                prose(
-                    crate::i18n::tr(NO_MATCH_HINT),
-                    font,
-                    theme::font_s(),
-                    theme::muted()
-                )
+                prose(tr(NO_MATCH_HINT), font, theme::font_s(), theme::muted())
             ),
         ],
     ));

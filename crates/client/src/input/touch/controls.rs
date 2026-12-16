@@ -33,7 +33,6 @@ use crate::camera::{CameraController, ViewSettings};
 use crate::constants::MAX_HOTBAR_SLOTS;
 use crate::input::data::GameAction;
 use crate::state::{GameState, KeyMap};
-use crate::ui::hud::active_accessory::ActiveAccessorySlot;
 use crate::ui::hud::hotbar::HOTBAR_KEYS;
 use crate::ui::hud::minimap::MinimapRoot;
 use crate::ui::hud::{InventoryCell, UIMode};
@@ -315,16 +314,6 @@ pub(super) struct Targets<'w, 's> {
             &'static InheritedVisibility,
         ),
     >,
-    accessory: Query<
-        'w,
-        's,
-        (
-            &'static ComputedNode,
-            &'static UiGlobalTransform,
-            &'static InheritedVisibility,
-        ),
-        With<ActiveAccessorySlot>,
-    >,
     minimap: Query<
         'w,
         's,
@@ -395,12 +384,6 @@ impl Targets<'_, '_> {
             .iter()
             .find(|(_, node, transform, visible)| holds((node, transform, visible), point))
             .map(|(kind, ..)| *kind)
-            .or_else(|| {
-                self.accessory
-                    .iter()
-                    .any(|node| holds(node, point))
-                    .then_some(TouchButton::Accessory)
-            })
             .or_else(|| {
                 self.minimap
                     .iter()

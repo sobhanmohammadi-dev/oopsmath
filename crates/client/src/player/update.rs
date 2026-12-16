@@ -854,7 +854,6 @@ mod tests {
                 username: None,
                 session_token: Some(PLAYER_ID),
                 state: TargetServerState::FullyReady,
-                connect_token: None,
             })
             .add_message::<crate::world::BlockChanged>()
             .add_systems(Update, update_players_system);
@@ -2389,7 +2388,6 @@ mod tests {
                     username: None,
                     session_token: Some(PLAYER_ID),
                     state: TargetServerState::FullyReady,
-                    connect_token: None,
                 })
                 .add_systems(PreUpdate, (pre_input_update_system, scripted_clock).chain())
                 // the keys of a frame without a step are for the next one

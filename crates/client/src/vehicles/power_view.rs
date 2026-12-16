@@ -37,7 +37,6 @@ use crate::state::{GameSet, GameState, KeyMap};
 use crate::ui::hud::corner::TopLeftColumn;
 use crate::ui::hud::debug::setup::{card, debug_line, row, Fonts};
 use crate::ui::hud::inventory::bound_key;
-use crate::ui::hud::party::spawn_party_panel;
 use crate::ui::hud::{SpawnHud, UIMode};
 use crate::ui::theme;
 use crate::world::power::meter::{energy_of, power, share, status_colour};
@@ -156,7 +155,7 @@ pub(super) fn power_view_plugin(app: &mut App) {
     embed_shader!(app, "holo.wgsl");
     app.add_plugins(MaterialPlugin::<HoloMaterial>::default())
         .init_resource::<PowerView>()
-        .add_systems(SpawnHud, spawn_card.after(spawn_party_panel))
+        .add_systems(SpawnHud, spawn_card)
         .add_systems(OnExit(GameState::Game), |mut view: ResMut<PowerView>| {
             *view = PowerView::default();
         })

@@ -1,31 +1,15 @@
-pub mod account;
 pub mod background;
-pub mod bench;
 pub mod connect_error;
 pub mod connecting;
 pub mod death;
-pub mod friends;
-pub mod game_night;
-pub mod gantry;
 pub mod home;
-pub mod hub_update;
 pub mod journal;
-pub mod link;
-pub mod multi;
-pub mod packs;
 pub mod panorama;
 pub mod pause;
-pub mod profile;
 pub mod progress;
-pub mod replays;
-pub mod round_results;
-pub mod rules;
-pub mod servers;
 pub mod settings;
-pub mod shop;
 pub mod skins;
 pub mod solo;
-pub mod workshop;
 pub mod worlds;
 
 use bevy::prelude::*;
@@ -51,25 +35,13 @@ use crate::ui::widgets::text_field::text_field_focused;
 pub enum MenuState {
     Main,
     Solo,
-    Multi,
-    /// The Hosted worlds tab of the Multiplayer screen.
-    Hosted,
     Settings,
     /// The error card of a session that failed.
     ConnectError,
-    /// The update of the hub an admin started from the error card (`hub_update`).
-    HubUpdate,
     /// The skins, and the preview of the chosen one.
     Skins,
-    /// The games of the official network this computer can play (`crate::bench`).
-    Bench,
-    /// The packs and the official modules: those installed, from the main menu, or those of a
-    /// world, from the Singleplayer screen (`packs`, `packs::PacksScreenContext`).
-    Packs,
-    /// The making of a new world: its experience, its packs and its rules (`solo::new_world`).
+    /// The making of a new world: its name (`solo::new_world`).
     NewWorld,
-    /// The replays saved to the game folder (`replays`).
-    Replays,
     #[default]
     Disabled,
 }
@@ -77,17 +49,7 @@ pub enum MenuState {
 pub fn menu_plugin(app: &mut App) {
     app.init_state::<MenuState>()
         // a session that failed after a transfer goes back to its lobby before a screen opens
-        .add_systems(
-            OnEnter(GameState::Menu),
-            (
-                crate::network::transfer::retry_the_lobby,
-                menu_setup,
-                // after the first screen was chosen, which it takes the place of
-                crate::bench::autostart,
-                crate::bench::join_friend_at_start,
-            )
-                .chain(),
-        )
+        .add_systems(OnEnter(GameState::Menu), menu_setup)
         // Systems to handle the main menu screen
         .add_systems(OnEnter(MenuState::Main), home_setup)
         .add_systems(
@@ -119,20 +81,11 @@ pub fn menu_plugin(app: &mut App) {
         );
     connecting::connecting_plugin(app);
     connect_error::connect_error_plugin(app);
-    hub_update::hub_update_plugin(app);
     settings::settings_plugin(app);
     solo::solo_plugin(app);
-    multi::multi_plugin(app);
-    packs::plugin(app);
-    rules::plugin(app);
     journal::plugin(app);
     skins::skins_plugin(app);
-    bench::bench_menu_plugin(app);
-    replays::replays_menu_plugin(app);
-    friends::plugin(app);
-    crate::bench::bench_plugin(app);
     panorama::panorama_plugin(app);
-    account::account_screen_plugin(app);
 }
 
 /// Whether a dialog or a drawer (that of the friends) is open, or the card of the quit shows
@@ -147,8 +100,6 @@ pub fn modal_open(
 /// Spawns the camera of the menus and opens their first screen.
 fn menu_setup(
     end: Option<Res<SessionEnd>>,
-    transfer: Option<Res<crate::network::transfer::PendingTransfer>>,
-    bench: Option<Res<crate::bench::BenchSession>>,
     backstage: Option<Res<crate::network::prepare::Backstage>>,
     mut menu_state: ResMut<NextState<MenuState>>,
     mut commands: Commands,
@@ -163,14 +114,7 @@ fn menu_setup(
     if crate::network::prepare::back_from_backstage(backstage.as_deref(), &mut commands) {
         return;
     }
-    // the menus are only passed through on the way to another server
-    if transfer.is_some() {
-        return;
-    }
-    menu_state.set(bench::bench_menu_instead(
-        first_menu(end.as_deref()),
-        bench.as_deref(),
-    ));
+    menu_state.set(first_menu(end.as_deref()));
 }
 
 /// The first screen of the menus: the error card of a session that failed, the list a cancelled
@@ -186,15 +130,12 @@ pub fn first_menu(end: Option<&SessionEnd>) -> MenuState {
     }
 }
 
-/// The list a session was started from: the worlds, the servers or the hosted worlds; the main
-/// menu for the official network, opened by its button.
+/// The list a session was started from: the worlds.
 pub fn list_of(origin: &SessionOrigin) -> MenuState {
     if origin.is_world() {
         MenuState::Solo
-    } else if origin.realm().is_some() && origin.network().is_none() {
-        MenuState::Hosted
     } else {
-        MenuState::Multi
+        MenuState::Main
     }
 }
 
@@ -218,12 +159,7 @@ fn escape_button(
     }
     if keys.just_pressed(KeyCode::Escape) {
         match menu_state.get() {
-            MenuState::Solo
-            | MenuState::Multi
-            | MenuState::Hosted
-            | MenuState::Skins
-            | MenuState::Bench
-            | MenuState::Replays => next_menu_state.set(MenuState::Main),
+            MenuState::Solo | MenuState::Skins => next_menu_state.set(MenuState::Main),
             // The settings close themselves
             _ => (),
         }
@@ -399,29 +335,10 @@ mod tests {
         let world = SessionOrigin::World {
             name: "Survie".into(),
         };
-        let server = SessionOrigin::Server {
-            name: "Friends".into(),
-            ip: "127.0.0.1:8000".into(),
-            address: "127.0.0.1:8000".parse().unwrap(),
-            realm: None,
-            network: None,
-        };
         assert_eq!(first_menu(None), MenuState::Main);
-        assert_eq!(first_menu(Some(&cancelled(world))), MenuState::Solo);
-        assert_eq!(
-            first_menu(Some(&cancelled(server.clone()))),
-            MenuState::Multi
-        );
-        let hosted = SessionOrigin::Server {
-            name: "Castle".into(),
-            ip: String::new(),
-            address: "0.0.0.0:0".parse().unwrap(),
-            realm: Some(uuid::Uuid::from_u128(1)),
-            network: None,
-        };
-        assert_eq!(first_menu(Some(&cancelled(hosted))), MenuState::Hosted);
+        assert_eq!(first_menu(Some(&cancelled(world.clone()))), MenuState::Solo);
         let failed = SessionEnd {
-            origin: server,
+            origin: world,
             error: Some(ConnectError::NoAnswer),
         };
         assert_eq!(first_menu(Some(&failed)), MenuState::ConnectError);
@@ -443,13 +360,13 @@ mod tests {
         assert_eq!(returning_card(None, true), None);
     }
 
-    /// What Escape on the Multiplayer screen asks of the menus, in a frame that has already
+    /// What Escape on the Singleplayer screen asks of the menus, in a frame that has already
     /// asked to leave them for the connecting card when `leaving`.
-    fn escape_on_multi(leaving: bool) -> NextState<MenuState> {
+    fn escape_on_solo(leaving: bool) -> NextState<MenuState> {
         let mut app = App::new();
         app.add_plugins(StatesPlugin)
             .init_state::<GameState>()
-            .insert_state(MenuState::Multi)
+            .insert_state(MenuState::Solo)
             .init_resource::<ButtonInput<KeyCode>>()
             .add_systems(
                 Update,
@@ -473,10 +390,10 @@ mod tests {
     #[test]
     fn escape_stands_down_in_the_frame_the_menus_are_left() {
         assert!(matches!(
-            escape_on_multi(false),
+            escape_on_solo(false),
             NextState::Pending(MenuState::Main)
         ));
-        assert!(matches!(escape_on_multi(true), NextState::Unchanged));
+        assert!(matches!(escape_on_solo(true), NextState::Unchanged));
     }
 
     #[test]

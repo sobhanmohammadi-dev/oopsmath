@@ -4555,7 +4555,7 @@
     "worlds.empty_hint": "Create one with New world (Ctrl+N).",
     "worlds.empty_name": "Enter a name",
     "worlds.exists": "A world with this name already exists",
-    "worlds.field.name": "Name",
+    "worlds.field.name": "World Name",
     "worlds.field.seed": "Seed (optional)",
     "worlds.field.seed_random": "Random",
     "worlds.folder_exists": "A folder with this name already exists",

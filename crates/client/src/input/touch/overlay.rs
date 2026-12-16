@@ -31,9 +31,7 @@ use crate::ui::hud::corner::{foot_of, TopLeftColumn, TopRightColumn};
 use crate::ui::hud::hotbar::Hotbar;
 use crate::ui::hud::minimap::MinimapDetail;
 use crate::ui::hud::sidebar::SidebarRoot;
-use crate::ui::hud::waiting_room::WaitingRoomRoot;
 use crate::ui::hud::{setup_inventory, InventoryRoot, SpawnHud};
-use crate::ui::menus::profile::on_the_network;
 use crate::ui::settings::InterfaceSettings;
 use crate::ui::theme;
 use crate::ui::widgets::safe_area::SafeArea;
@@ -109,7 +107,7 @@ pub(super) enum Press {
 }
 
 /// The actions of the group of More, in its order, those of use now only (`more_shows`).
-pub(super) const MORE: [GameAction; 19] = [
+pub(super) const MORE: [GameAction; 17] = [
     GameAction::Drop,
     GameAction::SwapHands,
     GameAction::ToggleViewMode,
@@ -126,8 +124,6 @@ pub(super) const MORE: [GameAction; 19] = [
     GameAction::Couple,
     GameAction::PowerView,
     GameAction::Mirror,
-    GameAction::OpenFriends,
-    GameAction::OpenProfile,
     GameAction::TalkToClaude,
 ];
 
@@ -151,7 +147,6 @@ fn more_shows(action: GameAction, situation: &Situation, origin: Option<&Session
         GameAction::Drop | GameAction::SwapHands => !ship,
         // Claude plays in the worlds of this device only (`claude::ask`)
         GameAction::TalkToClaude => origin.is_some_and(SessionOrigin::is_world),
-        GameAction::OpenProfile => on_the_network(origin),
         _ => true,
     }
 }
@@ -238,8 +233,6 @@ impl TouchButton {
                 GameAction::Couple => verb("touch.couple", TouchIcon::More),
                 GameAction::PowerView => verb("touch.power_view", TouchIcon::More),
                 GameAction::Mirror => verb("touch.mirror", TouchIcon::More),
-                GameAction::OpenProfile => verb("touch.profile", TouchIcon::More),
-                GameAction::OpenFriends => verb("touch.friends", TouchIcon::More),
                 GameAction::TalkToClaude => verb("touch.claude", TouchIcon::More),
                 GameAction::SpectatePrevious => {
                     verb("touch.spectate_previous", TouchIcon::Previous)
@@ -917,17 +910,11 @@ fn fill_the_ring(
 fn make_room(
     active: Res<ActiveInput>,
     corner: Query<(&ComputedNode, &UiGlobalTransform, &InheritedVisibility), With<TopLeftColumn>>,
-    mut panels: Query<
-        (&mut Node, Has<WaitingRoomRoot>),
-        (
-            Or<(With<WaitingRoomRoot>, With<SidebarRoot>)>,
-            Without<MinimapDetail>,
-        ),
-    >,
+    mut panels: Query<&mut Node, (With<SidebarRoot>, Without<MinimapDetail>)>,
     mut details: Query<(&mut Node, &MinimapDetail)>,
 ) {
     let touch = active.is_touch();
-    for (mut node, room) in &mut panels {
+    for mut node in &mut panels {
         let mut wanted = node.clone();
         if touch {
             (wanted.left, wanted.right) = (percent(1.0), Val::Auto);
@@ -938,10 +925,7 @@ fn make_room(
         } else {
             (wanted.left, wanted.right) = (Val::Auto, percent(1.0));
             // the panel's own system keeps it under the minimap (`sidebar`)
-            if room {
-                wanted.top = px(0.0);
-            }
-            wanted.bottom = px(if room { theme::space_xl() } else { 0.0 });
+            wanted.bottom = px(0.0);
         }
         node.set_if_neq(wanted);
     }
@@ -1043,8 +1027,6 @@ mod tests {
             | A::Couple
             | A::PowerView
             | A::Mirror
-            | A::OpenFriends
-            | A::OpenProfile
             | A::TalkToClaude => Path::Button(TouchButton::Action(action)),
             A::ToggleReady | A::BackToLobby => Path::Screen("their buttons, and the pause menu"),
             A::RoomOption1 | A::RoomOption2 | A::RoomOption3 | A::RoomOption4 | A::RoomOption5 => {

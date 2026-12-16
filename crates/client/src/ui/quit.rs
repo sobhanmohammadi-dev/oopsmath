@@ -352,44 +352,6 @@ mod tests {
         assert!(app.world().resource::<LocalServerHandle>().0.is_none());
     }
 
-    /// A server session joined after a world cancelled before its server answered: that
-    /// server, never told to stop, is told from the menus the server session is left for, and
-    /// the app exits once it is joined.
-    #[test]
-    fn quitting_a_server_session_tells_a_local_server_left_running_to_stop() {
-        let (release, server) = parked();
-        let mut app = menu_app(server);
-        let origin = SessionOrigin::Server {
-            name: "Friends".to_string(),
-            ip: "127.0.0.1".to_string(),
-            address: "127.0.0.1:8000".parse().unwrap(),
-            realm: None,
-            network: None,
-        };
-        app.insert_resource(origin.clone())
-            .world_mut()
-            .resource_mut::<NextState<GameState>>()
-            .set(GameState::Game);
-        app.update();
-
-        app.world_mut().trigger(QuitRequested);
-        for _ in 0..3 {
-            app.update();
-            assert!(app.should_exit().is_none());
-        }
-        assert_eq!(
-            *app.world().resource::<State<GameState>>().get(),
-            GameState::Menu
-        );
-        let end = app.world().resource::<SessionEnd>();
-        assert_eq!((&end.origin, &end.error), (&origin, &None));
-        assert_eq!(cards(&mut app), 1);
-
-        release.send(()).unwrap();
-        update_until_exit(&mut app);
-        assert!(app.world().resource::<LocalServerHandle>().0.is_none());
-    }
-
     /// A server whose thread finished is joined before the app exits, which logs why it stopped
     /// when it failed: the app waits for the menus to join it.
     #[test]
@@ -415,29 +377,6 @@ mod tests {
             .set(GameState::Menu);
         update_until_exit(&mut app);
         assert!(app.world().resource::<LocalServerHandle>().0.is_none());
-    }
-
-    /// With no local server running, a server session has nothing to save: the app exits at once.
-    #[test]
-    fn quitting_a_server_session_without_a_local_server_quits_at_once() {
-        let mut app = menu_app(std::thread::spawn(|| Ok(())));
-        app.insert_resource(LocalServerHandle(None))
-            .insert_resource(SessionOrigin::Server {
-                name: "Friends".to_string(),
-                ip: "127.0.0.1".to_string(),
-                address: "127.0.0.1:8000".parse().unwrap(),
-                realm: None,
-                network: None,
-            })
-            .world_mut()
-            .resource_mut::<NextState<GameState>>()
-            .set(GameState::Game);
-        app.update();
-
-        app.world_mut().trigger(QuitRequested);
-        app.update();
-        assert!(app.should_exit().is_some());
-        assert_eq!(cards(&mut app), 0);
     }
 
     #[test]

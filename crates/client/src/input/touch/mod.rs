@@ -31,7 +31,6 @@ use bevy::{
 
 use crate::platform::TOUCH_FIRST;
 use crate::state::{GameState, KeyMap};
-use crate::ui::hud::inventory::UseAccessoryKey;
 use crate::ui::hud::item_browser::ModeFooter;
 use crate::ui::hud::UIMode;
 use crate::ui::widgets::hints::HintBar;
@@ -179,12 +178,7 @@ fn hide_key_hints(
     active: Res<ActiveInput>,
     mut hints: Query<
         (&mut Visibility, Has<HintBar>),
-        Or<(
-            With<HintBar>,
-            With<SlotNumber>,
-            With<UseAccessoryKey>,
-            With<ModeFooter>,
-        )>,
+        Or<(With<HintBar>, With<SlotNumber>, With<ModeFooter>)>,
     >,
 ) {
     let touch = active.is_touch();

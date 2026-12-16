@@ -28,7 +28,7 @@ use crate::portal::PortalCamera;
 use crate::state::GameState;
 use crate::ui::credits::Credits;
 use crate::ui::hud::boss::NearBoss;
-use crate::ui::hud::inventory::{EnchantChoice, ForgeButton, TradeOffer, TradeUpdated};
+use crate::ui::hud::inventory::{TradeOffer, TradeUpdated};
 use crate::ui::hud::progress::JustEarned;
 use crate::world::ClientWorldMap;
 
@@ -523,15 +523,11 @@ pub fn trade_cues(
 /// else.
 pub fn refused_click(
     click: On<Pointer<Click>>,
-    buttons: Query<
-        (Has<TradeOffer>, Has<EnchantChoice>, Has<ForgeButton>),
-        With<InteractionDisabled>,
-    >,
+    buttons: Query<Has<TradeOffer>, With<InteractionDisabled>>,
     mut sounds: MessageWriter<PlaySound>,
 ) {
     let sound = match buttons.get(click.entity) {
-        Ok((true, _, _)) => Sound::TradeRefused,
-        Ok((_, true, _) | (_, _, true)) => Sound::EnchantRefused,
+        Ok(true) => Sound::TradeRefused,
         _ => return,
     };
     sounds.write(PlaySound::here(sound));

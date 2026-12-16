@@ -5,7 +5,6 @@
 use std::collections::HashSet;
 
 use bevy::prelude::*;
-use shared::messages::RoundVerdict;
 use shared::players::progress::Achievement;
 use shared::players::Player;
 use shared::world::cartography::PlaceKind;
@@ -23,11 +22,7 @@ use crate::portal::PortalCamera;
 use crate::ui::hud::boss::{ModBossBar, NearBoss};
 use crate::ui::hud::minimap::cartography::Cartography;
 use crate::ui::hud::progress::PlayerProgress;
-use crate::ui::hud::round_hud::RoundHud;
-use crate::ui::hud::round_intro::RoundIntro;
 use crate::ui::hud::sidebar::ModSidebar;
-use crate::ui::hud::waiting_room::WaitingRoom;
-use crate::ui::menus::round_results::RoundResults;
 use crate::world::rendering::climate::{WorldBiomes, WorldSkyWells};
 use crate::world::solar::SolarSight;
 use crate::world::time::ClientTime;
@@ -127,12 +122,7 @@ pub fn sense_place(
     mut clock: Local<Clock>,
     mut was_in_space: Local<bool>,
     mut lit: Local<bool>,
-    brasier: (
-        Res<ModSidebar>,
-        Res<WaitingRoom>,
-        Res<RoundIntro>,
-        Res<RoundHud>,
-    ),
+    sidebar: Res<ModSidebar>,
     world: (
         Res<ClientWorldMap>,
         Option<Res<ActiveFeatures>>,
@@ -155,7 +145,6 @@ pub fn sense_place(
         return;
     }
     *since = 0.0;
-    let (sidebar, waiting_room, intro, hud) = brasier;
     let (world_map, features, wells, biomes, sight) = world;
     let blocks = &world_map.blocks;
     let Some(eye) = cameras.iter().next().map(GlobalTransform::translation) else {
@@ -165,19 +154,7 @@ pub fn sense_place(
 
     // The Brasier
     let panel = sidebar.0.as_ref().map(|(title, _)| title.as_str());
-    let titled = panel.and_then(game_of_title).or_else(|| {
-        intro
-            .0
-            .as_ref()
-            .and_then(|intro| game_of_title(&intro.title))
-    });
-    new.hall = panel == Some(HALL_PANEL) || titled == Some("lobby");
-    new.waiting = waiting_room.0.is_some();
-    if !new.waiting {
-        new.game = titled.and_then(GameMusic::of_game);
-    }
-    let shown = hud.0.as_ref().map(|hud| hud.clock.as_str());
-    new.last_minute = last_minute(&mut clock, shown);
+    new.hall = panel == Some(HALL_PANEL);
 
     // Space
     let sight = sight.as_ref().and_then(|sight| sight.0.as_ref());
@@ -251,19 +228,6 @@ pub fn sense_place(
     if senses.0.as_ref() != Some(&new) {
         senses.0 = Some(new);
     }
-}
-
-/// The verdict of a round as its results show: the victory's piece, or the defeat's.
-pub fn results_cue(results: Res<RoundResults>, mut shown: Local<bool>, mut cue: ResMut<MusicCue>) {
-    let now = results.0.as_ref().map(|results| results.verdict);
-    if now.is_some() && !*shown {
-        cue.0 = match now {
-            Some(RoundVerdict::Victory) => Some(MusicMood::Jingle(Jingle::Victory)),
-            Some(RoundVerdict::Defeat) => Some(MusicMood::Jingle(Jingle::Defeat)),
-            _ => cue.0,
-        };
-    }
-    *shown = now.is_some();
 }
 
 /// How low a boss's gauge was when its bar went away for its fall to be told.

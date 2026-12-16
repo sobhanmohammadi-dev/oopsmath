@@ -6,7 +6,6 @@ use bevy::prelude::*;
 
 use crate::state::{GameSet, GameState};
 use crate::ui::hud::chat::*;
-use crate::ui::hud::chat_completion::chat_completion_plugin;
 use crate::ui::hud::corner::{spawn_top_left_column, spawn_top_right_column};
 use crate::ui::hud::debug::*;
 use crate::ui::hud::fps_counter::{
@@ -23,21 +22,17 @@ use crate::ui::menus::pause::pause_plugin;
 use crate::ui::theme;
 use bevy::ui::UiSystems;
 
-pub mod accessory_feedback;
 pub mod action_bar;
-pub mod active_accessory;
 pub mod air;
 pub mod armour;
 pub mod boss;
 pub mod burning;
 pub mod chat;
-pub mod chat_completion;
 mod chat_touch;
 pub mod claude;
 pub mod codex;
 pub mod corner;
 pub mod debug;
-pub mod duel_bars;
 pub mod effects;
 pub mod experience;
 pub mod first_steps;
@@ -57,22 +52,16 @@ pub mod jetpack_fuel;
 pub mod bottle;
 pub mod minimap;
 pub mod mount;
-pub mod party;
 pub mod progress;
 pub mod recharge;
 pub mod reticle;
 pub mod rocket_fuel;
-pub mod round_hud;
-pub mod round_intro;
-pub mod shot;
 pub mod sidebar;
 pub mod sign;
 pub mod sleep;
-pub mod spectator;
 pub mod stamina;
 pub mod title;
 mod ui_mode;
-pub mod waiting_room;
 pub mod weight;
 pub mod wings;
 
@@ -104,10 +93,8 @@ pub fn hud_plugin(app: &mut App) {
         .init_resource::<FrameTimes>()
         .init_resource::<FrameRate>()
         .init_resource::<CellGestures>()
-        .init_resource::<GridGhost>()
         .init_resource::<OpenTrade>()
         .add_message::<TradeUpdated>()
-        .add_message::<accessory_feedback::BuckleUsed>()
         .add_systems(OnEnter(GameState::Game), reset_trade)
         // The chat keeps its lines when the HUD is spawned again: it stays out of `SpawnHud`.
         // Both are spawned under the loading card, hidden, and shown with the game
@@ -136,7 +123,6 @@ pub fn hud_plugin(app: &mut App) {
                 setup_hud,
                 effects::spawn_effects_column,
                 weight::spawn_weight_cue,
-                party::spawn_party_panel,
             )
                 .chain(),
         )
@@ -178,7 +164,6 @@ pub fn hud_plugin(app: &mut App) {
                 rocket_fuel::spawn_rocket_fuel_gauge,
                 jetpack_fuel::spawn_jetpack_fuel_gauge,
                 bottle::spawn_bottle_gauge,
-                active_accessory::spawn_active_accessory,
             )
                 .chain(),
         )
@@ -211,11 +196,7 @@ pub fn hud_plugin(app: &mut App) {
         )
         .add_systems(
             Update,
-            (
-                duel_bars::show_duel_bars,
-                highlights::feed_highlights,
-                highlights::draw_highlight_feed,
-            )
+            (highlights::feed_highlights, highlights::draw_highlight_feed)
                 .chain()
                 .after(crate::player::duel::see_duels)
                 .run_if(in_state(GameState::Game)),
@@ -276,13 +257,7 @@ pub fn hud_plugin(app: &mut App) {
                     wheel_inventory_cells_system,
                     display_inventory_system.run_if(inventory_display_stale),
                     (display_crafting_system, display_ejector_slots_system).chain(),
-                    (show_armour_outlines, show_accessory_slots),
-                    clear_grid_ghost,
-                    show_grid_ghost,
                     (display_furnace_system, display_room_line_system),
-                    display_engraving,
-                    spawn_anvil_name_field,
-                    display_anvil,
                     style_inventory_panel,
                 )
                     .chain()
@@ -395,9 +370,6 @@ pub fn hud_plugin(app: &mut App) {
             jetpack_fuel::update_jetpack_fuel_gauge,
             bottle::update_bottle_gauge,
             weight::update_weight_cue,
-            active_accessory::update_active_accessory,
-            accessory_feedback::tell_new_moves,
-            accessory_feedback::tell_buckles,
             burning::update_burning_flames,
             sleep::update_sleep_veil,
         )
@@ -435,67 +407,6 @@ pub fn hud_plugin(app: &mut App) {
             )
                 .run_if(in_state(GameState::Game)),
         );
-    app.init_resource::<waiting_room::WaitingRoom>()
-        .add_message::<waiting_room::WaitingRoomCommand>()
-        .add_message::<waiting_room::WaitingRoomOption>()
-        .add_systems(SpawnHud, waiting_room::spawn_waiting_room)
-        .add_systems(
-            Update,
-            (
-                waiting_room::draw_waiting_room,
-                waiting_room::toggle_ready_with_the_key
-                    .after(GameSet::UiMode)
-                    .run_if(waiting_room::in_waiting_room),
-                waiting_room::back_to_lobby_with_the_key.after(GameSet::UiMode),
-                waiting_room::cycle_options_with_the_keys.after(GameSet::UiMode),
-                waiting_room::send_waiting_room_commands,
-                waiting_room::send_waiting_room_options,
-            )
-                .chain()
-                .run_if(in_state(GameState::Game)),
-        );
-    app.init_resource::<party::PartyPanel>().add_systems(
-        Update,
-        party::draw_party_panel.run_if(in_state(GameState::Game)),
-    );
-    app.init_resource::<round_intro::RoundIntro>()
-        .init_resource::<round_hud::RoundHud>()
-        .init_resource::<round_hud::RoundSeries>()
-        .init_resource::<crate::ui::menus::round_results::RoundResults>()
-        .init_resource::<crate::ui::menus::game_night::GameNight>()
-        .add_systems(
-            SpawnHud,
-            (
-                round_intro::spawn_round_intro,
-                round_hud::spawn_round_hud,
-                spectator::spawn_spectator_hint,
-                shot::spawn_shot_bands,
-            ),
-        )
-        .add_systems(
-            Update,
-            (
-                round_intro::draw_round_intro,
-                round_intro::strike_the_beats,
-                round_hud::draw_round_hud,
-                spectator::draw_spectator_hint,
-                shot::draw_shot_bands,
-                // the results wait for the shot that plays, taken in the same frame
-                (
-                    crate::ui::menus::round_results::show_round_results,
-                    crate::ui::menus::round_results::show_round_progress,
-                    crate::ui::menus::round_results::roll_round_progress,
-                    crate::ui::menus::round_results::play_again_with_the_key.after(GameSet::UiMode),
-                )
-                    .chain()
-                    .after(crate::camera::shot::take_the_shot)
-                    .run_if(not(crate::camera::shot::shot_plays))
-                    .run_if(not(crate::replay::view::replay_holds_the_results)),
-                crate::ui::menus::game_night::show_game_night,
-                crate::ui::menus::game_night::game_night_keys.after(GameSet::UiMode),
-            )
-                .run_if(in_state(GameState::Game)),
-        );
     app.init_resource::<action_bar::ModActionBar>().add_systems(
         Update,
         (
@@ -511,15 +422,7 @@ pub fn hud_plugin(app: &mut App) {
         .init_resource::<boss::ModBossBar>()
         .add_systems(
             Update,
-            (
-                (
-                    boss::show_boss_bar,
-                    boss::lower_boss_bar_under_the_round_hud,
-                )
-                    .chain(),
-                boss::boss_music,
-            )
-                .run_if(in_state(GameState::Game)),
+            (boss::show_boss_bar, boss::boss_music).run_if(in_state(GameState::Game)),
         )
         .add_systems(OnExit(GameState::Game), boss::forget_boss);
     // Told while a world loads, these outlive a loading that is cancelled
@@ -529,19 +432,9 @@ pub fn hud_plugin(app: &mut App) {
             boss::forget_boss,
             title::forget_title,
             sidebar::forget_sidebar,
-            waiting_room::forget_waiting_room,
-            party::forget_party,
-            round_intro::forget_round_intro,
-            round_hud::forget_round_hud,
-            round_hud::forget_round_series,
-            crate::ui::menus::round_results::forget_round_results,
-            crate::ui::menus::profile::forget_progression,
             crate::player::cosmetics::forget_looks,
             crate::player::forget_teams,
             crate::player::figures::forget_figures,
-            crate::ui::menus::workshop::forget_workshop,
-            crate::ui::menus::shop::forget_shop,
-            crate::ui::menus::game_night::forget_game_night,
             action_bar::forget_action_bar,
             progress::forget_progress,
             crate::ui::credits::forget_credits,
@@ -553,13 +446,7 @@ pub fn hud_plugin(app: &mut App) {
     first_steps::first_steps_plugin(app);
     pause_plugin(app);
     crate::ui::menus::progress::progress_screen_plugin(app);
-    crate::ui::menus::profile::profile_plugin(app);
-    crate::ui::menus::workshop::workshop_plugin(app);
-    crate::ui::menus::shop::shop_plugin(app);
-    crate::ui::menus::gantry::gantry_plugin(app);
-    crate::ui::menus::link::link_plugin(app);
     death_plugin(app);
-    chat_completion_plugin(app);
     chat_touch::plugin(app);
     minimap_plugin(app);
     item_browser::item_browser_plugin(app);

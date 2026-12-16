@@ -27,7 +27,6 @@ use crate::player::killcam::Killcam;
 use crate::player::CurrentPlayerMarker;
 use crate::state::{GameSet, GameState, KeyMap};
 use crate::ui::assets::FONT_PATH;
-use crate::ui::hud::waiting_room::with_key;
 use crate::ui::hud::{InventoryRoot, UIMode, UiDialog};
 use crate::ui::menus::pause::{act_on_pause_button, pause_buttons, PauseButton};
 use crate::ui::theme;
@@ -207,7 +206,7 @@ fn spawn_death_screen(
     let respawn = commands
         .spawn((
             button(
-                &with_key(crate::i18n::tr(RESPAWN), GameAction::ToggleReady, key_map),
+                crate::i18n::tr(RESPAWN),
                 ButtonVariant::Primary,
                 font.clone(),
             ),
@@ -221,12 +220,7 @@ fn spawn_death_screen(
     // on a server, with the key of Back to lobby; a world is left by a click or Enter only, so
     // that a key pressed by mistake never quits it
     if let Some(&leave) = pause_buttons(origin).iter().find(|action| action.leaves()) {
-        let on_a_server = matches!(origin, Some(SessionOrigin::Server { .. }));
-        let label = if on_a_server {
-            with_key(leave.label(), GameAction::BackToLobby, key_map)
-        } else {
-            leave.label().to_string()
-        };
+        let label = leave.label().to_string();
         let button = commands
             .spawn((
                 button(&label, ButtonVariant::Default, font),
@@ -235,9 +229,7 @@ fn spawn_death_screen(
                 ChildOf(column),
             ))
             .id();
-        if on_a_server {
-            commands.entity(button).insert(LeaveButton);
-        }
+        let _ = button;
     }
     keep_focus_inside(commands, root, Some(respawn));
 }

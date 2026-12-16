@@ -1,30 +1,22 @@
-//! The dialogs of the world list. New world checks the name and the seed as they are typed, and
-//! writes the world to disk as soon as it is submitted. Delete asks first.
+//! The dialogs of the world list. Delete asks first, Rename edits the name in place, and Ctrl+N
+//! opens the New World screen.
 
-use crate::i18n::{tr, trf};
 use std::io;
 
 use bevy::{
-    ecs::component::Mutable,
-    input_focus::InputFocus,
-    prelude::*,
-    text::{EditableText, EditableTextFilter},
-    ui::InteractionDisabled,
+    input_focus::InputFocus, prelude::*, text::EditableText, ui::InteractionDisabled,
     ui_widgets::SelectAllOnFocus,
 };
-use shared::players::game_mode::GameMode;
-use shared::world::{hostiles::Difficulty, WorldPreset};
 use shared::GameFolderPaths;
 
 use super::super::worlds::{
-    check_world_name, create_world, delete_world, elapsed_since, format_size, free_world_name,
-    parse_seed, played_ago, rename_world, NewWorldOptions, WorldSummary, MAX_WORLD_NAME_LENGTH,
+    check_world_name, delete_world, format_size, rename_world, WorldSummary, MAX_WORLD_NAME_LENGTH,
 };
 use super::super::MenuState;
 use super::WorldCard;
 use crate::constants::SAVE_PATH;
+use crate::i18n::{tr, trf};
 use crate::ui::assets::FONT_PATH;
-use crate::ui::menus::modal_open;
 use crate::ui::theme;
 use crate::ui::widgets::button::ButtonVariant;
 use crate::ui::widgets::dialog::{
@@ -32,35 +24,13 @@ use crate::ui::widgets::dialog::{
     DialogClosed, DialogSubmit, FormChanged,
 };
 use crate::ui::widgets::hints::Hint;
-use crate::ui::widgets::segmented::{spawn_segmented, SegmentChange, Segmented};
-use crate::ui::widgets::text_field::{
-    set_text, spawn_text_field, text_field_focused, value_of, FieldError, TextField,
-};
+use crate::ui::widgets::text_field::{set_text, spawn_text_field, value_of, FieldError, TextField};
 
-/// The title of the New world dialog.
+/// The title of the New World screen.
 pub const NEW_WORLD_TITLE: &str = "worlds.new";
 
 /// What the detail pane says when a world could not be deleted for lack of permission.
 pub const DELETE_PERMISSION: &str = "worlds.delete_permission";
-
-/// The most digits a seed has: a `u32` has at most 10.
-const SEED_DIGITS: usize = 10;
-
-/// The key hints of the New world dialog.
-const NEW_WORLD_HINTS: [Hint; 3] = [
-    Hint {
-        keys: "Tab",
-        action: "Move",
-    },
-    Hint {
-        keys: "Enter",
-        action: "Create",
-    },
-    Hint {
-        keys: "Esc",
-        action: "Cancel",
-    },
-];
 
 /// The key hints of the Rename dialog.
 const RENAME_HINTS: [Hint; 3] = [
@@ -82,96 +52,11 @@ const RENAME_HINTS: [Hint; 3] = [
 #[derive(Component)]
 pub struct WorldNameInput;
 
-/// The input of the seed field of the New world dialog.
-#[derive(Component)]
-pub struct WorldSeedInput;
-
-/// The world types the New world dialog offers, by their caption. A world of a single biome is
-/// made by editing its `world.ron`, as a tool to look at one biome.
-pub(crate) const WORLD_TYPES: [(&str, WorldPreset); 3] = [
-    ("worlds.type.default", WorldPreset::Default),
-    ("worlds.type.large_biomes", WorldPreset::LargeBiomes),
-    ("worlds.type.archipelago", WorldPreset::Archipelago),
-];
-
-/// The game modes the New world dialog offers, by their caption.
-pub(crate) const GAME_MODES: [(&str, GameMode); 2] = [
-    ("worlds.mode.survival", GameMode::Survival),
-    ("worlds.mode.creative", GameMode::Creative),
-];
-
-/// The difficulties the New world dialog offers, by their caption.
-pub(crate) const DIFFICULTIES: [(&str, Difficulty); 4] = [
-    ("worlds.difficulty.peaceful", Difficulty::Peaceful),
-    ("worlds.difficulty.easy", Difficulty::Easy),
-    ("worlds.difficulty.normal", Difficulty::Normal),
-    ("worlds.difficulty.hard", Difficulty::Hard),
-];
-
-/// What is checked in the controls of the New world dialog, on its root.
-#[derive(Component, Default)]
-struct NewWorldChoices(NewWorldOptions);
-
-/// The width of the labels of the choices, beside their controls: above them, the dialog would be
-/// taller than the smallest window (`MIN_LOGICAL_HEIGHT`).
-const CHOICE_LABEL_WIDTH: f32 = 96.0;
-
-/// Spawns under `form` the segmented control `label`, the option `selected` checked. `choose`
-/// sets the chosen option in the component `C` of the dialog `root`, where it keeps them.
-pub(crate) fn spawn_world_choice<C: Component<Mutability = Mutable>>(
-    commands: &mut Commands,
-    (root, form): (Entity, Entity),
-    (label, options, selected): (&str, &[&str], usize),
-    font: &Handle<Font>,
-    choose: impl Fn(&mut C, usize) + Send + Sync + 'static,
-) {
-    let row = commands
-        .spawn((
-            Node {
-                align_items: AlignItems::Center,
-                column_gap: px(theme::space_m()),
-                ..default()
-            },
-            ChildOf(form),
-        ))
-        .id();
-    commands.spawn((
-        Text::new(label),
-        TextFont {
-            font: font.clone().into(),
-            font_size: px(theme::font_s()).into(),
-            ..default()
-        },
-        TextColor(theme::muted()),
-        TextLayout::no_wrap(),
-        Node {
-            width: px(CHOICE_LABEL_WIDTH),
-            ..default()
-        },
-        ChildOf(row),
-    ));
-    let segmented = Segmented {
-        label,
-        options,
-        selected,
-    };
-    let group = spawn_segmented(commands, &segmented, font.clone());
-    commands.entity(group).insert(ChildOf(row)).observe(
-        move |change: On<SegmentChange>, mut choices: Query<&mut C>| {
-            if let Ok(mut choices) = choices.get_mut(root) {
-                choose(&mut choices, change.index);
-            }
-        },
-    );
-}
-
 /// The fields of an open world dialog and what they are checked against, on its root.
 #[derive(Component)]
 struct WorldForm {
     /// The input of the name field.
     name: Entity,
-    /// The input of the seed field, if the dialog has one.
-    seed: Option<Entity>,
     /// The names of the other worlds, which the name may not take.
     others: Vec<String>,
     /// The name of the world being renamed: kept unchanged, it is not an error, but there is
@@ -180,15 +65,9 @@ struct WorldForm {
 }
 
 impl WorldForm {
-    fn new(
-        name: Entity,
-        seed: Option<Entity>,
-        others: Vec<String>,
-        current: Option<String>,
-    ) -> Self {
+    fn new(name: Entity, others: Vec<String>, current: Option<String>) -> Self {
         Self {
             name,
-            seed,
             others,
             current,
         }
@@ -209,121 +88,8 @@ pub(super) fn plugin(app: &mut App) {
         Update,
         open_new_world_on_ctrl_n
             .run_if(in_state(MenuState::Solo))
-            .run_if(not(modal_open))
-            .run_if(not(text_field_focused)),
+            .run_if(not(crate::ui::menus::modal_open)),
     );
-}
-
-/// Opens the New world dialog: its name field holds a free name, entirely selected, and its seed
-/// field is empty for a random seed. `others` are the names of the worlds on disk. Returns the
-/// root of the dialog.
-pub fn open_new_world_dialog(
-    commands: &mut Commands,
-    assets: &AssetServer,
-    focus: &InputFocus,
-    others: Vec<String>,
-) -> Entity {
-    let font: Handle<Font> = assets.load(FONT_PATH);
-    let mut field = |label, placeholder, max_characters| {
-        spawn_text_field(
-            commands,
-            &TextField {
-                label,
-                placeholder,
-                max_characters: Some(max_characters),
-                font: crate::ui::fonts::TEXT_FONT,
-                font_size: theme::font_m(),
-                reserve_error: true,
-            },
-        )
-    };
-    let name = field(tr("worlds.field.name"), "", MAX_WORLD_NAME_LENGTH);
-    let seed = field(
-        tr("worlds.field.seed"),
-        tr("worlds.field.seed_random"),
-        SEED_DIGITS,
-    );
-    let free = free_world_name(&others);
-    commands
-        .entity(name.input)
-        .insert((WorldNameInput, SelectAllOnFocus))
-        .entry::<EditableText>()
-        .and_modify(move |mut text| set_text(&mut text, &free));
-    commands.entity(seed.input).insert((
-        WorldSeedInput,
-        EditableTextFilter::new(|c: char| c.is_ascii_digit()),
-    ));
-    let dialog = Dialog {
-        title: tr(NEW_WORLD_TITLE),
-        body: "",
-        actions: &[
-            (tr("common.cancel"), ButtonVariant::Default),
-            (tr("worlds.create"), ButtonVariant::Primary),
-        ],
-        focused: 0,
-    };
-    let parts = spawn_form_dialog(
-        commands,
-        &dialog,
-        &[
-            (tr("worlds.field.name"), name),
-            (tr("worlds.field.seed"), seed),
-        ],
-        &NEW_WORLD_HINTS,
-        font.clone(),
-        focus,
-    );
-    let root = parts.root;
-    if let Some(form) = parts.form {
-        spawn_world_choice(
-            commands,
-            (root, form),
-            (
-                tr("worlds.game_mode"),
-                &GAME_MODES.map(|(caption, _)| tr(caption)),
-                0,
-            ),
-            &font,
-            |choices: &mut NewWorldChoices, index| choices.0.game_mode = GAME_MODES[index].1,
-        );
-        let normal = DIFFICULTIES
-            .iter()
-            .position(|&(_, difficulty)| difficulty == Difficulty::default())
-            .unwrap_or_default();
-        spawn_world_choice(
-            commands,
-            (root, form),
-            (
-                tr("worlds.difficulty"),
-                &DIFFICULTIES.map(|(caption, _)| tr(caption)),
-                normal,
-            ),
-            &font,
-            |choices: &mut NewWorldChoices, index| choices.0.difficulty = DIFFICULTIES[index].1,
-        );
-        spawn_world_choice(
-            commands,
-            (root, form),
-            (
-                tr("worlds.world_type"),
-                &WORLD_TYPES.map(|(caption, _)| tr(caption)),
-                0,
-            ),
-            &font,
-            |choices: &mut NewWorldChoices, index| {
-                choices.0.generation.preset = WORLD_TYPES[index].1.clone();
-            },
-        );
-    }
-    commands
-        .entity(root)
-        .insert((
-            WorldForm::new(name.input, Some(seed.input), others, None),
-            NewWorldChoices::default(),
-        ))
-        .observe(check_world_form)
-        .observe(create_world_on_submit);
-    root
 }
 
 /// Opens the Rename dialog of `world`: its name field holds the current name, entirely selected.
@@ -378,29 +144,20 @@ pub fn open_rename_dialog(
         .insert(InteractionDisabled);
     commands
         .entity(parts.root)
-        .insert(WorldForm::new(
-            name.input,
-            None,
-            others,
-            Some(world.to_string()),
-        ))
+        .insert(WorldForm::new(name.input, others, Some(world.to_string())))
         .observe(check_world_form)
         .observe(rename_world_on_submit);
     parts.root
 }
 
-/// Opens the New world dialog on Ctrl+N, with the names of the listed worlds.
+/// Opens the New World screen on Ctrl+N.
 pub fn open_new_world_on_ctrl_n(
     keys: Res<ButtonInput<KeyCode>>,
-    cards: Query<&WorldCard>,
-    assets: Res<AssetServer>,
-    focus: Res<InputFocus>,
-    mut commands: Commands,
+    mut menu: ResMut<NextState<MenuState>>,
 ) {
     let control = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     if control && keys.just_pressed(KeyCode::KeyN) {
-        let others = cards.iter().map(|card| card.0.name.clone()).collect();
-        open_new_world_dialog(&mut commands, &assets, &focus, others);
+        menu.set(MenuState::NewWorld);
     }
 }
 
@@ -423,14 +180,8 @@ fn check_world_form(changed: On<FormChanged>, forms: Query<&WorldForm>, mut comm
     let Ok(form) = forms.get(changed.entity) else {
         return;
     };
-    let (name_error, mut submittable) = check_name(form, &changed.values[0]);
-    let mut errors = vec![name_error];
-    if form.seed.is_some() {
-        let seed_error = parse_seed(&changed.values[1]).err();
-        submittable &= seed_error.is_none();
-        errors.push(seed_error);
-    }
-    apply_form_check(&mut commands, changed.entity, errors, submittable);
+    let (name_error, submittable) = check_name(form, &changed.values[0]);
+    apply_form_check(&mut commands, changed.entity, vec![name_error], submittable);
 }
 
 /// What the name field says when `create_world` failed: a short text by kind, since the error
@@ -467,51 +218,6 @@ fn delete_failure(error: &io::Error) -> &'static str {
         io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem => DELETE_PERMISSION,
         io::ErrorKind::ResourceBusy => "worlds.in_use",
         _ => "worlds.delete_failed",
-    }
-}
-
-/// Creates the world of the New world dialog on disk, checking its fields again, then closes it
-/// and lists the worlds with the focus on the new one; on a failure the dialog stays open and
-/// says why under the name. A dialog already closing was submitted before in this update.
-fn create_world_on_submit(
-    submit: On<DialogSubmit>,
-    forms: Query<(&WorldForm, Option<&NewWorldChoices>), Without<CloseRequest>>,
-    texts: Query<&EditableText>,
-    paths: Res<GameFolderPaths>,
-    mut commands: Commands,
-) {
-    let root = submit.entity;
-    let Ok((form, choices)) = forms.get(root) else {
-        return;
-    };
-    let Ok(name) = check_world_name(&value_of(&texts, form.name), &form.others) else {
-        return;
-    };
-    let seed = form
-        .seed
-        .map(|seed| value_of(&texts, seed))
-        .unwrap_or_default();
-    let Ok(seed) = parse_seed(&seed) else {
-        return;
-    };
-    let saves = paths.game_folder_path.join(SAVE_PATH);
-    let options = choices.map_or_else(NewWorldOptions::default, |choices| choices.0.clone());
-    match create_world(&saves, &name, seed.unwrap_or_else(rand::random), options) {
-        Ok(()) => {
-            info!("Created the world {name:?}");
-            // closing first: the card of the new world takes the focus
-            close_dialog(&mut commands, root, false);
-            commands.trigger(WorldsChanged {
-                focus: Some(name),
-                error: None,
-            });
-        }
-        Err(e) => {
-            error!("Could not create the world {name:?}: {e}");
-            commands
-                .entity(form.name)
-                .insert(FieldError(Some(create_failure(&e).to_string())));
-        }
     }
 }
 
@@ -611,73 +317,19 @@ pub fn open_delete_world_dialog(
     root
 }
 
-/// Asks which copy of a world to keep when it changed on this device and in the cloud since
-/// they were last synced: this device's goes to the cloud, or the cloud's replaces it (this
-/// device's kept aside). Closing the dialog keeps both as they are, for the next time.
-pub fn open_cloud_conflict_dialog(
-    commands: &mut Commands,
-    assets: &AssetServer,
-    focus: &InputFocus,
-    conflict: &crate::cloud::Conflict,
-) -> Entity {
-    let title = trf("cloud.conflict_title", &[("world", &conflict.name)]);
-    let body = trf(
-        "cloud.conflict_body",
-        &[
-            (
-                "when",
-                &played_ago(elapsed_since(
-                    std::time::SystemTime::UNIX_EPOCH
-                        + std::time::Duration::from_secs(conflict.cloud.uploaded_at),
-                )),
-            ),
-            ("size", &format_size(conflict.cloud.size)),
-        ],
-    );
-    let dialog = Dialog {
-        title: &title,
-        body: &body,
-        actions: &[
-            (tr("common.cancel"), ButtonVariant::Default),
-            (tr("cloud.keep_cloud"), ButtonVariant::Default),
-            (tr("cloud.keep_local"), ButtonVariant::Primary),
-        ],
-        focused: 0,
-    };
-    let root = spawn_dialog(commands, &dialog, assets.load(FONT_PATH), focus);
-    let name = conflict.name.clone();
-    commands.entity(root).observe(
-        move |closed: On<DialogClosed>, mut jobs: ResMut<crate::cloud::CloudJobs>| {
-            let keep_local = match closed.action {
-                Some(1) => false,
-                Some(2) => true,
-                _ => return,
-            };
-            jobs.push(crate::cloud::CloudJob::Settle {
-                name: name.clone(),
-                keep_local,
-            });
-        },
-    );
-    root
-}
-
 #[cfg(test)]
 mod tests {
     use bevy::text::TextEdit;
-    use shared::world::WorldGenSettings;
     use tempfile::TempDir;
 
     use super::*;
-    use crate::ui::menus::worlds::EMPTY_WORLD_NAME;
+    use crate::ui::menus::worlds::{create_world, EMPTY_WORLD_NAME};
     use crate::ui::widgets::dialog::notice_form_changes;
 
-    /// A world form without a seed whose name field holds `text`: its root and its name field.
+    /// A world form whose name field holds `text`: its root and its name field.
     fn form(world: &mut World, text: EditableText) -> (Entity, Entity) {
         let name = world.spawn((text, FieldError(None))).id();
-        let root = world
-            .spawn(WorldForm::new(name, None, Vec::new(), None))
-            .id();
+        let root = world.spawn(WorldForm::new(name, Vec::new(), None)).id();
         (root, name)
     }
 
@@ -704,8 +356,8 @@ mod tests {
         }
     }
 
-    /// A bare app noticing the changes of a world dialog without a seed whose name field holds
-    /// `text`. Returns the app, the name field and the primary action.
+    /// A bare app noticing the changes of a world dialog whose name field holds `text`. Returns
+    /// the app, the name field and the primary action.
     fn checked_form(text: EditableText) -> (App, Entity, Entity) {
         let mut app = App::new();
         app.add_systems(Update, notice_form_changes);
@@ -735,13 +387,13 @@ mod tests {
             &mut commands,
             &dialog,
             &[("Name", name)],
-            &NEW_WORLD_HINTS,
+            &RENAME_HINTS,
             Handle::default(),
             &InputFocus::default(),
         );
         commands
             .entity(parts.root)
-            .insert(WorldForm::new(name.input, None, Vec::new(), None))
+            .insert(WorldForm::new(name.input, Vec::new(), None))
             .observe(check_world_form);
         world.flush();
         world.entity_mut(name.input).insert(text);
@@ -765,57 +417,6 @@ mod tests {
         app.update();
         assert_eq!(app.world().get::<FieldError>(name).unwrap().0, None);
         assert!(app.world().get::<InteractionDisabled>(primary).is_none());
-    }
-
-    #[test]
-    fn a_second_submit_of_a_closing_dialog_creates_nothing() {
-        let folder = tempfile::TempDir::new().unwrap();
-        let mut world = World::new();
-        world.insert_resource(GameFolderPaths {
-            game_folder_path: folder.path().to_path_buf(),
-            assets_folder_path: folder.path().to_path_buf(),
-        });
-        let (root, name) = form(&mut world, EditableText::new("Fresh"));
-        world.entity_mut(root).observe(create_world_on_submit);
-        // two submits in the same update, such as Enter and a click on Create
-        let mut commands = world.commands();
-        commands.trigger(DialogSubmit { entity: root });
-        commands.trigger(DialogSubmit { entity: root });
-        world.flush();
-        assert!(folder.path().join(SAVE_PATH).join("Fresh").is_dir());
-        assert_eq!(world.get::<FieldError>(name).unwrap().0, None);
-    }
-
-    #[test]
-    fn a_new_world_is_saved_with_the_world_type_checked() {
-        let folder = tempfile::TempDir::new().unwrap();
-        let mut world = World::new();
-        world.insert_resource(GameFolderPaths {
-            game_folder_path: folder.path().to_path_buf(),
-            assets_folder_path: folder.path().to_path_buf(),
-        });
-        let (root, _) = form(&mut world, EditableText::new("Islands"));
-        // the third type, as the segmented control leaves it
-        world
-            .entity_mut(root)
-            .insert(NewWorldChoices(NewWorldOptions {
-                generation: WorldGenSettings {
-                    preset: WorldPreset::Archipelago,
-                    ..Default::default()
-                },
-                ..Default::default()
-            }))
-            .observe(create_world_on_submit);
-        world.commands().trigger(DialogSubmit { entity: root });
-        world.flush();
-        let saved = folder
-            .path()
-            .join(SAVE_PATH)
-            .join("Islands")
-            .join("world.ron");
-        let meta: server::WorldMeta =
-            ron::from_str(&std::fs::read_to_string(saved).unwrap()).unwrap();
-        assert_eq!(meta.generation.preset, WorldPreset::Archipelago);
     }
 
     #[test]
@@ -847,17 +448,12 @@ mod tests {
             assets_folder_path: folder.path().to_path_buf(),
         });
         let saves = folder.path().join(SAVE_PATH);
-        create_world(&saves, "Survie", 1, Default::default()).unwrap();
+        create_world(&saves, "Survie").unwrap();
         let name = world
             .spawn((EditableText::new(" Survie "), FieldError(None)))
             .id();
         let root = world
-            .spawn(WorldForm::new(
-                name,
-                None,
-                Vec::new(),
-                Some("Survie".into()),
-            ))
+            .spawn(WorldForm::new(name, Vec::new(), Some("Survie".into())))
             .observe(rename_world_on_submit)
             .id();
         world.commands().trigger(DialogSubmit { entity: root });
@@ -877,7 +473,7 @@ mod tests {
             .spawn((EditableText::new(typed), FieldError(None)))
             .id();
         let root = world
-            .spawn(WorldForm::new(name, None, Vec::new(), Some(from.into())))
+            .spawn(WorldForm::new(name, Vec::new(), Some(from.into())))
             .observe(rename_world_on_submit)
             .id();
         (folder, root, name)
@@ -888,7 +484,7 @@ mod tests {
         let mut world = World::new();
         let (folder, root, name) = rename_form(&mut world, "Survie", "Base");
         let saves = folder.path().join(SAVE_PATH);
-        create_world(&saves, "Survie", 1, Default::default()).unwrap();
+        create_world(&saves, "Survie").unwrap();
         // two submits in the same update, such as Enter and a click on Rename
         let mut commands = world.commands();
         commands.trigger(DialogSubmit { entity: root });

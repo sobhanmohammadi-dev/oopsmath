@@ -29,7 +29,6 @@ use crate::ui::hud::{InventoryRoot, UIMode, UiDialog};
 use crate::ui::menus::modal_open;
 use crate::ui::menus::pause::PauseMenu;
 use crate::ui::menus::progress::{spawn_progress, PROGRESS_TITLE};
-use crate::ui::menus::rules::{spawn_world_rules, RulesOfTheWorld};
 use crate::ui::theme;
 use crate::ui::widgets::button::{button, ButtonVariant};
 use crate::ui::widgets::focus::keep_focus_inside;
@@ -86,21 +85,6 @@ const CODEX_HINTS: [Hint; 5] = [
     },
 ];
 
-const RULES_HINTS: [Hint; 3] = [
-    Hint {
-        keys: "Tab",
-        action: "Move",
-    },
-    Hint {
-        keys: "←→",
-        action: "Change",
-    },
-    Hint {
-        keys: "Esc",
-        action: "Back",
-    },
-];
-
 /// A tab of the Journal.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum JournalTab {
@@ -108,17 +92,11 @@ pub enum JournalTab {
     #[default]
     Codex,
     Map,
-    Rules,
 }
 
 impl JournalTab {
     /// The tabs, in the order of the bar.
-    pub const ALL: [JournalTab; 4] = [
-        JournalTab::Progress,
-        JournalTab::Codex,
-        JournalTab::Map,
-        JournalTab::Rules,
-    ];
+    pub const ALL: [JournalTab; 3] = [JournalTab::Progress, JournalTab::Codex, JournalTab::Map];
 
     /// The key of its label in the language files.
     pub fn key(self) -> &'static str {
@@ -126,7 +104,6 @@ impl JournalTab {
             JournalTab::Progress => PROGRESS_TITLE,
             JournalTab::Codex => CODEX_TITLE,
             JournalTab::Map => WORLD_MAP_TITLE,
-            JournalTab::Rules => "rules.title",
         }
     }
 
@@ -144,7 +121,6 @@ impl JournalTab {
             JournalTab::Progress => &PROGRESS_HINTS,
             JournalTab::Codex => &CODEX_HINTS,
             JournalTab::Map => &WORLD_MAP_HINTS,
-            JournalTab::Rules => &RULES_HINTS,
         }
     }
 }
@@ -378,7 +354,6 @@ fn show_journal_tab(
     mut state: ResMut<JournalState>,
     codex: Res<CodexState>,
     mut map: Option<ResMut<WorldMap>>,
-    rules: RulesOfTheWorld,
     assets: Res<AssetServer>,
     mut commands: Commands,
 ) {
@@ -420,10 +395,6 @@ fn show_journal_tab(
                 map.focus = None;
                 spawn_world_map(&mut commands, &assets, map, panel);
             }
-            None
-        }
-        JournalTab::Rules => {
-            spawn_world_rules(&mut commands, rules.editor_spec(), font, panel);
             None
         }
     };

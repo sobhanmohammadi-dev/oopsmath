@@ -8,9 +8,8 @@
 
 use bevy::prelude::*;
 use shared::messages::{ChatMessageRequest, ClientToServerMessage, ReplayView};
-use shared::players::game_mode::GameMode;
 use shared::players::Player;
-use shared::world::{world_position_to_chunk_position, WorldGenSettings, WorldPreset};
+use shared::world::world_position_to_chunk_position;
 use shared::GameFolderPaths;
 
 use super::file::SavedReplay;
@@ -19,7 +18,7 @@ use crate::network::SendGameMessageExtension;
 use crate::player::CurrentPlayerMarker;
 use crate::state::GameState;
 use crate::ui::menus::solo::SelectedWorld;
-use crate::ui::menus::worlds::{create_world, start_world, NewWorldOptions};
+use crate::ui::menus::worlds::{create_world, start_world};
 use crate::ui::menus::MenuState;
 use crate::world::arrival::{area_shown, ARRIVAL_RADIUS, ARRIVAL_WAIT};
 use crate::world::ClientWorldMap;
@@ -50,15 +49,7 @@ pub fn watch(
 ) -> std::io::Result<()> {
     let saves = paths.game_folder_path.join(crate::constants::SAVE_PATH);
     if !saves.join(VIEWER_WORLD).exists() {
-        let options = NewWorldOptions {
-            generation: WorldGenSettings {
-                preset: WorldPreset::Void,
-                ..WorldGenSettings::default()
-            },
-            game_mode: GameMode::Creative,
-            ..NewWorldOptions::default()
-        };
-        create_world(&saves, VIEWER_WORLD, 0, options)?;
+        create_world(&saves, VIEWER_WORLD)?;
     }
     commands.insert_resource(Watching {
         replay,

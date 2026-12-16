@@ -15,7 +15,6 @@ use super::skin::skin_texture;
 use super::{body_transform, spawn_plate};
 use crate::i18n::tr;
 use crate::state::GameState;
-use crate::ui::menus::profile::{game_name, record_text};
 use crate::ui::theme;
 
 /// The statues the server last sent.
@@ -67,9 +66,7 @@ const GOLD: Color = Color::srgb(1.0, 0.76, 0.3);
 /// What a statue holds, as its label says it: `The Maze · 1:01.0`, `Crowned at Game Night`.
 pub fn caption(holds: &FigureHolds) -> String {
     match holds {
-        FigureHolds::Record { game, record } => {
-            format!("{} · {}", game_name(game), record_text(*record))
-        }
+        FigureHolds::Record { .. } => tr("hall.record").to_string(),
         FigureHolds::Crown => tr("hall.crown").to_string(),
     }
 }

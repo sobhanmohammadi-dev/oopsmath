@@ -30,16 +30,13 @@ pub fn solo_player_id() -> PlayerId {
 /// The names the player of this computer may have had in its solo worlds before their id was
 /// stable: the one of the old `player.ron`, which nothing else reads any more, and the username
 /// of the account.
-pub fn older_solo_names(paths: &GameFolderPaths, account_name: Option<&str>) -> Vec<String> {
+pub fn older_solo_names(paths: &GameFolderPaths) -> Vec<String> {
     let saved = crate::storage::read_to_string(&paths.game_folder_path.join(PLAYER_NAME_PATH))
         .ok()
         .and_then(|content| ron::from_str::<OldPlayerName>(&content).ok())
         .map(|saved| saved.name.trim().to_string())
         .filter(|name| !name.is_empty());
-    let mut names: Vec<String> = saved.into_iter().collect();
-    names.extend(account_name.map(str::to_string));
-    names.dedup();
-    names
+    saved.into_iter().collect()
 }
 
 /// The content of the old `player.ron`.
@@ -52,9 +49,7 @@ struct OldPlayerName {
 /// id: the newest of the files of the names of before (`older_solo_names`). Nothing when it has
 /// one, or none of them. Called before the server of the world starts.
 pub fn adopt_older_player(paths: &GameFolderPaths, world: &str) {
-    let account = crate::account::Account::load(paths);
-    let account_name = account.profile().map(|(name, _)| name);
-    let older_names = older_solo_names(paths, account_name.as_deref());
+    let older_names = older_solo_names(paths);
     let players = paths
         .game_folder_path
         .join(SAVE_PATH)
@@ -163,8 +158,8 @@ mod tests {
             game_folder_path: dir.path().to_path_buf(),
             assets_folder_path: dir.path().to_path_buf(),
         };
-        assert!(older_solo_names(&paths, None).is_empty());
+        assert!(older_solo_names(&paths).is_empty());
         fs::write(dir.path().join(PLAYER_NAME_PATH), "(name: \" Alex \")").unwrap();
-        assert_eq!(older_solo_names(&paths, Some("Steve")), ["Alex", "Steve"]);
+        assert_eq!(older_solo_names(&paths), ["Alex"]);
     }
 }

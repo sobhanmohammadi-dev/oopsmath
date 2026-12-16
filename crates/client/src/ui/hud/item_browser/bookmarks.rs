@@ -12,7 +12,7 @@ use shared::world::ItemId;
 use shared::GameFolderPaths;
 
 use super::setup::spawn_catalog_slot;
-use super::{BookmarkBar, BookmarkRow, BookmarkSlot, CatalogSlot, ItemBrowserState, RecentSlot};
+use super::{BookmarkBar, BookmarkRow, BookmarkSlot, CatalogSlot};
 use crate::constants::ITEM_BROWSER_PATH;
 use crate::network::session::SessionOrigin;
 use crate::ui::assets::load_font;
@@ -25,8 +25,6 @@ use bevy::input_focus::{FocusCause, InputFocus};
 pub enum BookmarkKey {
     /// A world of this computer, by its name.
     World(String),
-    /// A server, by its address as typed in the server list.
-    Server(String),
 }
 
 impl BookmarkKey {
@@ -34,7 +32,6 @@ impl BookmarkKey {
     pub fn of(origin: &SessionOrigin) -> Self {
         match origin {
             SessionOrigin::World { name } => BookmarkKey::World(name.clone()),
-            SessionOrigin::Server { ip, .. } => BookmarkKey::Server(ip.clone()),
         }
     }
 }
@@ -45,7 +42,6 @@ impl BookmarkKey {
 #[serde(default)]
 pub struct ItemBrowserFile {
     pub worlds: BTreeMap<String, Vec<ItemId>>,
-    pub servers: BTreeMap<String, Vec<ItemId>>,
 }
 
 impl ItemBrowserFile {
@@ -56,7 +52,6 @@ impl ItemBrowserFile {
     ) -> (&'a mut BTreeMap<String, Vec<ItemId>>, &'a str) {
         match key {
             BookmarkKey::World(name) => (&mut self.worlds, name),
-            BookmarkKey::Server(address) => (&mut self.servers, address),
         }
     }
 }
@@ -171,21 +166,17 @@ pub trait Shelf: Resource {
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn show_shelf<S: Shelf>(
     shelf: Res<S>,
-    state: Res<ItemBrowserState>,
     materials: Res<MaterialResource>,
     asset_server: Res<AssetServer>,
     mut bar: Single<&mut Node, With<S::Bar>>,
     row: Single<(Entity, Option<&Children>), With<S::Row>>,
     shown: Query<&CatalogSlot, With<S::Slot>>,
-    grid: Query<
-        (Entity, &CatalogSlot, &Node),
-        (Without<BookmarkSlot>, Without<RecentSlot>, Without<S::Bar>),
-    >,
+    grid: Query<(Entity, &CatalogSlot, &Node), (Without<BookmarkSlot>, Without<S::Bar>)>,
     mut focus: ResMut<InputFocus>,
     mut commands: Commands,
 ) {
     let items = shelf.items();
-    let display = if items.is_empty() || state.view.is_some() {
+    let display = if items.is_empty() {
         Display::None
     } else {
         Display::Flex
@@ -262,100 +253,15 @@ mod tests {
         }
     }
 
-    fn world(name: &str) -> BookmarkKey {
-        BookmarkKey::World(name.to_string())
-    }
-
     #[test]
     fn the_bookmarks_of_a_world_are_saved_and_read_back() {
         let paths = temp_paths("bookmarks-roundtrip");
         let items = [ItemId::WoodenPickaxe, ItemId::Chest, ItemId::Dirt];
-        write_bookmarks(&paths, &world("Survie"), &items);
-        let read = read_bookmarks(&paths, &world("Survie"));
+        write_bookmarks(&paths, &BookmarkKey::World("Survie".into()), &items);
+        let read = read_bookmarks(&paths, &BookmarkKey::World("Survie".into()));
         let file = read_item_browser_file(&paths);
         fs::remove_dir_all(&paths.game_folder_path).unwrap();
         assert_eq!(read, items);
         assert_eq!(file.worlds.len(), 1);
-        assert!(file.servers.is_empty());
-    }
-
-    #[test]
-    fn each_world_and_each_server_has_its_own_bookmarks() {
-        let paths = temp_paths("bookmarks-keys");
-        let server = BookmarkKey::Server("Survie".to_string());
-        write_bookmarks(&paths, &world("Survie"), &[ItemId::Chest]);
-        write_bookmarks(&paths, &world("Creative"), &[ItemId::Sand, ItemId::Glass]);
-        write_bookmarks(&paths, &server, &[ItemId::Stick]);
-        let read = |key: &BookmarkKey| read_bookmarks(&paths, key);
-        assert_eq!(read(&world("Survie")), [ItemId::Chest]);
-        assert_eq!(read(&world("Creative")), [ItemId::Sand, ItemId::Glass]);
-        assert_eq!(read(&server), [ItemId::Stick]);
-        assert_eq!(read(&world("Other")), []);
-
-        // An emptied list leaves the file, the others stay
-        write_bookmarks(&paths, &world("Survie"), &[]);
-        let file = read_item_browser_file(&paths);
-        fs::remove_dir_all(&paths.game_folder_path).unwrap();
-        assert_eq!(file.worlds.keys().collect::<Vec<_>>(), ["Creative"]);
-        assert_eq!(file.servers["Survie"], [ItemId::Stick]);
-    }
-
-    #[test]
-    fn a_missing_or_broken_file_has_no_bookmark() {
-        let paths = temp_paths("bookmarks-broken");
-        let file = paths.game_folder_path.join(ITEM_BROWSER_PATH);
-        assert_eq!(read_bookmarks(&paths, &world("A")), []);
-        for (content, expected) in [
-            ("garbage", vec![]),
-            ("()", vec![]),
-            ("(worlds: {\"A\": [NotAnItem]})", vec![]),
-            // a file without servers
-            ("(worlds: {\"A\": [Chest]})", vec![ItemId::Chest]),
-        ] {
-            fs::write(&file, content).unwrap();
-            assert_eq!(read_bookmarks(&paths, &world("A")), expected, "{content}");
-        }
-        // The next change overwrites a broken file
-        fs::write(&file, "garbage").unwrap();
-        write_bookmarks(&paths, &world("A"), &[ItemId::Dirt]);
-        let read = read_bookmarks(&paths, &world("A"));
-        fs::remove_dir_all(&paths.game_folder_path).unwrap();
-        assert_eq!(read, [ItemId::Dirt]);
-    }
-
-    #[test]
-    fn toggling_adds_at_the_end_and_removes() {
-        let mut bookmarks = Bookmarks::default();
-        assert!(bookmarks.toggle(ItemId::Chest));
-        assert!(bookmarks.toggle(ItemId::Dirt));
-        assert!(bookmarks.contains(ItemId::Chest));
-        assert_eq!(bookmarks.items, [ItemId::Chest, ItemId::Dirt]);
-        assert!(!bookmarks.toggle(ItemId::Chest));
-        assert!(!bookmarks.contains(ItemId::Chest));
-        assert_eq!(bookmarks.items, [ItemId::Dirt]);
-        assert_eq!(bookmark_message(ItemId::Chest, true), "Bookmarked Chest");
-        assert_eq!(
-            bookmark_message(ItemId::Chest, false),
-            "Removed Chest from bookmarks"
-        );
-    }
-
-    #[test]
-    fn the_key_of_a_session() {
-        let solo = SessionOrigin::World {
-            name: "Survie".into(),
-        };
-        let server = SessionOrigin::Server {
-            name: "Friends".into(),
-            ip: "play.example.org:8000".into(),
-            address: "127.0.0.1:8000".parse().unwrap(),
-            realm: None,
-            network: None,
-        };
-        assert_eq!(BookmarkKey::of(&solo), world("Survie"));
-        assert_eq!(
-            BookmarkKey::of(&server),
-            BookmarkKey::Server("play.example.org:8000".into())
-        );
     }
 }

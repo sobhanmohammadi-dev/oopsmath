@@ -7,7 +7,6 @@ use codex::markup::{self, Block, Line, Target};
 
 use super::{biome_name, CodexPage, CodexState, OpenCodex, WIKI_URL};
 use crate::i18n::{effect_kind_name, item_name, mob_name, tr};
-use crate::ui::hud::item_browser::{ItemBrowserState, ItemView, RecipeTab};
 use crate::ui::theme;
 
 /// A run of a text that is a link, and what it opens.
@@ -270,7 +269,6 @@ pub fn follow_link(
     links: Query<&CodexLink>,
     hosts: Query<&LinkHost>,
     parents: Query<&ChildOf>,
-    mut browser: ResMut<ItemBrowserState>,
     mut codex: ResMut<CodexState>,
     mut commands: Commands,
 ) {
@@ -285,18 +283,15 @@ pub fn follow_link(
         .find_map(|e| hosts.get(e).ok().copied())
         .unwrap_or(LinkHost::Codex);
     match (page_of(target), host) {
-        (Some(CodexPage::Item(item)), LinkHost::Browser) => browser.open(
-            ItemView {
-                item,
-                tab: RecipeTab::Sheet,
-            },
-            false,
-        ),
-        (Some(page), LinkHost::Codex) => codex.open(page),
-        (Some(page), LinkHost::Browser) => commands.queue(OpenCodex {
-            page: Some(page),
-            opener: None,
-        }),
+        (Some(page), _) => {
+            if host == LinkHost::Browser {
+                commands.queue(OpenCodex {
+                    page: Some(page.clone()),
+                    opener: None,
+                });
+            }
+            codex.open(page);
+        }
         (None, _) => {
             if let Target::Page(path) = target {
                 open_on_the_web(&format!("{WIKI_URL}/{path}"));

@@ -52,11 +52,6 @@ pub enum GameAction {
     /// Swaps the items of the two hands: the selected hotbar slot and the off hand, or, in the
     /// open inventory, the slot under the cursor and the off hand.
     SwapHands,
-    /// Opens the profile of the player on the official network (`/profile`).
-    OpenProfile,
-    /// Opens the friends of the account: their list over the game, their screen in the menus
-    /// (`crate::friends`).
-    OpenFriends,
     /// Opens the threads of Claude, in a world of the player's own (`ui::hud::claude`).
     OpenThreads,
     /// Opens a field at the foot of the screen that writes to Claude, the game going on behind
@@ -215,7 +210,7 @@ impl ActionCategory {
 
 impl GameAction {
     /// Every action but Escape, which always pauses and cannot be rebound, in display order.
-    pub const LISTED: [GameAction; 56 + cfg!(feature = "voice") as usize] = [
+    pub const LISTED: [GameAction; 54 + cfg!(feature = "voice") as usize] = [
         GameAction::MoveForward,
         GameAction::MoveBackward,
         GameAction::MoveLeft,
@@ -255,8 +250,6 @@ impl GameAction {
         GameAction::RoomOption5,
         GameAction::SpectateNext,
         GameAction::SpectatePrevious,
-        GameAction::OpenProfile,
-        GameAction::OpenFriends,
         GameAction::OpenThreads,
         GameAction::TalkToClaude,
         #[cfg(feature = "voice")]
@@ -317,8 +310,6 @@ impl GameAction {
             GameAction::SpectateNext => tr("action.spectate_next"),
             GameAction::SpectatePrevious => tr("action.spectate_previous"),
             GameAction::SwapHands => tr("action.swap_hands"),
-            GameAction::OpenProfile => tr("action.profile"),
-            GameAction::OpenFriends => tr("action.friends"),
             GameAction::OpenThreads => tr("action.claude_threads"),
             GameAction::TalkToClaude => tr("action.talk_to_claude"),
             GameAction::TalkToClaudeByVoice => tr("action.talk_to_claude_by_voice"),
@@ -386,8 +377,6 @@ impl GameAction {
             | GameAction::RoomOption5
             | GameAction::SpectateNext
             | GameAction::SpectatePrevious
-            | GameAction::OpenProfile
-            | GameAction::OpenFriends
             | GameAction::OpenThreads
             | GameAction::TalkToClaude
             | GameAction::TalkToClaudeByVoice => ActionCategory::Context,
@@ -458,8 +447,6 @@ impl GameAction {
             | GameAction::Drop
             | GameAction::OpenCodex
             | GameAction::SwapHands
-            | GameAction::OpenProfile
-            | GameAction::OpenFriends
             | GameAction::OpenThreads
             | GameAction::TalkToClaude
             | GameAction::TalkToClaudeByVoice
@@ -529,8 +516,7 @@ mod tests {
             .collect();
         assert!(context.contains(&GameAction::ToggleReady));
         assert!(context.contains(&GameAction::BackToLobby));
-        assert!(context.contains(&GameAction::OpenProfile));
-        assert!(context.contains(&GameAction::OpenFriends));
+        assert!(context.contains(&GameAction::OpenThreads));
         assert!(GameAction::LISTED
             .into_iter()
             .filter(|action| action.module() == Some(shared::features::ids::MINIGAMES))
@@ -544,7 +530,6 @@ mod tests {
             Some(shared::features::ids::MAGIC)
         );
         assert_eq!(GameAction::Jump.module(), None);
-        assert_eq!(GameAction::OpenFriends.module(), None);
     }
 
     #[test]

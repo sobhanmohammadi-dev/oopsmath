@@ -11,10 +11,8 @@ use shared::world::lair;
 use shared::world::{BiomeDef, Biomes, TerrainNoises, WorldGenSettings};
 use shared::{GameServerConfig, SaveCounter, STC_AUTH_CHANNEL};
 
-use crate::account::Account;
 use crate::menus::solo::SelectedWorld;
 use crate::mob::ClientMobs;
-use crate::network::hosted::HostedStart;
 use crate::network::session::{
     end_session, ConnectError, Dismissal, SessionOrigin, UnreadableAnswer,
 };
@@ -24,7 +22,6 @@ use crate::player::skin::ChosenSkin;
 use crate::portal::shot::ShotFired;
 use crate::state::{GameState, PlayerNameSupplied};
 use crate::ui::assets::load_font;
-use crate::ui::hud::chat_completion::{ModCommands, ServerNames};
 use crate::ui::widgets::toast::{show_toast, ToastKind};
 use crate::world::lightning::Strike;
 use crate::world::time::ClientTime;
@@ -33,7 +30,6 @@ use crate::world::{
     BlockChanged, ChunkLoadEvent, RenderDistance, ServerRenderDistanceLimit, WorldBiomes,
     WorldRenderRequestUpdateEvent, WorldSkyWells,
 };
-use rustcraft_protocol::{hub_host, normalize_address};
 use shared::messages::{
     AuthRegisterRequest, DroppedItemsUpdate, PlayerId, PlayerSpawnEvent, ServerToClientMessage,
 };
@@ -50,15 +46,10 @@ use crate::world::ClientWorldMap;
 use shared::GameFolderPaths;
 
 use super::cleanup::{close_session_on_app_exit, join_local_server, ExitSent};
-use super::gateway::Route;
 use super::leave::STOP_TIMEOUT;
 use super::pump::connection_config;
 use super::transport::{open_transport, ClientTransport};
 use super::SendGameMessageExtension;
-
-/// The folder of a test's game folder whose packs its solo server runs the mods of; the game
-/// itself runs those of its assets.
-pub const TEST_PACKS_FOLDER: &str = "packs";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TargetServerState {
@@ -84,15 +75,10 @@ impl CurrentPlayerProfile {
         }
     }
 
-    /// The id the player connects with: in a solo world always the one of the solo player
-    /// (`solo_player`), whatever its name, so that logging in or out leaves it the player of
-    /// its worlds; on a server the account's id when logged in, which a server of the hub
-    /// checks before the handshake.
-    pub(crate) fn id_in(&self, origin: Option<&SessionOrigin>) -> PlayerId {
-        match origin {
-            Some(origin) if origin.is_world() => super::solo_player::solo_player_id(),
-            _ => self.id,
-        }
+    /// The id the player connects with: always the solo player (`solo_player`), whatever its
+    /// name, so that it stays the player of its worlds.
+    pub(crate) fn id_in(&self, _origin: Option<&SessionOrigin>) -> PlayerId {
+        super::solo_player::solo_player_id()
     }
 }
 
@@ -109,21 +95,10 @@ impl FromWorld for CurrentPlayerProfile {
     fn from_world(world: &mut World) -> Self {
         let player_name = world.get_resource::<PlayerNameSupplied>();
         match player_name {
-            Some(player_name) => {
-                if shared::messages::sanitize_username(&player_name.name).is_none() {
-                    warn!(
-                        "The player name {:?} will be refused by servers: 1 to {} characters, no control character",
-                        player_name.name,
-                        shared::messages::MAX_USERNAME_LENGTH
-                    );
-                }
-                Self {
-                    id: player_name
-                        .account_id
-                        .unwrap_or_else(|| hash_string_to_u64(&player_name.name)),
-                    name: player_name.name.clone(),
-                }
-            }
+            Some(player_name) => Self {
+                id: hash_string_to_u64(&player_name.name),
+                name: player_name.name.clone(),
+            },
             None => CurrentPlayerProfile::new(),
         }
     }
@@ -135,10 +110,6 @@ pub struct TargetServer {
     pub username: Option<String>,
     pub session_token: Option<u64>,
     pub state: TargetServerState,
-    /// The netcode connect token the hub issued to join the server of the session, a server of
-    /// the official network (`rustcraft_protocol::netcode`), in bytes: used, and dropped, by
-    /// the next connection.
-    pub connect_token: Option<Vec<u8>>,
 }
 
 pub fn add_base_netcode(app: &mut App) {
@@ -171,7 +142,6 @@ pub fn add_base_netcode(app: &mut App) {
         username: None,
         session_token: None,
         state: TargetServerState::Initial,
-        connect_token: None,
     });
 }
 
@@ -277,17 +247,14 @@ pub fn launch_local_server_system(
     origin: Option<Res<SessionOrigin>>,
     exit_sent: Option<Res<ExitSent>>,
     closing: Option<Res<LastWorldClosing>>,
-    hosted: Option<Res<HostedStart>>,
     profile: Option<Res<CurrentPlayerProfile>>,
-    bench: Option<Res<crate::bench::BenchSession>>,
     (prepared, backstage): (
         Option<ResMut<super::prepare::PreparedWorld>>,
         Option<Res<super::prepare::Backstage>>,
     ),
     mut game_state: ResMut<NextState<GameState>>,
 ) {
-    // a hosted world has no address until the hub started it, and no local server
-    if target.address.is_some() || hosted.is_some() {
+    if target.address.is_some() {
         debug!("Skipping launch local server");
         return;
     }
@@ -332,8 +299,7 @@ pub fn launch_local_server_system(
     // player, or stopped on an error, which a server started now tells
     if let Some(mut prepared) = prepared {
         let player = profile.as_ref().map(|profile| profile.name.clone());
-        let usable = bench.is_none()
-            && selected_world.name.as_ref() == Some(&prepared.name)
+        let usable = selected_world.name.as_ref() == Some(&prepared.name)
             && prepared.player == player
             && prepared
                 .handle
@@ -399,14 +365,9 @@ pub fn launch_local_server_system(
         Some(solo_host) => commands.insert_resource(LocalSoloHost(solo_host.clone())),
         None => commands.remove_resource::<LocalSoloHost>(),
     }
-    // the game of the bench, whose server runs its network pack (`crate::bench`)
-    let bench = bench.map(|bench| bench.game.clone());
     let handle = thread::spawn(move || {
         let config = solo_config(world_name, solo_host, saves, &paths);
-        let result = match bench {
-            Some(game) => crate::local_server::run_bench(socket, config, paths, &game),
-            None => crate::local_server::run(socket, config, paths),
-        };
+        let result = crate::local_server::run(socket, config, paths);
         if let Err(err) = &result {
             error!("Local server did not start: {err}");
         }
@@ -444,18 +405,8 @@ pub(crate) fn solo_config(
         } else {
             shared::ContentSource::WatchedFiles
         },
-        // the tests build no mod, but those that put a pack in `packs/` of their game folder
-        // (`e2e::seed::GameFolder::with_probe`)
-        mods: if cfg!(test) {
-            let packs = paths.game_folder_path.join(TEST_PACKS_FOLDER);
-            if packs.is_dir() {
-                shared::ModSource::Folder(packs)
-            } else {
-                shared::ModSource::Off
-            }
-        } else {
-            shared::ModSource::Packs
-        },
+        // no mods: the game is single-player with the content it ships
+        mods: shared::ModSource::Off,
     }
 }
 
@@ -579,81 +530,40 @@ fn authentication(
     Ok(ClientAuthentication::Secure { connect_token })
 }
 
-/// Opens a connection to the server at `addr` as `client_id`: a new client and its transport.
+/// Opens a connection to the local server at `addr` as `client_id`: a new client and its
+/// transport.
 pub fn open_connection(
     addr: SocketAddr,
     client_id: u64,
 ) -> Result<(RenetClient, ClientTransport), String> {
-    open_connection_with(addr, &Route::direct(addr), client_id, None)
-}
-
-/// Same, through `route` in a browser page (`network::gateway`), with the connect token of the
-/// hub `connect_token` (in bytes) when the server is one of the official network: the token
-/// names the server and the client's id, which the server then takes instead of the client's
-/// word.
-pub fn open_connection_with(
-    addr: SocketAddr,
-    route: &Route,
-    client_id: u64,
-    connect_token: Option<&[u8]>,
-) -> Result<(RenetClient, ClientTransport), String> {
     let current_time = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap_or_default();
-    let authentication = match connect_token {
-        Some(bytes) => {
-            let connect_token = ConnectToken::read(&mut &bytes[..])
-                .map_err(|err| format!("the connect token of the hub is not one: {err}"))?;
-            if connect_token.client_id != client_id {
-                warn!(
-                    "The connect token of the hub is for the player {}, not {client_id}",
-                    connect_token.client_id
-                );
-            }
-            ClientAuthentication::Secure { connect_token }
-        }
-        None => authentication(addr, client_id, current_time)?,
-    };
+    let authentication = authentication(addr, client_id, current_time)?;
     info!(
         "Attempting to connect to: {} with data {:?}",
         addr, authentication
     );
-
-    let transport = open_transport(current_time, authentication, route)?;
+    let transport = open_transport(current_time, authentication, addr)?;
     Ok((RenetClient::new(connection_config()), transport))
 }
 
-/// Connects to the server of the session, or ends it with `NoConnection`. Stands down when the
-/// session already ended this frame, the launch of its world failed, while its world waits for
-/// the last one to close (`LastWorldClosing`) and while its hosted world starts (`HostedStart`):
-/// it connects once that world is launched, or answers.
+/// Connects to the local server of the session, or ends it with `NoConnection`. Stands down when
+/// the session already ended this frame, the launch of its world failed, or while its world
+/// waits for the last one to close (`LastWorldClosing`).
 pub fn init_server_connection(
     mut commands: Commands,
     mut target: ResMut<TargetServer>,
     current_player_id: Res<CurrentPlayerProfile>,
     origin: Option<Res<SessionOrigin>>,
-    (closing, hosted, bridge): (
-        Option<Res<LastWorldClosing>>,
-        Option<Res<HostedStart>>,
-        Option<Res<super::friends::FriendBridge>>,
-    ),
+    closing: Option<Res<LastWorldClosing>>,
     mut game_state: ResMut<NextState<GameState>>,
 ) {
-    if !matches!(*game_state, NextState::Unchanged) || closing.is_some() || hosted.is_some() {
+    if !matches!(*game_state, NextState::Unchanged) || closing.is_some() {
         return;
     }
-    // a token opens one connection
-    let connect_token = target.connect_token.take();
     let connection = match target.address {
-        Some(addr) => open_connection_with(
-            addr,
-            &Route {
-                relay: bridge.and_then(|bridge| bridge.relay_token()),
-                ..Route::of(origin.as_deref(), addr)
-            },
-            current_player_id.id_in(origin.as_deref()),
-            connect_token.as_deref(),
-        ),
+        Some(addr) => open_connection(addr, current_player_id.id_in(origin.as_deref())),
         None => Err("no server to connect to".to_string()),
     };
     let (client, transport) = match connection {
@@ -702,7 +612,7 @@ pub fn establish_authenticated_connection_to_server(
     mut client_time: ResMut<ClientTime>,
     mut world_map: ResMut<ClientWorldMap>,
     mut refusal_logged: Local<bool>,
-    (account, origin): (Option<Res<Account>>, Option<Res<SessionOrigin>>),
+    origin: Option<Res<SessionOrigin>>,
     (paths, mut decoding, mut replays): (
         Option<Res<GameFolderPaths>>,
         Option<ResMut<DecodingChunkMessages>>,
@@ -740,54 +650,22 @@ pub fn establish_authenticated_connection_to_server(
         };
         match message {
             // The server asks who the player is as soon as it is connected
-            ServerToClientMessage::AuthChallenge {
-                nonce,
-                server_key,
-                hub,
-            } if target.state == TargetServerState::Initial => {
+            ServerToClientMessage::AuthChallenge { .. }
+                if target.state == TargetServerState::Initial =>
+            {
                 target.state = TargetServerState::Establishing;
-                let account = account.as_deref();
-                if let Some((hub, other)) = hub
-                    .as_deref()
-                    .and_then(|hub| Some((hub, account?.other_hub(hub)?)))
-                {
-                    // The server would only say that it needs an account
-                    let reason = format!(
-                        "This server takes rustcraft accounts from {}; you are logged in to {}.",
-                        hub_host(hub),
-                        hub_host(other)
-                    );
-                    commands.insert_resource(Dismissal(reason));
-                    continue;
-                }
                 let username = target
                     .username
                     .get_or_insert_with(|| current_profile.name.clone())
                     .clone();
-                // The proof is bound to the address the player dialed. A server in hub mode
-                // without a proof says why it refuses the player
-                let address = match origin.as_deref() {
-                    Some(SessionOrigin::Server { ip, .. }) => normalize_address(ip),
-                    _ => None,
-                };
-                let proof = hub
-                    .zip(account)
-                    .zip(address)
-                    .and_then(|((hub, account), address)| {
-                        account.join_proof(&hub, &nonce, &server_key, &address)
-                    });
                 let auth_msg = AuthRegisterRequest {
                     username,
                     render_distance: render_distance.distance,
                     skin: chosen_skin.skin.clone(),
-                    proof,
+                    proof: None,
                     chunk_cache: true,
                 };
-                info!(
-                    "Sending auth request as {}, with a proof: {}",
-                    auth_msg.username,
-                    auth_msg.proof.is_some()
-                );
+                info!("Sending auth request as {}", auth_msg.username);
                 client.send_game_message(auth_msg.into());
             }
             ServerToClientMessage::AuthRegisterResponse(message) => {
@@ -833,8 +711,6 @@ pub fn establish_authenticated_connection_to_server(
                     warn!("{warning}");
                     commands.insert_resource(UnknownBiomesWarning(warning));
                 }
-                commands.insert_resource(ModCommands(message.mod_names));
-                commands.insert_resource(ServerNames::default());
                 // what the world has on, which the menus and the HUD follow, and its rules
                 commands.insert_resource(message.active_features);
                 commands.insert_resource(message.rules);
@@ -856,14 +732,8 @@ pub fn establish_authenticated_connection_to_server(
                         .iter()
                         .find(|player| player.id == message.session_token)
                         .map(|player| player.data.position);
-                    let address = match origin.as_deref() {
-                        Some(SessionOrigin::Server { ip, .. }) if !ip.is_empty() => {
-                            Some(ip.as_str())
-                        }
-                        _ => None,
-                    };
                     let (cache, held) =
-                        super::chunk_cache::open_session_cache(paths, key, address, spawn);
+                        super::chunk_cache::open_session_cache(paths, key, None, spawn);
                     if let Some(decoding) = decoding.as_mut() {
                         decoding.keep_from(Arc::clone(&cache.world));
                     }
@@ -894,75 +764,5 @@ pub fn establish_authenticated_connection_to_server(
                 warn!("Ignoring an unexpected {kind} message on the authentication channel");
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::network::finish_stopping_local_server;
-    use bevy::state::app::StatesPlugin;
-    use std::sync::mpsc::channel;
-
-    #[test]
-    fn the_biomes_of_a_server_with_mods_are_drawn_with_a_warning() {
-        let settings = WorldGenSettings::default();
-        let set = Biomes::of(settings.biomes).defs().to_vec();
-        let (_, warning) = world_noises(42, &settings, set.clone());
-        assert_eq!(warning, None);
-
-        // a mod adds a biome, which the client draws as the server describes it
-        let mut defs = set.clone();
-        let mut badlands = BiomeDef::new("mymod:badlands", "Badlands");
-        badlands.climate = vec![Default::default()];
-        badlands.priority = 5;
-        defs.push(badlands);
-        let (noises, warning) = world_noises(42, &settings, defs);
-        assert!(warning.unwrap().contains("mymod:badlands"));
-        let biome = noises.column_shape(100, 100).biome;
-        assert_eq!(noises.biomes().get(biome).key, "mymod:badlands");
-
-        // biomes that cannot be built: those of the set instead
-        let mut broken = set;
-        broken[0].sub_biomes = vec![("mymod:nowhere".into(), 0.5)];
-        let (noises, warning) = world_noises(42, &settings, broken);
-        assert!(warning.unwrap().contains("invalid"));
-        assert_eq!(noises.biomes().defs(), Biomes::of(settings.biomes).defs());
-    }
-    use web_time::Duration;
-
-    /// The saves of a world go with its server: once it is joined in the menus, a server session
-    /// entered next finds none.
-    #[test]
-    fn the_saves_of_a_world_go_once_its_server_is_joined() {
-        let (release, wait) = channel::<()>();
-        let server = thread::spawn(move || {
-            let _ = wait.recv();
-            Ok(())
-        });
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, StatesPlugin))
-            .insert_state(GameState::Menu)
-            .insert_resource(LocalServerHandle(Some(server)))
-            .insert_resource(LocalSaves(SaveCounter::default()))
-            .add_systems(
-                First,
-                forget_the_saves_of_a_joined_server.run_if(resource_exists::<LocalSaves>),
-            )
-            .add_systems(Update, finish_stopping_local_server);
-        for _ in 0..3 {
-            app.update();
-            assert!(app.world().contains_resource::<LocalSaves>());
-        }
-
-        release.send(()).unwrap();
-        let start = Instant::now();
-        while app.world().resource::<LocalServerHandle>().0.is_some() {
-            assert!(start.elapsed() < Duration::from_secs(10), "never joined");
-            app.update();
-            thread::sleep(Duration::from_millis(5));
-        }
-        app.update();
-        assert!(!app.world().contains_resource::<LocalSaves>());
     }
 }

@@ -304,7 +304,6 @@ pub fn music_plugin(app: &mut App) {
             Update,
             (
                 sense::sense_place,
-                sense::results_cue,
                 sense::boss_down_cue,
                 sense::discovery_cue,
             )

@@ -20,25 +20,19 @@ use crate::i18n::tr_lang;
 use crate::mob::ClientMobs;
 use crate::player::ghost::GhostUpdate;
 use crate::player::interpolation::RemoteClock;
-use crate::player::mod_rules::ModBuildZones;
 use crate::player::PlayerNews;
 use crate::portal::shot::ShotFired;
 use crate::ui::credits::CreditsDue;
 use crate::ui::hud::action_bar::ModActionBar;
 use crate::ui::hud::boss::{ModBossBar, NearBoss};
-use crate::ui::hud::chat_completion::{ModCommands, ServerNames};
 use crate::ui::hud::hotbar::Hotbar;
 use crate::ui::hud::minimap::cartography::Cartography;
 use crate::ui::hud::progress::Earn;
 use crate::ui::hud::recharge::ModCooldowns;
-use crate::ui::hud::round_hud::{RoundHud, RoundSeries};
-use crate::ui::hud::round_intro::RoundIntro;
 use crate::ui::hud::sidebar::ModSidebar;
 use crate::ui::hud::sign::SignToEdit;
 use crate::ui::hud::title::ModTitle;
-use crate::ui::hud::waiting_room::WaitingRoom;
 use crate::ui::hud::TradeUpdated;
-use crate::ui::menus::round_results::RoundResults;
 use crate::world::prediction::BlockPredictionLedger;
 use shared::players::blocks::PortalShot;
 use shared::players::movement::Look;
@@ -633,9 +627,6 @@ pub fn update_world_from_network(
                     }
                 });
             }
-            ServerToClientMessage::BuildZones(zones) => {
-                commands.insert_resource(ModBuildZones(zones));
-            }
             ServerToClientMessage::ItemCooldown { item, ticks } => {
                 commands.queue(move |world: &mut World| {
                     let now = world.resource::<Time>().elapsed_secs_f64();
@@ -666,27 +657,6 @@ pub fn update_world_from_network(
             ServerToClientMessage::ModActionBar { text } => {
                 commands.insert_resource(ModActionBar(Some(text)));
             }
-            ServerToClientMessage::WaitingRoom(room) => {
-                commands.insert_resource(WaitingRoom(room));
-            }
-            ServerToClientMessage::Party(party) => {
-                commands.insert_resource(crate::ui::hud::party::PartyPanel(party));
-            }
-            ServerToClientMessage::RoundIntro(intro) => {
-                commands.insert_resource(RoundIntro(intro));
-            }
-            ServerToClientMessage::RoundHud(hud) => {
-                commands.insert_resource(RoundHud(hud));
-            }
-            ServerToClientMessage::RoundSeries(series) => {
-                commands.insert_resource(RoundSeries(series));
-            }
-            ServerToClientMessage::RoundResults(results) => {
-                commands.insert_resource(RoundResults(results));
-            }
-            ServerToClientMessage::GameNight(night) => {
-                commands.insert_resource(crate::ui::menus::game_night::GameNight(night));
-            }
             ServerToClientMessage::GhostStart(view) => {
                 commands.queue(move |world: &mut World| {
                     world.write_message(GhostUpdate::Start(view));
@@ -702,39 +672,16 @@ pub fn update_world_from_network(
                     world.write_message(GhostUpdate::Stop(id));
                 });
             }
-            ServerToClientMessage::PlayerLevels(levels) => {
-                commands.insert_resource(crate::ui::menus::profile::PlayerLevels(
-                    levels.into_iter().collect(),
-                ));
-            }
-            ServerToClientMessage::Profile(profile) => {
-                commands.insert_resource(crate::ui::menus::profile::Profile(Some(profile)));
-            }
             ServerToClientMessage::PlayerLooks(looks) => {
                 commands.insert_resource(crate::player::cosmetics::PlayerLooks(
                     looks.into_iter().collect(),
                 ));
-            }
-            ServerToClientMessage::Shop(shop) => {
-                commands.queue(crate::ui::menus::shop::ShopUpdate(shop));
-            }
-            ServerToClientMessage::Workshop(workshop) => {
-                commands.insert_resource(crate::ui::menus::workshop::Workshop(Some(workshop)));
             }
             ServerToClientMessage::Figures(figures) => {
                 commands.queue(crate::player::figures::take_figures(figures));
             }
             ServerToClientMessage::ModTitle { title, subtitle } => {
                 commands.insert_resource(ModTitle(Some((title, subtitle))));
-            }
-            ServerToClientMessage::ModCommands(names) => {
-                commands.insert_resource(ModCommands(names));
-            }
-            ServerToClientMessage::Names(list, names) => {
-                commands.queue(move |world: &mut World| {
-                    let mut known = world.get_resource_or_init::<ServerNames>();
-                    known.0.insert(list, names);
-                });
             }
             // The levels ease towards it
             ServerToClientMessage::WeatherSet(kind) => {
@@ -857,6 +804,8 @@ pub fn update_world_from_network(
                 );
                 commands.write_message(IncomingFeatureMessage(msg));
             }
+            // Messages of the online, pack, round and profile features: not used in single-player.
+            _ => {}
         }
     }
     if !decoding.missing.is_empty() {

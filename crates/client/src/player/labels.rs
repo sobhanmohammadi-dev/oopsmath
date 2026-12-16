@@ -16,14 +16,10 @@ use shared::players::{Player, PLAYER_HEIGHT};
 use shared::world::raycast::raycast_colliding;
 
 use crate::camera::CameraController;
-use crate::friends::here::{friend_names, is_friend};
-use crate::friends::Friends;
 use crate::i18n::tr;
-use crate::network::session::SessionOrigin;
 use crate::scenery::frost::Frozen;
 use crate::state::GameState;
 use crate::ui::assets::FONT_PATH;
-use crate::ui::menus::profile::{level_label, PlayerLevels};
 use crate::ui::theme;
 use crate::world::chart::WorldChart;
 use crate::world::rendering::render_scale::to_window;
@@ -64,7 +60,6 @@ const MARKER_SIZE: f32 = 8.0;
 const ALLY: Color = Color::srgb(0.353, 0.663, 1.0);
 /// The ground of the plate, and the diamond, of a player shut in ice: seen from across a room.
 const FROZEN: Color = Color::srgb(0.2, 0.58, 0.9);
-/// The side of the pip before the name of a friend.
 const FRIEND_PIP: f32 = 6.0;
 
 /// The plate over `entity`, which names it `name`.
@@ -87,10 +82,6 @@ pub struct PlateParts {
     tick: [Entity; 3],
     marker: Entity,
 }
-
-/// On the plate of a friend of the account.
-#[derive(Component, Debug)]
-pub struct FriendPlate;
 
 /// The team each player is in (`ServerToClientMessage::PlayerTeams`), by id.
 #[derive(Resource, Debug, Default, Clone, PartialEq)]
@@ -502,13 +493,13 @@ pub fn player_labels_system(
 /// written.
 #[allow(clippy::type_complexity)]
 pub fn paint_plates_system(
-    plates: Query<(&PlateLook, &PlateParts, Has<FriendPlate>)>,
+    plates: Query<(&PlateLook, &PlateParts)>,
     mut nodes: Query<&mut Node, Without<PlateLook>>,
     mut grounds: Query<&mut BackgroundColor>,
     mut borders: Query<&mut BorderColor>,
     mut texts: Query<(&Text, &BaseColour, &mut TextColor, &mut TextShadow)>,
 ) {
-    for (look, parts, friend) in &plates {
+    for (look, parts) in &plates {
         if look.tier == Tier::Hidden {
             continue;
         }
@@ -518,7 +509,7 @@ pub fn paint_plates_system(
         let shown = [
             (parts.plate, plate_shown),
             (parts.level_box, plate_shown && filled(parts.level)),
-            (parts.pip, plate_shown && friend),
+            (parts.pip, false),
             (parts.title, look.tier == Tier::Near && filled(parts.title)),
             (parts.tick[0], plate_shown),
             (parts.tick[1], plate_shown),
@@ -558,7 +549,7 @@ pub fn paint_plates_system(
                 if look.frozen {
                     FROZEN
                 } else {
-                    team.unwrap_or(if friend { theme::ok() } else { theme::text() })
+                    team.unwrap_or(theme::text())
                 }
                 .with_alpha(fade),
             ),
@@ -601,64 +592,6 @@ pub fn paint_plates_system(
     }
 }
 
-/// Marks the plates of the friends of the account: their name in green after a pip
-/// (`paint_plates_system`). Only where the server checked that the names of the players are
-/// those of their accounts: on the official network and in a realm. A world opened to friends
-/// (one's own or a friend's, through the relay) runs offline and takes the name a guest gives, as
-/// does a server of an address typed by hand: anyone there may take a friend's name.
-#[allow(clippy::too_many_arguments)]
-pub fn label_friends_system(
-    friends: Res<Friends>,
-    origin: Option<Res<SessionOrigin>>,
-    labels: Query<
-        (Entity, &PlayerLabel, &PlateParts, Has<FriendPlate>),
-        (Without<GhostLabel>, Without<NearLabel>),
-    >,
-    added: Query<(), Added<PlayerLabel>>,
-    mut texts: Query<&mut BaseColour>,
-    mut seen: Local<Option<(u64, bool)>>,
-    mut commands: Commands,
-) {
-    let trusted = names_are_accounts(origin.as_deref());
-    let now = (friends.revision(), trusted);
-    if *seen == Some(now) && added.is_empty() {
-        return;
-    }
-    *seen = Some(now);
-    let names = match friends.view() {
-        Some(view) if trusted => friend_names(view),
-        _ => Default::default(),
-    };
-    for (plate, label, parts, marked) in &labels {
-        let friend = is_friend(&names, &label.name);
-        if friend == marked {
-            continue;
-        }
-        if friend {
-            commands.entity(plate).try_insert(FriendPlate);
-        } else {
-            commands.entity(plate).try_remove::<FriendPlate>();
-        }
-        if let Ok(mut base) = texts.get_mut(parts.name) {
-            let colour = if friend { theme::ok() } else { theme::text() };
-            base.set_if_neq(BaseColour(colour));
-        }
-    }
-}
-
-/// Whether the server of the session of `origin` checks that its players are named as their
-/// accounts (it trusts the hub's certificates): a server of the official network or a realm.
-pub fn names_are_accounts(origin: Option<&SessionOrigin>) -> bool {
-    matches!(
-        origin,
-        Some(SessionOrigin::Server { realm: Some(_), .. })
-            | Some(SessionOrigin::Server {
-                network: Some(_),
-                ..
-            })
-    )
-}
-
 /// Writes the title each player of the official network wears under its name, in its colour,
 /// or none.
 pub fn label_titles_system(
@@ -690,62 +623,9 @@ pub fn label_titles_system(
     }
 }
 
-/// Writes the Braise level of each player of the official network before its name
-/// (`PlayerLevels`); a ghost's plate has none.
-pub fn label_levels_system(
-    levels: Res<PlayerLevels>,
-    labels: Query<(&PlayerLabel, &PlateParts), Without<GhostLabel>>,
-    players: Query<&Player>,
-    mut texts: Query<&mut Text>,
-) {
-    for (label, parts) in &labels {
-        let Ok(player) = players.get(label.entity) else {
-            continue;
-        };
-        let shown = levels.0.get(&player.id).map(|&level| level_label(level));
-        let shown = shown.unwrap_or_default();
-        if let Ok(mut text) = texts.get_mut(parts.level) {
-            if text.0 != shown {
-                text.0 = shown;
-            }
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Friends are marked where the server checks the names against the accounts, not on a
-    /// server typed by hand nor in a world opened to friends, where anyone may take a friend's
-    /// name.
-    #[test]
-    fn friends_are_marked_where_names_are_those_of_the_accounts() {
-        use std::net::SocketAddr;
-        let server =
-            |realm: Option<uuid::Uuid>,
-             network: Option<crate::network::session::NetworkSession>| {
-                SessionOrigin::Server {
-                    name: "A server".into(),
-                    ip: "127.0.0.1:8000".into(),
-                    address: SocketAddr::from(([127, 0, 0, 1], 8000)),
-                    realm,
-                    network,
-                }
-            };
-        let world = SessionOrigin::World {
-            name: "Survie".into(),
-        };
-        // a world of one's own, opened to friends or not: guests name themselves
-        assert!(!names_are_accounts(Some(&world)));
-        assert!(names_are_accounts(Some(&server(
-            Some(uuid::Uuid::nil()),
-            None
-        ))));
-        // typed by hand, or a friend's world through the relay
-        assert!(!names_are_accounts(Some(&server(None, None))));
-        assert!(!names_are_accounts(None));
-    }
 
     fn at(distance: f32) -> Sight {
         Sight {

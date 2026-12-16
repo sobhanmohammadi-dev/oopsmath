@@ -28,7 +28,6 @@ mod interactions;
 pub mod interpolation;
 pub mod killcam;
 pub(crate) mod labels;
-pub mod mod_rules;
 pub mod model;
 pub mod off_hand;
 mod pick;
@@ -167,12 +166,7 @@ pub fn player_plugin(app: &mut App) {
         )
         .add_systems(
             Update,
-            (
-                spawn_players_system,
-                labels::label_levels_system,
-                labels::label_titles_system,
-                labels::label_friends_system,
-            )
+            (spawn_players_system, labels::label_titles_system)
                 .chain()
                 .run_if(in_state(GameState::Game)),
         )
@@ -203,18 +197,6 @@ pub fn player_plugin(app: &mut App) {
             Update,
             update_frame_inputs_system
                 .in_set(GameSet::Input)
-                .run_if(in_state(GameState::Game)),
-        )
-        .init_resource::<mod_rules::ModBuildZones>()
-        .add_systems(
-            OnEnter(GameState::PreGameLoading),
-            mod_rules::forget_build_zones,
-        )
-        .add_systems(
-            Update,
-            mod_rules::apply_mod_rules
-                .after(GameSet::Input)
-                .before(GameSet::Simulation)
                 .run_if(in_state(GameState::Game)),
         )
         .add_systems(

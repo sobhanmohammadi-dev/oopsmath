@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::players::inventory::InventoryAction;
 
-use super::{CraftResultCell, InventoryCell};
+use super::InventoryCell;
 use crate::player::InventoryActionPredicted;
 use crate::ui::widgets::slot::ActionRefused;
 
@@ -12,12 +12,10 @@ use crate::ui::widgets::slot::ActionRefused;
 pub enum RefusedTarget {
     /// The cell of this slot.
     Cell(u32),
-    /// The result of the crafting grid.
-    Result,
 }
 
 /// The slots that shake when `action` is refused: the slot it acts on, every slot of a drag,
-/// the result for the craft actions, and none for the actions on no slot.
+/// and none for the actions on no slot.
 pub fn refused_targets(action: InventoryAction) -> Vec<RefusedTarget> {
     match action {
         InventoryAction::LeftClickSlot(slot)
@@ -35,8 +33,8 @@ pub fn refused_targets(action: InventoryAction) -> Vec<RefusedTarget> {
             .collect(),
         InventoryAction::TakeCraftResult
         | InventoryAction::CraftAll
-        | InventoryAction::CraftToHotbar(_) => vec![RefusedTarget::Result],
-        InventoryAction::Close
+        | InventoryAction::CraftToHotbar(_)
+        | InventoryAction::Close
         | InventoryAction::OpenCraftingTable(_)
         | InventoryAction::OpenChest(_)
         | InventoryAction::OpenHold(..)
@@ -60,7 +58,6 @@ pub fn refused_targets(action: InventoryAction) -> Vec<RefusedTarget> {
 pub fn report_refused_actions(
     mut predicted: MessageReader<InventoryActionPredicted>,
     cells: Query<(Entity, &InventoryCell)>,
-    result: Query<Entity, With<CraftResultCell>>,
     mut refusals: MessageWriter<ActionRefused>,
 ) {
     for InventoryActionPredicted(outcome) in predicted.read() {
@@ -72,13 +69,11 @@ pub fn report_refused_actions(
             refusals.write(ActionRefused { slot: None });
         }
         for target in targets {
-            let slot = match target {
-                RefusedTarget::Cell(id) => cells
-                    .iter()
-                    .find(|(_, cell)| cell.id == id)
-                    .map(|(entity, _)| entity),
-                RefusedTarget::Result => result.iter().next(),
-            };
+            let RefusedTarget::Cell(id) = target;
+            let slot = cells
+                .iter()
+                .find(|(_, cell)| cell.id == id)
+                .map(|(entity, _)| entity);
             refusals.write(ActionRefused { slot });
         }
     }
@@ -91,9 +86,9 @@ mod tests {
     use shared::world::ItemId;
 
     #[test]
-    fn a_refused_action_targets_its_slot_the_slots_of_its_drag_or_the_result() {
+    fn a_refused_action_targets_its_slot_or_the_slots_of_its_drag() {
         use InventoryAction as A;
-        use RefusedTarget::{Cell, Result};
+        use RefusedTarget::Cell;
         let cases = [
             (A::LeftClickSlot(3), vec![Cell(3)]),
             (A::RightClickSlot(4), vec![Cell(4)]),
@@ -114,24 +109,13 @@ mod tests {
                 },
                 vec![Cell(2), Cell(40), Cell(127)],
             ),
-            (A::TakeCraftResult, vec![Result]),
-            (A::CraftAll, vec![Result]),
-            (A::CraftToHotbar(9), vec![Result]),
             (A::DropSlot { slot: 8, all: true }, vec![Cell(8)]),
             (A::DropFloating { all: false }, vec![]),
             (A::OpenChest(IVec3::ZERO), vec![]),
-            (A::OpenCraftingTable(IVec3::ZERO), vec![]),
             (A::OpenFurnace(IVec3::ZERO), vec![]),
             (A::Close, vec![]),
             (A::CollectAll, vec![]),
             (A::DestroyFloating, vec![]),
-            (
-                A::FillCraftingGrid {
-                    recipe: 0,
-                    times: 1,
-                },
-                vec![],
-            ),
             (
                 A::TakeFromCatalog {
                     item: ItemId::Dirt,
@@ -175,10 +159,8 @@ mod tests {
             cell(&mut app, 2),
             cell(&mut app, 3),
         );
-        let result = app.world_mut().spawn(CraftResultCell).id();
         let refused = Err(InventoryRefusal::NoRoom);
         app.world_mut().write_message_batch([
-            predicted(InventoryAction::TakeCraftResult, refused),
             predicted(InventoryAction::LeftClickSlot(0), Ok(())),
             predicted(InventoryAction::LeftClickSlot(3), refused),
             predicted(InventoryAction::OpenChest(IVec3::ZERO), refused),
@@ -189,7 +171,6 @@ mod tests {
                 },
                 refused,
             ),
-            // No cell on screen holds this slot: the refusal is heard all the same
             predicted(InventoryAction::RightClickSlot(50), refused),
         ]);
 
@@ -201,10 +182,7 @@ mod tests {
             .drain()
             .map(|refused| refused.slot)
             .collect();
-        assert_eq!(
-            reported,
-            [Some(result), Some(three), None, Some(one), Some(two), None]
-        );
+        assert_eq!(reported, [Some(three), None, Some(one), Some(two), None]);
         assert!(!reported.contains(&Some(zero)));
     }
 }

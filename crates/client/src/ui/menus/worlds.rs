@@ -11,11 +11,8 @@ use std::time::SystemTime;
 use web_time::Duration;
 
 use bevy::prelude::*;
-use shared::players::game_mode::GameMode;
-use shared::world::hostiles::Difficulty;
 use shared::world::meta::{write_meta, WorldMeta, FORMAT_VERSION, WORLD_FILE};
-use shared::world::{WorldGenSettings, WorldSeed};
-use shared::WorldManifest;
+use shared::world::WorldSeed;
 
 use super::solo::SelectedWorld;
 use super::MenuState;
@@ -209,8 +206,9 @@ pub const RESERVED_WORLD_NAME: &str = "worlds.reserved_name";
 pub const INVALID_WORLD_NAME: &str = "worlds.invalid_name";
 /// Shown under the name field when another world already has the typed name, whatever its case.
 pub const WORLD_EXISTS: &str = "worlds.exists";
-/// Shown under the seed field when the typed seed is not a `u32`.
-pub const INVALID_SEED: &str = "worlds.invalid_seed";
+
+/// The fixed seed every new world is made with, so that the world is always the same.
+pub const WORLD_SEED: u32 = 42;
 
 /// A world name becomes a folder name under the saves folder, so it must be a single plain
 /// path component: letters, digits, spaces, `_` and `-`, 1 to 32 characters.
@@ -289,18 +287,6 @@ pub fn free_world_name(others: &[String]) -> String {
         .unwrap_or_default()
 }
 
-/// The seed `typed` in the seed field, digits only: none when it is empty, which means a random
-/// one.
-pub fn parse_seed(typed: &str) -> Result<Option<u32>, &'static str> {
-    if typed.is_empty() {
-        return Ok(None);
-    }
-    if !typed.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(INVALID_SEED);
-    }
-    typed.parse().map(Some).map_err(|_| INVALID_SEED)
-}
-
 /// The error of a failed `write_meta`, of its own kind when it is an I/O error.
 fn io_error(err: Box<dyn std::error::Error>) -> io::Error {
     match err.downcast::<io::Error>() {
@@ -309,44 +295,22 @@ fn io_error(err: Box<dyn std::error::Error>) -> io::Error {
     }
 }
 
-/// What a new world is made with besides its name and its seed.
-#[derive(Debug, Clone, Default)]
-pub struct NewWorldOptions {
-    pub generation: WorldGenSettings,
-    /// The mode its players start in.
-    pub game_mode: GameMode,
-    pub difficulty: Difficulty,
-    /// Its experience, modules, packs and rules; `None` has everything on.
-    pub manifest: Option<WorldManifest>,
-}
-
-/// Creates the world `name` in `saves` with this `seed` and these `options`: its
+/// Creates the world `name` in `saves` with the fixed `WORLD_SEED` and the default options: its
 /// folder, never an existing one, and its `world.ron`, so that it is listed at once. On a failed
 /// write the folder is removed.
-pub fn create_world(
-    saves: &Path,
-    name: &str,
-    seed: u32,
-    options: NewWorldOptions,
-) -> io::Result<()> {
+pub fn create_world(saves: &Path, name: &str) -> io::Result<()> {
     if !is_single_path_component(name) {
         return Err(invalid_name(name));
     }
     fs::create_dir_all(saves)?;
     let folder = saves.join(name);
     fs::create_dir(&folder)?;
-    let meta = WorldMeta {
-        generation: options.generation,
-        game_mode: options.game_mode,
-        difficulty: options.difficulty,
-        manifest: options.manifest,
-        ..WorldMeta::new(
-            name.to_string(),
-            WorldSeed(seed),
-            NEW_WORLD_TIME,
-            HashMap::new(),
-        )
-    };
+    let meta = WorldMeta::new(
+        name.to_string(),
+        WorldSeed(WORLD_SEED),
+        NEW_WORLD_TIME,
+        HashMap::new(),
+    );
     write_meta(&folder, &meta).map_err(|err| {
         let _ = fs::remove_dir_all(&folder);
         io_error(err)
@@ -399,37 +363,6 @@ pub fn rename_world(saves: &Path, from: &str, to: &str) -> io::Result<()> {
         warn!("Renamed {from:?} to {to:?}, but could not restore the date of its world.ron: {err}");
     }
     Ok(())
-}
-
-/// The manifest of the world stored in `folder`: the one of its `world.ron` with the official
-/// modules added since (`WorldManifest::adopt_new_modules`), everything on for a world made
-/// before the manifests, `None` when its `world.ron` cannot be read.
-pub fn world_manifest(folder: &Path) -> Option<WorldManifest> {
-    read_meta(folder).map(|meta| {
-        let mut manifest = meta.manifest.unwrap_or_else(WorldManifest::all_default);
-        manifest.adopt_new_modules();
-        manifest
-    })
-}
-
-/// Writes `manifest` in the `world.ron` of the world stored in `folder`, keeping the rest of it.
-/// A `world.ron` of a newer format version, which may hold fields this version does not know, is
-/// left as it is: that is an error.
-pub fn save_world_manifest(folder: &Path, manifest: WorldManifest) -> io::Result<()> {
-    let mut meta = read_meta(folder).ok_or_else(|| {
-        io::Error::new(
-            io::ErrorKind::InvalidData,
-            format!("cannot read {}", folder.join(WORLD_FILE).display()),
-        )
-    })?;
-    if meta.format_version > FORMAT_VERSION {
-        return Err(io::Error::new(
-            io::ErrorKind::Unsupported,
-            "the world was saved by a newer version of the game",
-        ));
-    }
-    meta.manifest = Some(manifest);
-    write_meta(folder, &meta).map_err(io_error)
 }
 
 /// Copies the world `name` of `saves` to a new world beside it, `<name> backup` (`<name> backup
@@ -893,16 +826,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_seed_is_a_number_or_nothing() {
-        assert_eq!(parse_seed(""), Ok(None));
-        assert_eq!(parse_seed("0"), Ok(Some(0)));
-        assert_eq!(parse_seed("4294967295"), Ok(Some(u32::MAX)));
-        for invalid in ["4294967296", "12a", "+5", "-1", " 5"] {
-            assert_eq!(parse_seed(invalid), Err(INVALID_SEED), "{invalid:?}");
-        }
-    }
-
     /// The `world.ron` of the world `name`, read as `WorldMeta`.
     fn meta_of(saves: &Path, name: &str) -> WorldMeta {
         let contents = fs::read_to_string(saves.join(name).join(WORLD_FILE)).unwrap();
@@ -914,19 +837,23 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let saves = folder.path().join("saves");
 
-        create_world(&saves, "Nouveau", 7, Default::default()).unwrap();
+        create_world(&saves, "Nouveau").unwrap();
 
         let meta = meta_of(&saves, "Nouveau");
         assert_eq!(meta.format_version, FORMAT_VERSION);
         assert_eq!(meta.name, "Nouveau");
-        assert_eq!(meta.seed.0, 7);
+        assert_eq!(meta.seed.0, WORLD_SEED);
         assert_eq!(meta.time, NEW_WORLD_TIME);
         assert!(meta.mobs.is_empty());
         let worlds = list_worlds(&saves);
         assert_eq!(worlds.len(), 1);
         assert_eq!(worlds[0].name, "Nouveau");
         assert_eq!(worlds[0].day, Some(1));
-        assert_eq!(worlds[0].seed, Some(7));
+        assert_eq!(worlds[0].seed, Some(WORLD_SEED));
+
+        // another world made later has the same seed: every new world is identical
+        create_world(&saves, "Autre").unwrap();
+        assert_eq!(meta_of(&saves, "Autre").seed.0, WORLD_SEED);
     }
 
     /// A folder under `base` whose path is `length` bytes long, made of short components.
@@ -949,7 +876,7 @@ mod tests {
         // world.ron.tmp does not: the folder is made, then the write fails
         let saves = path_of_length(folder.path(), 4090 - "/Nouveau".len());
 
-        assert!(create_world(&saves, "Nouveau", 1, Default::default()).is_err());
+        assert!(create_world(&saves, "Nouveau").is_err());
 
         assert!(saves.is_dir());
         assert!(!saves.join("Nouveau").exists());
@@ -960,13 +887,13 @@ mod tests {
         let saves = tempfile::tempdir().unwrap();
         write_world_ron(saves.path(), "Survie", "precious", HOUR);
 
-        let err = create_world(saves.path(), "Survie", 1, Default::default()).unwrap_err();
+        let err = create_world(saves.path(), "Survie").unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::AlreadyExists);
         let contents = fs::read_to_string(saves.path().join("Survie").join(WORLD_FILE)).unwrap();
         assert_eq!(contents, "precious");
 
         for outside in ["..", "a/b"] {
-            let err = create_world(saves.path(), outside, 1, Default::default()).unwrap_err();
+            let err = create_world(saves.path(), outside).unwrap_err();
             assert_eq!(err.kind(), io::ErrorKind::InvalidInput, "{outside:?}");
         }
     }

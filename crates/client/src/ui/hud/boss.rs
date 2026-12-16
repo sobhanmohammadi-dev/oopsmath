@@ -11,7 +11,6 @@ use shared::messages::{BossBar, BossBarColour, ModBossBarView};
 use crate::audio::music::{Fight, MusicMood, MusicMoodOverride};
 use crate::state::GameState;
 use crate::ui::assets::FONT_PATH;
-use crate::ui::hud::round_hud::{RoundHud, RoundHudRoot};
 use crate::ui::theme;
 
 const WIDTH: f32 = 360.0;
@@ -232,29 +231,6 @@ pub fn show_boss_bar(
             )
         ],
     ));
-}
-
-/// Puts the bar under the bar of a round while one shows, at the top of the screen otherwise.
-pub fn lower_boss_bar_under_the_round_hud(
-    hud: Res<RoundHud>,
-    rounds: Query<&ComputedNode, With<RoundHudRoot>>,
-    mut bars: Query<&mut Node, With<BossBarRoot>>,
-) {
-    let under = hud
-        .0
-        .as_ref()
-        .and_then(|_| rounds.iter().next())
-        .map(|round| round.size().y * round.inverse_scale_factor())
-        .filter(|height| *height > 0.0);
-    let top = match under {
-        Some(height) => px(theme::space_s() + height + theme::space_s()),
-        None => px(theme::space_l()),
-    };
-    for mut node in &mut bars {
-        if node.top != top {
-            node.top = top;
-        }
-    }
 }
 
 #[cfg(test)]

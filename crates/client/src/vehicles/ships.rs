@@ -9,7 +9,6 @@ use shared::features::FeatureCodec;
 use shared::messages::ClientToServerMessage;
 use shared::players::{blocks::held_item, Player};
 use shared::vehicles::aboard::helm_of;
-use shared::vehicles::links::coupling_of;
 use shared::vehicles::msg::ShipMsg;
 use shared::vehicles::stages::{self, Staged, BOOSTER_STEPS};
 use shared::vehicles::VehicleId;
@@ -25,8 +24,6 @@ use crate::player::CurrentPlayerMarker;
 use crate::state::{GameSet, GameState, KeyMap};
 use crate::ui::assets::FONT_PATH;
 use crate::ui::hud::UIMode;
-use crate::ui::menus::gantry::GantryScreen;
-use crate::ui::menus::link::LinkScreen;
 use crate::ui::widgets::toast::{show_toast, ToastKind};
 use crate::world::ClientWorldMap;
 
@@ -54,7 +51,6 @@ impl BoosterClock {
 pub(super) fn ships_plugin(app: &mut App) {
     app.init_resource::<Mirror>()
         .init_resource::<BoosterClock>()
-        .init_resource::<GantryScreen>()
         .add_systems(OnExit(GameState::Game), forget)
         .add_systems(
             Update,
@@ -87,7 +83,7 @@ fn press_keys(
     frame_inputs: Res<CurrentFrameInputs>,
     player: Query<&Player, With<CurrentPlayerMarker>>,
     assets: Res<AssetServer>,
-    (mut mirror, mut link): (ResMut<Mirror>, ResMut<LinkScreen>),
+    mut mirror: ResMut<Mirror>,
     mut client: Option<ResMut<RenetClient>>,
 ) {
     let Ok(player) = player.single() else {
@@ -100,13 +96,8 @@ fn press_keys(
     if pressed(GameAction::Stage) && helm_of(player, &world.blocks).is_some() {
         send(&mut client, &ShipMsg::Stage);
     }
-    // locks to the connector in reach, then shows what goes through
-    if let Some(flown) = helm_of(player, &world.blocks).filter(|_| pressed(GameAction::Couple)) {
-        if coupling_of(&world.blocks, flown).is_some() {
-            link.ask(flown);
-        } else {
-            send(&mut client, &ShipMsg::Couple);
-        }
+    if helm_of(player, &world.blocks).is_some() && pressed(GameAction::Couple) {
+        send(&mut client, &ShipMsg::Couple);
     }
     let holds_a_part = held_item(player, &frame_inputs.0).is_some_and(is_part);
     if pressed(GameAction::Mirror) && (holds_a_part || mirror.0) {
@@ -130,7 +121,6 @@ fn receive(
     mut commands: Commands,
     mut news: MessageReader<IncomingFeatureMessage>,
     assets: Res<AssetServer>,
-    (mut gantry, mut link): (ResMut<GantryScreen>, ResMut<LinkScreen>),
     mut sounds: MessageWriter<PlayNamedSound>,
 ) {
     for IncomingFeatureMessage(msg) in news.read() {
@@ -154,7 +144,6 @@ fn receive(
                     });
                 }
             }
-            Ok(ShipMsg::Plans { at, plans, work }) => gantry.show(at, plans, work),
             Ok(ShipMsg::Docked(docked)) => {
                 let (said, sound) = if docked {
                     ("hud.docked", "vehicle/anchor_drop")
@@ -183,8 +172,6 @@ fn receive(
                     assets.load(FONT_PATH),
                 );
             }
-            Ok(ShipMsg::Work { at, work }) => gantry.told(at, work),
-            Ok(ShipMsg::Link(view)) => link.told(view),
             Ok(other) => debug!("ship message not handled: {other:?}"),
             Err(err) => debug!("{err}"),
         }

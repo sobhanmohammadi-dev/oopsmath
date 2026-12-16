@@ -23,7 +23,6 @@ use shared::{GameFolderPaths, SaveCounter, ServerPark};
 use super::cleanup::join_local_server;
 use super::session::{ConnectStep, ConnectWatch, SessionOrigin};
 use super::setup::{solo_config, CurrentPlayerProfile, LocalServerHandle};
-use crate::bench::BenchSession;
 use crate::menus::solo::{SelectedWorld, SoloScreen, WorldCard};
 use crate::menus::worlds::start_world;
 use crate::menus::MenuState;
@@ -112,7 +111,6 @@ struct Choice<'w, 's> {
     graphics: Res<'w, GraphicsSettings>,
     cards: Query<'w, 's, &'static WorldCard, With<Selected>>,
     dialogs: Query<'w, 's, (), With<DialogRoot>>,
-    bench: Option<Res<'w, BenchSession>>,
     profile: Option<Res<'w, CurrentPlayerProfile>>,
     not_preloaded: Option<Res<'w, NotPreloaded>>,
 }
@@ -121,10 +119,7 @@ impl Choice<'_, '_> {
     /// The world selected on the Singleplayer screen, while nothing else asks for the player's
     /// attention.
     fn selected(&self) -> Option<String> {
-        if *self.menu.get() != MenuState::Solo
-            || !self.graphics.preload
-            || !self.dialogs.is_empty()
-            || self.bench.is_some()
+        if *self.menu.get() != MenuState::Solo || !self.graphics.preload || !self.dialogs.is_empty()
         {
             return None;
         }

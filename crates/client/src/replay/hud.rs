@@ -25,16 +25,22 @@ use crate::state::{GameState, KeyMap};
 use crate::ui::assets::FONT_PATH;
 use crate::ui::hud::chat::ChatOpensOver;
 use crate::ui::hud::health::{HEART_CONTAINER_PATH, HEART_FULL_PATH, HEART_HALF_PATH};
-use crate::ui::hud::waiting_room::{with_key, WaitingRoomCommand};
 use crate::ui::hud::{UIMode, UiDialog};
 use crate::ui::menus::pause::PauseMenu;
 use crate::ui::theme;
 use crate::ui::widgets::button::{small_button, ButtonVariant};
 
-/// The command of the vote of a replay (`minigame-kit`, `REPLAYED`).
+/// The command of the vote of a replay.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct WaitingRoomCommand(pub &'static str);
+/// The command of the vote of a replay.
 pub const REPLAYED_COMMAND: WaitingRoomCommand = WaitingRoomCommand("replayed");
-/// What the client says by itself once it played every pass (`minigame-kit`, `REPLAYED_OVER`).
+/// What the client says by itself once it played every pass.
 pub const REPLAYED_OVER_COMMAND: WaitingRoomCommand = WaitingRoomCommand("replayed over");
+
+fn with_key(label: &str, _action: GameAction, _key_map: &KeyMap) -> String {
+    label.to_string()
+}
 
 /// The side of a heart, in pixels.
 const HEART: f32 = 14.0;

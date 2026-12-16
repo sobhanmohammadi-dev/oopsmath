@@ -4,8 +4,6 @@ use bevy::app::{TaskPoolOptions, TaskPoolThreadAssignmentPolicy};
 use bevy::prelude::*;
 use shared::GameFolderPaths;
 
-use crate::account::DEFAULT_PLAYER_NAME;
-use crate::account::{account_plugin, Account, ExplicitPlayerName, HubUrl};
 use crate::audio::{self, settings::load_audio_settings};
 use crate::camera::load_view_settings;
 use crate::game;
@@ -66,11 +64,12 @@ fn lower_priority() -> Option<std::sync::Arc<dyn Fn() + Send + Sync + 'static>> 
 pub struct ClientSettings {
     pub game_folder_paths: GameFolderPaths,
     pub texture_path: String,
-    /// The name of this run, instead of the account's; with neither, `DEFAULT_PLAYER_NAME`.
+    /// The name of this run; without one, `DEFAULT_PLAYER_NAME`.
     pub player_name: Option<String>,
-    /// The hub accounts are made on and logged in to.
-    pub hub: String,
 }
+
+/// The name of the local player when none is given.
+pub const DEFAULT_PLAYER_NAME: &str = "Player";
 
 /// Adds the game to an app that already has the engine plugins: the netcode, the resources, and
 /// the plugins of the widgets, the menus, the game and the sounds.
@@ -79,19 +78,8 @@ pub fn add_client(app: &mut App, settings: ClientSettings) {
         game_folder_paths,
         texture_path,
         player_name,
-        hub,
     } = settings;
-    let account = Account::load(&game_folder_paths);
-    // The name given on the command line, then the account's: nothing is asked at launch, an
-    // account only when something needs one (`ui::menus::account::require_account`)
-    if player_name.is_some() {
-        app.insert_resource(ExplicitPlayerName);
-    }
-    let (player_name, account_id) = match (player_name, account.profile()) {
-        (Some(name), _) => (name, None),
-        (None, Some((name, id))) => (name, Some(id)),
-        (None, None) => (DEFAULT_PLAYER_NAME.to_string(), None),
-    };
+    let player_name = player_name.unwrap_or_else(|| DEFAULT_PLAYER_NAME.to_string());
     network::add_base_netcode(app);
     let (render_distance, clouds, biome_blend, graphics) = load_video_settings(&game_folder_paths);
     let interface = load_interface_settings(&game_folder_paths);
@@ -125,10 +113,8 @@ pub fn add_client(app: &mut App, settings: ClientSettings) {
         .insert_resource(game_folder_paths)
         .insert_resource(PlayerNameSupplied {
             name: player_name,
-            account_id,
+            account_id: None,
         })
-        .insert_resource(account)
-        .insert_resource(HubUrl(hub))
         // The game starts in the default state, the menu
         .init_state::<GameState>()
         .add_plugins((
@@ -137,11 +123,8 @@ pub fn add_client(app: &mut App, settings: ClientSettings) {
             game::game_plugin,
             audio::audio_plugin,
             quit_plugin,
-            account_plugin,
-            crate::cloud::cloud_plugin,
             rebuild_plugin,
             crate::perf_report::plugin,
-            crate::friends::plugin,
         ));
     run_serial_schedules_on_one_thread(app);
 }

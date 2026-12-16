@@ -120,9 +120,6 @@ pub fn default_bindings() -> KeyMap {
     // Who a spectator follows: N for the next, B, beside it, for the one before
     map.insert(GameAction::SpectateNext, vec![KeyCode::KeyN]);
     map.insert(GameAction::SpectatePrevious, vec![KeyCode::KeyB]);
-    map.insert(GameAction::OpenProfile, vec![KeyCode::KeyJ]);
-    // Beside J, the profile: free of every other action and of the item browser
-    map.insert(GameAction::OpenFriends, vec![KeyCode::F2]);
     // The last of the function keys, beside F11, the full screen
     map.insert(GameAction::OpenThreads, vec![KeyCode::F12]);
     // The letters and the function keys are taken: under the right hand, as the chat is under the
@@ -298,21 +295,6 @@ pub fn write_keybindings(key_map: &KeyMap, paths: &GameFolderPaths) {
 mod tests {
     use super::*;
     use std::fs;
-
-    #[test]
-    fn a_new_action_whose_default_key_the_player_took_is_left_unbound() {
-        let mut saved = default_bindings();
-        saved.map.remove(&GameAction::OpenFriends);
-        saved.map.insert(GameAction::OpenProfile, vec![KeyCode::F2]);
-        let binds = over_defaults(Some(saved));
-        assert_eq!(binds.map[&GameAction::OpenProfile], [KeyCode::F2]);
-        assert!(binds.map[&GameAction::OpenFriends].is_empty());
-        // a new action whose key is free gets it
-        let mut saved = default_bindings();
-        saved.map.remove(&GameAction::OpenFriends);
-        let binds = over_defaults(Some(saved));
-        assert_eq!(binds.map[&GameAction::OpenFriends], [KeyCode::F2]);
-    }
 
     /// The bug caught: a player whose saved keys gave F to another action, held at the helm.
     #[test]

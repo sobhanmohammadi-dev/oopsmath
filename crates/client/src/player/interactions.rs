@@ -6,11 +6,8 @@ use crate::mob::Mob;
 use crate::network::buffered_client::{CurrentFrameInputs, PlayerTickInputsBuffer};
 use crate::portal::shot::ShotFired;
 use crate::state::KeyMap;
-use crate::ui::hud::accessory_feedback::BuckleUsed;
 use crate::ui::hud::claude::pilot::ClaudePilot;
 use crate::ui::hud::{InventoryRoot, UIMode};
-use crate::ui::menus::gantry::GantryScreen;
-use crate::ui::menus::link::LinkScreen;
 use crate::vehicles::ships::Mirror;
 use crate::world::prediction::BlockPredictionLedger;
 use crate::world::{BlockChanged, ClientWorldMap};
@@ -113,12 +110,10 @@ pub fn handle_block_interactions(
     mut player_query: Query<(&mut Player, &Transform), With<CurrentPlayerMarker>>,
     camera_query: Query<&Transform, (With<CameraController>, Without<CurrentPlayerMarker>)>,
     world_map: ResMut<ClientWorldMap>,
-    (mouse_input, latched, mirror, mut gantry, mut link): (
+    (mouse_input, latched, mirror): (
         Res<ButtonInput<MouseButton>>,
         Option<Res<LatchedInput>>,
         Option<Res<Mirror>>,
-        Option<ResMut<GantryScreen>>,
-        Option<ResMut<LinkScreen>>,
     ),
     mut pressed_in_ui: Local<Vec<MouseButton>>,
     (keyboard_input, key_map, pilot): (
@@ -136,7 +131,7 @@ pub fn handle_block_interactions(
     view_mode: Res<ViewMode>,
     mut frame_inputs: ResMut<CurrentFrameInputs>,
     mut block_changes: MessageWriter<BlockChanged>,
-    (mut shots, mut buckles): (MessageWriter<ShotFired>, MessageWriter<BuckleUsed>),
+    mut shots: MessageWriter<ShotFired>,
     (mut ledger, tick_buffer, clock): (
         Option<ResMut<BlockPredictionLedger>>,
         Option<Res<PlayerTickInputsBuffer>>,
@@ -220,17 +215,6 @@ pub fn handle_block_interactions(
                 let hit = shared::vehicles::building::aimed_at(&player, vehicle, &frame_inputs.0)?;
                 Some((vehicle, hit))
             });
-        // A right click on a connector locked to another shows what goes through
-        let connector = clicked.is_some_and(|(vehicle, hit)| {
-            shared::vehicles::modules::core_at(&vehicle.grid, hit)
-                .is_some_and(|(_, block)| block.id == BlockId::Connector)
-        });
-        let coupled = || shared::vehicles::links::coupling_of(&world_map.blocks, frame.vehicle);
-        if let Some(link) = link.as_mut().filter(|_| connector && coupled().is_some()) {
-            frame_inputs.0.inputs.remove(&NetworkAction::RightClick);
-            link.ask(frame.vehicle);
-            return;
-        }
         // One on a container or a furnace aboard opens it
         let opens = clicked
             .and_then(|(vehicle, hit)| shared::vehicles::cargo::opened_at(&vehicle.grid, hit));
@@ -317,7 +301,6 @@ pub fn handle_block_interactions(
         // a food eaten
         let consumed = consumed_since(&slots, &player.inventory);
         frame_inputs.0.consumed.extend(consumed);
-        buckles.write_batch(interactions.buckles.into_iter().map(BuckleUsed));
         let fired = interactions.shots;
         let shooter = player.id;
         shots.write_batch(
@@ -340,17 +323,6 @@ pub fn handle_block_interactions(
         .blocks
         .get_block(target.position)
         .map(|block| block.id);
-    // A gantry shows its plans
-    if block == Some(BlockId::ShipGantry)
-        && !wields
-        && !sneaking
-        && mouse_input.just_pressed(MouseButton::Right)
-    {
-        if let Some(gantry) = &mut gantry {
-            gantry.ask(target.position);
-            return;
-        }
-    }
     let opens = opened(block, target.position, holding)
         .filter(|_| !wields && !sneaking && mouse_input.just_pressed(MouseButton::Right))
         // The click is for the villager in front of it, whom the server has trade
@@ -414,7 +386,6 @@ pub fn handle_block_interactions(
         input,
         CallerType::Client,
     );
-    buckles.write_batch(interactions.buckles.into_iter().map(BuckleUsed));
     let fired = interactions.shots;
     let shooter = player.id;
     shots.write_batch(

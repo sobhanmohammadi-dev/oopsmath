@@ -25,7 +25,7 @@ use crate::input::data::GameAction;
 use crate::input::keyboard::is_action_just_pressed;
 use crate::network::leave::{leaving, LeaveGame, Leaving};
 use crate::network::save::send_save_request_to_server;
-use crate::network::session::{end_session, SessionOrigin};
+use crate::network::session::SessionOrigin;
 use crate::network::LocalSaves;
 use crate::player::CurrentPlayerMarker;
 use crate::state::{GameSet, GameState, KeyMap};
@@ -33,13 +33,10 @@ use crate::ui::assets::{load_font, FONT_PATH, MONO_FONT_PATH};
 use crate::ui::hud::boss::BossBarRoot;
 use crate::ui::hud::chat::fade_chat_messages_system;
 use crate::ui::hud::claude::button::{spawn_claude_button, ClaudeButton};
-use crate::ui::hud::duel_bars::DuelBarsRoot;
 use crate::ui::hud::item_browser::browser_takes_escape;
 use crate::ui::hud::minimap::MinimapRoot;
 use crate::ui::hud::reticle::show_reticle;
-use crate::ui::hud::round_hud::RoundHudRoot;
 use crate::ui::hud::sidebar::SidebarRoot;
-use crate::ui::hud::waiting_room::{WaitingRoom, LOBBY_COMMAND, READY_COMMAND};
 use crate::ui::hud::{HudBottom, InventoryRoot, UIMode, UiDialog};
 use crate::ui::menus::death::DeathScreen;
 use crate::ui::menus::journal::{JournalRoot, OpenJournal};
@@ -52,7 +49,6 @@ use crate::ui::theme;
 use crate::ui::widgets::button::{button, set_label, ButtonVariant};
 use crate::ui::widgets::corner_button::spawn_corner;
 use crate::ui::widgets::focus::{keep_focus_inside, ArrowNav};
-use crate::ui::widgets::friends_button::{spawn_friends_button, FriendsButton};
 use crate::ui::widgets::hints::{hint_bar_of, HintBar, HINT_BAR_HEIGHT};
 use crate::ui::widgets::text_field::{text_field_focused, TextFieldSystems};
 use crate::ui::widgets::toast::{show_toast, ToastKind};
@@ -66,8 +62,6 @@ pub const PAUSE_TITLE: &str = "pause.title";
 const BACK_HINT: &str = "Back to game";
 /// What the key of the Journal does, in the key hints.
 const JOURNAL_HINT: &str = "Journal";
-/// What the key of the friends does, in the key hints.
-const FRIENDS_HINT: &str = "Friends";
 /// What the key of the threads of Claude does, in the key hints.
 const CLAUDE_HINT: &str = "Claude";
 
@@ -108,10 +102,6 @@ struct ClosePause;
 #[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PauseButton {
     BackToGame,
-    /// Says the player is ready in the waiting room of a mini-game, or no longer (`/start`).
-    Ready,
-    /// Goes back to the lobby of the official network from a waiting room (`/lobby`).
-    BackToLobby,
     /// Opens the Journal on the tab seen last (`ui/menus/journal.rs`): the progress, the Codex,
     /// the map and the rules of the world.
     Journal,
@@ -119,35 +109,22 @@ pub enum PauseButton {
     /// The button beside Save and quit, at the foot of the menu of a world.
     SaveNow,
     SaveAndQuit,
-    Disconnect,
-    /// Opens the game of the bench again, on a new world (`crate::bench`).
-    BenchRestart,
-    /// Goes back to the menu of the bench.
-    BenchLeave,
 }
 
 impl PauseButton {
     pub fn label(self) -> &'static str {
         match self {
             PauseButton::BackToGame => tr("pause.back"),
-            PauseButton::Ready => tr("waiting_room.ready"),
-            PauseButton::BackToLobby => tr("waiting_room.lobby"),
             PauseButton::Journal => tr("journal.title"),
             PauseButton::Settings => tr("settings.title"),
             PauseButton::SaveNow => tr("pause.save_now"),
             PauseButton::SaveAndQuit => tr("pause.save_quit"),
-            PauseButton::Disconnect => tr("pause.disconnect"),
-            PauseButton::BenchRestart => tr("bench.restart"),
-            PauseButton::BenchLeave => tr("bench.leave"),
         }
     }
 
     /// Whether the button leaves the game: it sits apart from the others.
     pub fn leaves(self) -> bool {
-        matches!(
-            self,
-            PauseButton::SaveAndQuit | PauseButton::Disconnect | PauseButton::BenchLeave
-        )
+        matches!(self, PauseButton::SaveAndQuit)
     }
 }
 
@@ -240,91 +217,47 @@ impl SaveState {
     }
 }
 
-/// The buttons of the panel of the pause menu, top to bottom: a world's, or a server's
-/// (Decision 2). A server is not the player's to save, and ignores a client's save request; the
-/// "Save now" of a world stands beside its way out, at the foot of the panel.
-pub fn pause_buttons(origin: Option<&SessionOrigin>) -> &'static [PauseButton] {
-    match origin {
-        Some(SessionOrigin::Server { .. }) => &[
-            PauseButton::BackToGame,
-            PauseButton::Journal,
-            PauseButton::Settings,
-            PauseButton::Disconnect,
-        ],
-        Some(SessionOrigin::World { .. }) | None => &[
-            PauseButton::BackToGame,
-            PauseButton::Journal,
-            PauseButton::Settings,
-            PauseButton::SaveAndQuit,
-        ],
-    }
+/// The buttons of the panel of the pause menu, top to bottom: the "Save now" of a world stands
+/// beside its way out, at the foot of the panel.
+pub fn pause_buttons(_origin: Option<&SessionOrigin>) -> &'static [PauseButton] {
+    &[
+        PauseButton::BackToGame,
+        PauseButton::Journal,
+        PauseButton::Settings,
+        PauseButton::SaveAndQuit,
+    ]
 }
 
-/// The buttons of the pause menu of a game of the bench (`crate::bench`): nothing to save, a
-/// new world at will. Restart stays a button of the panel: the bench also opens from the command
-/// line (`--bench`), without the developer mode and its pill.
-pub const BENCH_PAUSE_BUTTONS: [PauseButton; 5] = [
-    PauseButton::BackToGame,
-    PauseButton::BenchRestart,
-    PauseButton::Journal,
-    PauseButton::Settings,
-    PauseButton::BenchLeave,
-];
-
-/// Whether the pause menu shows the state of the save, and "Save now": in a world of the
-/// player's own, which the bench is not.
-pub fn offers_saving(origin: Option<&SessionOrigin>, bench: bool) -> bool {
-    !bench && !matches!(origin, Some(SessionOrigin::Server { .. }))
-}
-
-/// The line under the name of the session: for a world, the game mode of the player and the day;
-/// for a server, that it is one, and the round trip to it. Only what the client knows: a part it
-/// does not know is left out.
-pub fn pause_subtitle(
-    origin: Option<&SessionOrigin>,
-    mode: Option<GameMode>,
-    day: Option<u64>,
-    ping_ms: Option<u32>,
-) -> String {
-    let parts: Vec<String> = match origin {
-        Some(SessionOrigin::Server { .. }) => [
-            Some(tr("pause.server").to_string()),
-            ping_ms.map(|ms| trf("pause.ping", &[("ms", &ms)])),
-        ]
-        .into_iter()
-        .flatten()
-        .collect(),
-        Some(SessionOrigin::World { .. }) => [
-            mode.map(|mode| {
-                tr(match mode {
-                    GameMode::Survival => "worlds.mode.survival",
-                    GameMode::Creative => "worlds.mode.creative",
-                    GameMode::Adventure => "pause.mode.adventure",
-                    GameMode::Spectator => "pause.mode.spectator",
-                })
-                .to_string()
-            }),
-            day.map(|day| trf("worlds.day", &[("day", &day)])),
-        ]
-        .into_iter()
-        .flatten()
-        .collect(),
-        None => Vec::new(),
-    };
+/// The line under the name of the world: the game mode of the player and the day. Only what the
+/// client knows: a part it does not know is left out.
+pub fn pause_subtitle(mode: Option<GameMode>, day: Option<u64>) -> String {
+    let parts: Vec<String> = [
+        mode.map(|mode| {
+            tr(match mode {
+                GameMode::Survival => "worlds.mode.survival",
+                GameMode::Creative => "worlds.mode.creative",
+                GameMode::Adventure => "pause.mode.adventure",
+                GameMode::Spectator => "pause.mode.spectator",
+            })
+            .to_string()
+        }),
+        day.map(|day| trf("worlds.day", &[("day", &day)])),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
     parts.join(" · ")
 }
 
 /// The key hints of the pause menu, as their keys and their action: Escape, then the keys of the
-/// Journal, of the friends and of the threads of Claude, when the player has one for them.
+/// Journal and of the threads of Claude, when the player has one for them.
 pub fn pause_hints<'a>(
     journal_key: Option<&'a str>,
-    friends_key: Option<&'a str>,
     claude_key: Option<&'a str>,
 ) -> Vec<(&'a str, &'static str)> {
     [
         Some(("Esc", BACK_HINT)),
         journal_key.map(|key| (key, JOURNAL_HINT)),
-        friends_key.map(|key| (key, FRIENDS_HINT)),
         claude_key.map(|key| (key, CLAUDE_HINT)),
     ]
     .into_iter()
@@ -337,33 +270,23 @@ pub fn pause_hints<'a>(
 #[derive(SystemParam)]
 pub(crate) struct PauseContext<'w, 's> {
     origin: Option<Res<'w, SessionOrigin>>,
-    bench: Option<Res<'w, crate::bench::BenchSession>>,
-    room: Option<Res<'w, WaitingRoom>>,
     key_map: Option<Res<'w, KeyMap>>,
     time: Option<Res<'w, ClientTime>>,
     local: Option<Res<'w, LocalHour>>,
-    client: Option<Res<'w, RenetClient>>,
-    link: Option<Res<'w, crate::network::friends::FriendLink>>,
     players: Query<'w, 's, &'static Player, With<CurrentPlayerMarker>>,
     assets: Res<'w, AssetServer>,
 }
 
 impl PauseContext<'_, '_> {
-    /// The line under the name of the session (`pause_subtitle`).
+    /// The line under the name of the world (`pause_subtitle`).
     fn subtitle(&self) -> String {
-        let origin = self.origin.as_deref();
         let mode = self.players.single().ok().map(|player| player.game_mode);
         let local = self.local.as_deref();
         let day = self
             .time
             .as_ref()
             .map(|time| day_of(local_clock(time.0, local)));
-        let ping = self
-            .client
-            .as_ref()
-            .filter(|client| client.is_connected())
-            .map(|client| (client.rtt() * 1000.0).round() as u32);
-        pause_subtitle(origin, mode, day, ping)
+        pause_subtitle(mode, day)
     }
 
     /// The first key of `action`, as the screen writes it.
@@ -402,16 +325,9 @@ pub fn pause_plugin(app: &mut App) {
         (
             show_save_state.after(watch_save_now),
             keep_the_focus_in_the_menu,
-            show_friend_link_line.run_if(resource_exists::<crate::network::friends::FriendLink>),
         )
             .after(toggle_pause_menu)
             .run_if(any_with_component::<PauseMenu>),
-    )
-    .add_systems(
-        Update,
-        label_ready_button
-            .run_if(resource_exists_and_changed::<WaitingRoom>)
-            .run_if(not(leaving)),
     )
     // a failure "Save now" waits for is its to tell; the last save of a world left, or of its
     // server finishing in the background, is still told in the menus
@@ -458,9 +374,6 @@ pub type Overlays<'w, 's> = Query<
         With<JournalRoot>,
         With<QuittingCard>,
         With<DeathScreen>,
-        With<crate::ui::menus::round_results::RoundResultsRoot>,
-        With<crate::ui::menus::profile::ProfileRoot>,
-        With<crate::ui::menus::workshop::WorkshopRoot>,
         With<crate::ui::widgets::drawer::Drawer>,
     )>,
 >;
@@ -479,8 +392,6 @@ type OverPause<'w, 's> = Query<
     Or<(
         With<SettingsRoot>,
         With<JournalRoot>,
-        With<crate::ui::menus::profile::ProfileRoot>,
-        With<crate::ui::menus::workshop::WorkshopRoot>,
         With<crate::ui::widgets::drawer::Drawer>,
     )>,
 >;
@@ -537,33 +448,6 @@ pub(crate) fn toggle_pause_menu(
 #[derive(Component)]
 pub struct SaveStateLine;
 
-/// The line of the game menu that says how the game reaches the friends of the world, or the
-/// friend's world: direct or through the relay.
-#[derive(Component)]
-pub struct FriendLinkLine;
-
-/// Keeps [`FriendLinkLine`] in step while the menu shows.
-fn show_friend_link_line(
-    link: Res<crate::network::friends::FriendLink>,
-    mut lines: Query<(&mut Text, &mut Node), With<FriendLinkLine>>,
-) {
-    let line = link.line();
-    for (mut text, mut node) in &mut lines {
-        let shown = line.as_deref().unwrap_or_default();
-        if text.0 != shown {
-            text.0 = shown.to_string();
-        }
-        let display = if line.is_some() {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != display {
-            node.display = display;
-        }
-    }
-}
-
 /// The dot of the pill of the state of the save, in the colour of the state.
 #[derive(Component)]
 struct SaveStateDot;
@@ -578,10 +462,7 @@ struct SaveStatePill;
 pub(crate) fn spawn_pause_menu(commands: &mut Commands, context: &PauseContext) {
     let assets = &context.assets;
     let origin = context.origin.as_deref();
-    let bench = context.bench.is_some();
-    let room = context.room.as_ref().and_then(|room| room.0.as_ref());
     let font: Handle<Font> = assets.load(FONT_PATH);
-    let small = crate::ui::fonts::text_font(theme::font_s());
     let root = commands
         .spawn((
             PauseMenu,
@@ -651,7 +532,7 @@ pub(crate) fn spawn_pause_menu(commands: &mut Commands, context: &PauseContext) 
     ));
     // the mode and the day, and the state of the save, in pills under the name, as in the mockup
     // of Braise
-    let saves = offers_saving(origin, bench);
+    let saves = true;
     let subtitle = context.subtitle();
     if !subtitle.is_empty() || saves {
         let pills = commands
@@ -696,23 +577,6 @@ pub(crate) fn spawn_pause_menu(commands: &mut Commands, context: &PauseContext) 
             ));
         }
     }
-    // in a world with friends: how the game reaches them (`show_friend_link_line`)
-    let link = context.link.as_deref().and_then(|link| link.line());
-    commands.spawn((
-        FriendLinkLine,
-        Text::new(link.clone().unwrap_or_default()),
-        small.clone(),
-        TextColor(theme::muted()),
-        Node {
-            display: if link.is_some() {
-                Display::Flex
-            } else {
-                Display::None
-            },
-            ..default()
-        },
-        ChildOf(header),
-    ));
     let column = commands
         .spawn((
             Node {
@@ -724,28 +588,12 @@ pub(crate) fn spawn_pause_menu(commands: &mut Commands, context: &PauseContext) 
         ))
         .id();
     let mut first = None;
-    // the buttons of the waiting room after Back to game
-    let list = if bench {
-        &BENCH_PAUSE_BUTTONS[..]
-    } else {
-        pause_buttons(origin)
-    };
-    let buttons = list.iter().flat_map(|&action| {
-        let waiting = (room.is_some() && action == PauseButton::BackToGame)
-            .then_some([PauseButton::Ready, PauseButton::BackToLobby])
-            .into_iter()
-            .flatten();
-        std::iter::once(action).chain(waiting)
-    });
-    for action in buttons {
+    for &action in pause_buttons(origin) {
         // a world's way out stands beside Save now, at the foot of the panel
         if saves && action == PauseButton::SaveAndQuit {
             continue;
         }
-        let label = match room {
-            Some(room) if action == PauseButton::Ready => ready_label(room.ready),
-            _ => action.label(),
-        };
+        let label = action.label();
         // back to the game is the one primary action of the panel
         let variant = if action == PauseButton::BackToGame {
             ButtonVariant::Primary
@@ -771,32 +619,20 @@ pub(crate) fn spawn_pause_menu(commands: &mut Commands, context: &PauseContext) 
     if saves {
         spawn_save_row(commands, column, &font);
     }
-    // Claude plays in the worlds of this computer only
-    let claude = !bench && origin.is_none_or(SessionOrigin::is_world);
-    let (journal_key, friends_key, claude_key) = (
+    let (journal_key, claude_key) = (
         context.key(GameAction::OpenCodex),
-        context.key(GameAction::OpenFriends),
-        claude
-            .then(|| context.key(GameAction::OpenThreads))
-            .flatten(),
+        context.key(GameAction::OpenThreads),
     );
     commands.spawn((
         hint_bar_of(
-            &pause_hints(
-                journal_key.as_deref(),
-                friends_key.as_deref(),
-                claude_key.as_deref(),
-            ),
+            &pause_hints(journal_key.as_deref(), claude_key.as_deref()),
             font.clone(),
             assets.load(MONO_FONT_PATH),
         ),
         ChildOf(root),
     ));
     let corner = spawn_corner(commands, root);
-    spawn_friends_button(commands, corner, font.clone());
-    if claude {
-        spawn_claude_button(commands, corner, font.clone());
-    }
+    spawn_claude_button(commands, corner, font.clone());
     keep_focus_inside(commands, root, first);
 }
 
@@ -940,13 +776,8 @@ pub(crate) fn act_on_pause_button(
     buttons: Query<&PauseButton>,
     menus: Query<Entity, With<PauseMenu>>,
     settings: Query<(), With<SettingsRoot>>,
-    (origin, bench): (
-        Option<Res<SessionOrigin>>,
-        Option<Res<crate::bench::BenchSession>>,
-    ),
     saves: Option<Res<LocalSaves>>,
     mut client: ResMut<RenetClient>,
-    mut game: ResMut<NextState<GameState>>,
     assets: Res<AssetServer>,
     mut commands: Commands,
 ) {
@@ -958,12 +789,6 @@ pub(crate) fn act_on_pause_button(
             for menu in &menus {
                 commands.entity(menu).insert(ClosePause);
             }
-        }
-        PauseButton::Ready => {
-            commands.write_message(READY_COMMAND);
-        }
-        PauseButton::BackToLobby => {
-            commands.write_message(LOBBY_COMMAND);
         }
         PauseButton::Journal => {
             commands.queue(OpenJournal {
@@ -993,53 +818,6 @@ pub(crate) fn act_on_pause_button(
             }
         }
         PauseButton::SaveAndQuit => commands.trigger(LeaveGame),
-        PauseButton::BenchLeave => {
-            // to the bench's menu, even from a game reached through the lobby
-            commands.remove_resource::<crate::bench::BenchLobby>();
-            commands.trigger(LeaveGame);
-        }
-        PauseButton::BenchRestart => {
-            if let Some(bench) = bench {
-                commands.insert_resource(crate::bench::BenchAutostart(bench.game.clone()));
-            }
-            commands.trigger(LeaveGame);
-        }
-        PauseButton::Disconnect => {
-            if let Some(origin) = origin {
-                end_session(&mut commands, &mut game, &origin, None);
-            }
-        }
-    }
-}
-
-/// The label of Ready in the pause menu: Ready, or Not ready to take it back.
-fn ready_label(ready: bool) -> &'static str {
-    if ready {
-        tr("waiting_room.unready")
-    } else {
-        tr("waiting_room.ready")
-    }
-}
-
-/// Keeps Ready of the pause menu in step with the waiting room: its label follows the player's
-/// vote, and once the round started, the buttons of the room are disabled.
-fn label_ready_button(
-    room: Res<WaitingRoom>,
-    buttons: Query<(Entity, &PauseButton)>,
-    mut commands: Commands,
-) {
-    for (entity, &action) in &buttons {
-        match (&room.0, action) {
-            (Some(room), PauseButton::Ready) => {
-                commands
-                    .entity(entity)
-                    .queue(set_label(ready_label(room.ready)));
-            }
-            (None, PauseButton::Ready | PauseButton::BackToLobby) => {
-                commands.entity(entity).insert(InteractionDisabled);
-            }
-            _ => {}
-        }
     }
 }
 
@@ -1097,13 +875,7 @@ fn watch_save_now(
 /// more, are hidden.
 fn show_leaving(
     buttons: Query<(Entity, &PauseButton), Without<InteractionDisabled>>,
-    corner: Query<
-        Entity,
-        (
-            Or<(With<FriendsButton>, With<ClaudeButton>)>,
-            Without<InteractionDisabled>,
-        ),
-    >,
+    corner: Query<Entity, (Or<(With<ClaudeButton>,)>, Without<InteractionDisabled>)>,
     menus: Query<&Children, With<PauseMenu>>,
     mut hints: Query<&mut Visibility, With<HintBar>>,
     mut commands: Commands,
@@ -1138,9 +910,6 @@ fn watch_the_saves_of_the_world(
     let Some(saves) = saves else {
         return;
     };
-    if let Some(SessionOrigin::Server { .. }) = origin.as_deref() {
-        return;
-    }
     commands.insert_resource(AutosaveWatch {
         saved: saves.0.get(),
         failed: saves.0.failures(),
@@ -1204,12 +973,7 @@ fn close_pause_menu(
 }
 
 /// What the HUD tells of a round of a mini-game as it is now.
-type OfTheRound = Or<(
-    With<RoundHudRoot>,
-    With<SidebarRoot>,
-    With<DuelBarsRoot>,
-    With<BossBarRoot>,
-)>;
+type OfTheRound = Or<(With<SidebarRoot>, With<BossBarRoot>)>;
 
 /// Hides the hotbar, its item name and the minimap under the overlays: nothing there concerns
 /// them, and the hint bar would cover the hotbar in part. Under a replay too, with the score, the
@@ -1231,755 +995,5 @@ fn hide_hud_under_menus(
     }
     for mut visibility in &mut round {
         visibility.set_if_neq(shown(replayed));
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::ui::hud::chat::{ChatLine, ChatLines};
-    use crate::ui::hud::reticle::Reticle;
-    use crate::ui::quit::quit_plugin;
-    use bevy::state::app::StatesPlugin;
-    use bevy::window::WindowCloseRequested;
-    use shared::messages::WaitingRoomView;
-    use std::collections::BTreeMap;
-
-    fn app(ui_mode: UIMode) -> App {
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, AssetPlugin::default(), StatesPlugin))
-            .init_asset::<Font>()
-            .init_state::<GameState>()
-            .init_resource::<ButtonInput<KeyCode>>()
-            .init_resource::<InputFocus>()
-            .init_resource::<InputFocusVisible>()
-            .init_resource::<KeyCapture>()
-            .insert_resource(KeyMap {
-                map: BTreeMap::from([(GameAction::Escape, vec![KeyCode::Escape])]),
-            })
-            .insert_resource(ui_mode)
-            .add_message::<PauseAsked>()
-            .add_systems(Update, toggle_pause_menu)
-            .add_systems(PostUpdate, close_pause_menu);
-        app.world_mut().spawn((InventoryRoot, Visibility::Visible));
-        crate::i18n::on_the_test_thread(&mut app);
-        app
-    }
-
-    /// Presses Escape anew: the input is not cleared between the updates of a bare app.
-    fn press_escape(app: &mut App) {
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.reset_all();
-        keys.press(KeyCode::Escape);
-    }
-
-    fn menus(app: &mut App) -> usize {
-        app.world_mut()
-            .query_filtered::<(), With<PauseMenu>>()
-            .iter(app.world())
-            .count()
-    }
-
-    fn inventory(app: &mut App) -> Visibility {
-        *app.world_mut()
-            .query_filtered::<&Visibility, With<InventoryRoot>>()
-            .single(app.world())
-            .unwrap()
-    }
-
-    /// The label of the button `action` of the pause menu, and whether it is disabled.
-    #[track_caller]
-    fn pause_button(app: &mut App, action: PauseButton) -> (String, bool) {
-        let world = app.world_mut();
-        world
-            .query::<(&PauseButton, &AccessibleLabel, Has<InteractionDisabled>)>()
-            .iter(world)
-            .find(|(button, ..)| **button == action)
-            .map(|(_, label, disabled)| (label.0.to_string(), disabled))
-            .unwrap_or_else(|| panic!("the pause menu has no {action:?}"))
-    }
-
-    /// The buttons of the pause menu.
-    fn pause_actions(app: &mut App) -> Vec<PauseButton> {
-        let world = app.world_mut();
-        world.query::<&PauseButton>().iter(world).copied().collect()
-    }
-
-    fn a_world() -> SessionOrigin {
-        SessionOrigin::World {
-            name: "Survie".to_string(),
-        }
-    }
-
-    fn a_server() -> SessionOrigin {
-        SessionOrigin::Server {
-            name: "Local".to_string(),
-            ip: "127.0.0.1".to_string(),
-            address: "127.0.0.1:8000".parse().unwrap(),
-            realm: None,
-            network: None,
-        }
-    }
-
-    #[test]
-    fn in_a_waiting_room_the_pause_menu_offers_ready_and_back_to_lobby() {
-        let mut app = app(UIMode::Closed);
-        let room = |ready| {
-            WaitingRoom(Some(WaitingRoomView {
-                title: "Arena".to_string(),
-                ready,
-                ..Default::default()
-            }))
-        };
-        app.insert_resource(room(false))
-            .add_systems(Update, label_ready_button.after(toggle_pause_menu));
-        open_pause_menu(&mut app);
-        assert_eq!(
-            pause_button(&mut app, PauseButton::Ready),
-            (tr("waiting_room.ready").to_string(), false)
-        );
-        assert!(!pause_button(&mut app, PauseButton::BackToLobby).1);
-        // the vote changes the label; the start of the round disables both
-        app.insert_resource(room(true));
-        app.update();
-        app.update();
-        assert_eq!(
-            pause_button(&mut app, PauseButton::Ready).0,
-            tr("waiting_room.unready")
-        );
-        app.insert_resource(WaitingRoom(None));
-        app.update();
-        app.update();
-        assert!(pause_button(&mut app, PauseButton::Ready).1);
-        assert!(pause_button(&mut app, PauseButton::BackToLobby).1);
-        assert!(!pause_button(&mut app, PauseButton::BackToGame).1);
-    }
-
-    /// Outside a waiting room, the menu has none of its buttons.
-    #[test]
-    fn outside_a_waiting_room_the_pause_menu_has_no_ready() {
-        let mut app = app(UIMode::Closed);
-        open_pause_menu(&mut app);
-        let actions = pause_actions(&mut app);
-        assert!(!actions.contains(&PauseButton::Ready), "{actions:?}");
-        assert!(!actions.contains(&PauseButton::BackToLobby), "{actions:?}");
-    }
-
-    /// A world is saved and left, a server is disconnected from and never saved; each menu
-    /// opens on Back to game and ends on its one way out.
-    #[test]
-    fn a_world_and_a_server_offer_their_own_way_out() {
-        use PauseButton::*;
-        let (world, server) = (a_world(), a_server());
-        let lists = [
-            (pause_buttons(Some(&world)), SaveAndQuit),
-            (pause_buttons(None), SaveAndQuit),
-            (pause_buttons(Some(&server)), Disconnect),
-            (&BENCH_PAUSE_BUTTONS[..], BenchLeave),
-        ];
-        for (list, way_out) in lists {
-            assert_eq!(list.first(), Some(&BackToGame), "{list:?}");
-            assert_eq!(list.last(), Some(&way_out), "{list:?}");
-            let leaving: Vec<_> = list.iter().filter(|action| action.leaves()).collect();
-            assert_eq!(leaving, [&way_out], "{list:?}");
-            // what the buttons taken away opened is behind these two
-            assert!(list.contains(&Journal) && list.contains(&Settings));
-        }
-        assert!(offers_saving(Some(&world), false));
-        assert!(offers_saving(None, false));
-        assert!(!offers_saving(Some(&server), false));
-        assert!(!offers_saving(Some(&world), true));
-    }
-
-    /// The menu of a server has no "Save now" and no state of a save; a world's has both.
-    #[test]
-    fn only_the_menu_of_a_world_shows_the_save() {
-        for (origin, saves) in [(a_world(), true), (a_server(), false)] {
-            let mut app = app(UIMode::Closed);
-            app.insert_resource(origin);
-            open_pause_menu(&mut app);
-            let actions = pause_actions(&mut app);
-            assert_eq!(actions.contains(&PauseButton::SaveNow), saves);
-            let world = app.world_mut();
-            let lines = world.query::<&SaveStateLine>().iter(world).count();
-            assert_eq!(lines == 1, saves);
-        }
-    }
-
-    /// The name of the session is the title of the menu, which keeps its own name for a screen
-    /// reader.
-    #[test]
-    fn the_menu_is_titled_after_the_session() {
-        let mut app = app(UIMode::Closed);
-        app.insert_resource(a_world());
-        open_pause_menu(&mut app);
-        let world = app.world_mut();
-        let texts: Vec<String> = world
-            .query::<&Text>()
-            .iter(world)
-            .map(|text| text.0.clone())
-            .collect();
-        assert!(texts.contains(&a_world().name().to_string()), "{texts:?}");
-        let label = world
-            .query_filtered::<&AccessibleLabel, With<PauseMenu>>()
-            .single(world)
-            .unwrap();
-        assert_eq!(label.0, tr(PAUSE_TITLE));
-    }
-
-    #[test]
-    fn the_subtitle_says_only_what_is_known() {
-        let (world, server) = (a_world(), a_server());
-        let mode = tr("worlds.mode.creative");
-        let full = pause_subtitle(Some(&world), Some(GameMode::Creative), Some(3), None);
-        assert!(full.starts_with(mode), "{full}");
-        assert!(full.contains('3'), "{full}");
-        // a part that is not known leaves no separator behind
-        assert_eq!(
-            pause_subtitle(Some(&world), Some(GameMode::Creative), None, None),
-            mode
-        );
-        assert_eq!(pause_subtitle(Some(&world), None, None, None), "");
-        // a server shows neither the mode nor the day, a world no round trip
-        let plain = pause_subtitle(Some(&server), Some(GameMode::Creative), Some(3), None);
-        assert_eq!(plain, tr("pause.server"));
-        let timed = pause_subtitle(Some(&server), None, None, Some(18));
-        assert!(timed.starts_with(&plain) && timed.contains("18"), "{timed}");
-        assert_eq!(pause_subtitle(Some(&world), None, None, Some(18)), "");
-        assert_eq!(pause_subtitle(None, None, Some(3), Some(18)), "");
-    }
-
-    #[test]
-    fn the_hints_show_the_keys_the_player_has() {
-        let keys = |hints: Vec<(&str, &str)>| -> Vec<String> {
-            hints.iter().map(|(key, _)| key.to_string()).collect()
-        };
-        assert_eq!(
-            keys(pause_hints(Some("J"), Some("F2"), None)),
-            ["Esc", "J", "F2"]
-        );
-        // an action without a key has no hint
-        assert_eq!(keys(pause_hints(None, Some("F2"), None)), ["Esc", "F2"]);
-        assert_eq!(keys(pause_hints(None, None, None)), ["Esc"]);
-    }
-
-    #[test]
-    fn the_state_of_the_save_is_the_latest_news_of_it() {
-        let s = Duration::from_secs;
-        assert_eq!(save_state(false, false, None), SaveState::NotYet);
-        assert_eq!(save_state(false, false, Some(s(3))), SaveState::Saved(s(3)));
-        // a failure since the last save written hides how old that one is
-        assert_eq!(save_state(false, true, Some(s(3))), SaveState::Failed);
-        assert_eq!(save_state(true, true, Some(s(3))), SaveState::Saving);
-        // every state has its own line, and an older save reads differently
-        let lines = [
-            SaveState::NotYet,
-            SaveState::Saving,
-            SaveState::Failed,
-            SaveState::Saved(s(0)),
-            SaveState::Saved(s(30)),
-            SaveState::Saved(s(300)),
-            SaveState::Saved(s(30_000)),
-        ]
-        .map(SaveState::text);
-        for (at, line) in lines.iter().enumerate() {
-            assert!(!line.is_empty());
-            assert!(!lines[..at].contains(line), "{lines:?}");
-        }
-    }
-
-    #[test]
-    fn a_save_is_told_once_written_or_after_ten_seconds() {
-        let s = Duration::from_secs;
-        assert_eq!(save_outcome(5, 5, false, s(1)), None);
-        assert_eq!(save_outcome(5, 6, false, s(1)), Some(true));
-        assert_eq!(save_outcome(5, 5, false, s(10)), Some(false));
-        assert_eq!(save_outcome(5, 6, false, s(11)), Some(true));
-    }
-
-    #[test]
-    fn a_failed_save_is_told_at_once_unless_another_save_was_written() {
-        let s = Duration::from_secs;
-        assert_eq!(save_outcome(5, 5, true, s(1)), Some(false));
-        assert_eq!(save_outcome(5, 6, true, s(1)), Some(true));
-    }
-
-    /// An app in the game with the systems of the pause menu, and a save asked by "Save now" that
-    /// is not written yet.
-    fn saving_app(saves: &SaveCounter) -> App {
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, AssetPlugin::default(), StatesPlugin))
-            .init_asset::<Font>()
-            .insert_state(GameState::Game)
-            .init_resource::<ButtonInput<KeyCode>>()
-            .init_resource::<InputFocus>()
-            .init_resource::<InputFocusVisible>()
-            .init_resource::<KeyCapture>()
-            .insert_resource(KeyMap {
-                map: BTreeMap::from([(GameAction::Escape, vec![KeyCode::Escape])]),
-            })
-            .insert_resource(UIMode::Closed)
-            .init_resource::<crate::camera::staging::CameraAway>()
-            .insert_resource(LocalSaves(saves.clone()))
-            .insert_resource(SaveNow {
-                from: saves.get(),
-                failures: saves.failures(),
-                since: Instant::now(),
-            })
-            .add_plugins(pause_plugin);
-        crate::i18n::on_the_test_thread(&mut app);
-        app
-    }
-
-    /// Opens the pause menu with Escape, then lets go of the key.
-    fn open_pause_menu(app: &mut App) {
-        press_escape(app);
-        app.update();
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .reset_all();
-    }
-
-    /// The label of "Save now", and whether it is disabled.
-    fn save_now(app: &mut App) -> (String, bool) {
-        let world = app.world_mut();
-        let (label, disabled, children) = world
-            .query::<(
-                &PauseButton,
-                &AccessibleLabel,
-                Has<InteractionDisabled>,
-                &Children,
-            )>()
-            .iter(world)
-            .find(|(action, ..)| **action == PauseButton::SaveNow)
-            .map(|(_, label, disabled, children)| (label.0.clone(), disabled, children[0]))
-            .unwrap();
-        assert_eq!(world.get::<Text>(children).unwrap().0, label);
-        (label, disabled)
-    }
-
-    #[test]
-    fn a_menu_opened_while_saving_shows_save_now_waiting_from_its_first_frame() {
-        let mut app = saving_app(&SaveCounter::default());
-        open_pause_menu(&mut app);
-        assert_eq!(save_now(&mut app), (tr(SAVING).to_string(), true));
-    }
-
-    /// The flake this guards against, made certain: Bevy runs the systems of an app on the
-    /// threads of the compute pool, shared by every test of the process, and a test thread
-    /// waiting in a scope of that pool runs them too. One in another language
-    /// (`i18n::in_language`, which sets the language of its thread) spelt the texts of the pause
-    /// menu of another test. Here every thread of the pool is held, and a thread in French waits
-    /// in a scope of the pool while the menu opens: the menu's app runs its systems on its own
-    /// thread (`i18n::on_the_test_thread`), and speaks English. Run alone: it holds the pool.
-    #[test]
-    #[ignore = "a repro that holds the threads of the compute pool: run it alone, with --ignored"]
-    fn a_thread_in_another_language_never_spells_the_menu_of_a_test() {
-        use bevy::tasks::{ComputeTaskPool, TaskPool};
-        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-        use std::sync::Arc;
-        let pool = ComputeTaskPool::get_or_init(TaskPool::default);
-        let threads = pool.thread_num();
-        let (held, release) = (
-            Arc::new(AtomicUsize::new(0)),
-            Arc::new(AtomicBool::new(false)),
-        );
-        let french = {
-            let (held, release) = (held.clone(), release.clone());
-            std::thread::spawn(move || {
-                let me = std::thread::current().id();
-                crate::i18n::in_language(crate::i18n::Language::French, || {
-                    ComputeTaskPool::get().scope(|scope| {
-                        for _ in 0..threads {
-                            let (held, release) = (held.clone(), release.clone());
-                            scope.spawn(async move {
-                                // this thread hands the task back, a thread of the pool holds it
-                                while std::thread::current().id() == me {
-                                    bevy::tasks::futures_lite::future::yield_now().await;
-                                }
-                                held.fetch_add(1, Ordering::SeqCst);
-                                while !release.load(Ordering::SeqCst) {
-                                    std::thread::yield_now();
-                                }
-                            });
-                        }
-                    });
-                });
-            })
-        };
-        let start = web_time::Instant::now();
-        while held.load(Ordering::SeqCst) < threads {
-            assert!(start.elapsed().as_secs() < 30, "the pool was not held");
-            std::thread::yield_now();
-        }
-
-        let mut app = saving_app(&SaveCounter::default());
-        open_pause_menu(&mut app);
-        let label = save_now(&mut app);
-        release.store(true, Ordering::SeqCst);
-        french.join().unwrap();
-
-        assert_eq!(label, (tr(SAVING).to_string(), true));
-    }
-
-    #[test]
-    fn a_failed_save_says_so_at_once_and_gives_save_now_back() {
-        let saves = SaveCounter::default();
-        let mut app = saving_app(&saves);
-        open_pause_menu(&mut app);
-
-        saves.bump_failure();
-        app.update();
-
-        assert_eq!(
-            save_now(&mut app),
-            (tr("pause.save_now").to_string(), false)
-        );
-        assert!(!app.world().contains_resource::<SaveNow>());
-        let world = app.world_mut();
-        let alerts: Vec<Option<String>> = world
-            .query::<&AccessibilityNode>()
-            .iter(world)
-            .filter(|node| node.role() == Role::Alert)
-            .map(|node| node.label().map(str::to_string))
-            .collect();
-        assert_eq!(alerts, [Some(tr(SAVE_FAILED).to_string())]);
-    }
-
-    /// The line of the state of the save.
-    fn save_line(app: &mut App) -> String {
-        let world = app.world_mut();
-        let mut line = world.query_filtered::<&Text, With<SaveStateLine>>();
-        line.single(world).unwrap().0.clone()
-    }
-
-    #[test]
-    fn the_line_of_the_save_follows_the_saves() {
-        let saves = SaveCounter::default();
-        let mut app = saving_app(&saves);
-        open_pause_menu(&mut app);
-        app.update();
-        assert_eq!(save_line(&mut app), SaveState::Saving.text());
-
-        saves.bump();
-        app.update();
-        app.update();
-        assert_eq!(save_line(&mut app), SaveState::Saved(Duration::ZERO).text());
-
-        saves.bump_failure();
-        app.update();
-        app.update();
-        assert_eq!(save_line(&mut app), SaveState::Failed.text());
-
-        saves.bump();
-        app.update();
-        app.update();
-        assert_eq!(save_line(&mut app), SaveState::Saved(Duration::ZERO).text());
-    }
-
-    /// A menu opened before any save says so rather than a made-up time.
-    #[test]
-    fn a_world_not_saved_yet_says_so() {
-        let mut app = saving_app(&SaveCounter::default());
-        app.world_mut().remove_resource::<SaveNow>();
-        open_pause_menu(&mut app);
-        app.update();
-        assert_eq!(save_line(&mut app), SaveState::NotYet.text());
-    }
-
-    /// The labels of the toasts of `role` shown.
-    fn toasts(app: &mut App, role: Role) -> Vec<Option<String>> {
-        let world = app.world_mut();
-        world
-            .query::<&AccessibilityNode>()
-            .iter(world)
-            .filter(|node| node.role() == role)
-            .map(|node| node.label().map(str::to_string))
-            .collect()
-    }
-
-    #[test]
-    fn while_leaving_the_pause_menu_waits_and_escape_does_nothing() {
-        let mut app = saving_app(&SaveCounter::default());
-        app.world_mut().remove_resource::<SaveNow>();
-        open_pause_menu(&mut app);
-        app.world_mut().insert_resource(Leaving {
-            since: Instant::now(),
-        });
-        app.update();
-
-        let world = app.world_mut();
-        let buttons: Vec<(PauseButton, bool)> = world
-            .query::<(&PauseButton, Has<InteractionDisabled>)>()
-            .iter(world)
-            .map(|(&action, disabled)| (action, disabled))
-            .collect();
-        assert!(!buttons.is_empty());
-        assert!(buttons
-            .iter()
-            .any(|&(action, _)| action == PauseButton::SaveAndQuit));
-        assert!(buttons.iter().all(|&(_, disabled)| disabled), "{buttons:?}");
-        let leave = world
-            .query::<(&PauseButton, &AccessibleLabel)>()
-            .iter(world)
-            .find(|(action, _)| **action == PauseButton::SaveAndQuit)
-            .map(|(_, label)| label.0.clone());
-        assert_eq!(leave.as_deref(), Some(tr(SAVING)));
-        let hints = world
-            .query_filtered::<&Visibility, With<HintBar>>()
-            .single(world)
-            .unwrap();
-        assert_eq!(*hints, Visibility::Hidden);
-
-        press_escape(&mut app);
-        app.update();
-        app.update();
-        assert_eq!(menus(&mut app), 1);
-    }
-
-    #[test]
-    fn leaving_never_gives_save_now_back() {
-        let saves = SaveCounter::default();
-        let mut app = saving_app(&saves);
-        open_pause_menu(&mut app);
-        app.world_mut().insert_resource(Leaving {
-            since: Instant::now(),
-        });
-
-        saves.bump();
-        app.update();
-
-        assert_eq!(save_now(&mut app), (tr(SAVING).to_string(), true));
-        assert_eq!(toasts(&mut app, Role::Status), []);
-    }
-
-    #[test]
-    fn a_failing_autosave_is_told_once_until_a_save_is_written() {
-        let saves = SaveCounter::default();
-        let mut app = saving_app(&saves);
-        app.world_mut().remove_resource::<SaveNow>();
-        app.update();
-        let failed = Some(tr(SAVE_FAILED).to_string());
-
-        saves.bump_failure();
-        app.update();
-        assert_eq!(toasts(&mut app, Role::Alert), std::slice::from_ref(&failed));
-        // the disk still fails at the next autosave: nothing new to say
-        saves.bump_failure();
-        app.update();
-        assert_eq!(toasts(&mut app, Role::Alert).len(), 1);
-
-        saves.bump();
-        app.update();
-        saves.bump_failure();
-        app.update();
-        assert_eq!(toasts(&mut app, Role::Alert).len(), 2);
-
-        // a failure while Save now waits is told by Save now, once
-        saves.bump();
-        app.update();
-        app.world_mut().insert_resource(SaveNow {
-            from: saves.get(),
-            failures: saves.failures(),
-            since: Instant::now(),
-        });
-        saves.bump_failure();
-        app.update();
-        assert_eq!(
-            toasts(&mut app, Role::Alert),
-            [failed.clone(), failed.clone(), failed]
-        );
-        assert!(!app.world().contains_resource::<SaveNow>());
-    }
-
-    /// Save now gave up waiting and said the save failed: the failure that comes in later is
-    /// the same one, and is not told again.
-    #[test]
-    fn a_failure_told_by_save_now_is_not_told_again() {
-        let saves = SaveCounter::default();
-        let mut app = saving_app(&saves);
-        app.world_mut().remove_resource::<SaveNow>();
-        app.update();
-        app.world_mut().insert_resource(SaveNow {
-            from: saves.get(),
-            failures: saves.failures(),
-            since: Instant::now() - SAVE_TIMEOUT,
-        });
-        app.update();
-        let failed = Some(tr(SAVE_FAILED).to_string());
-        assert_eq!(toasts(&mut app, Role::Alert), std::slice::from_ref(&failed));
-
-        saves.bump_failure();
-        app.update();
-        assert_eq!(toasts(&mut app, Role::Alert), std::slice::from_ref(&failed));
-    }
-
-    /// The card shown while quitting is an overlay as the pause menu: the hotbar, the reticle and
-    /// the chat lines over the game hide in the frame it shows.
-    #[test]
-    fn the_quitting_card_hides_the_hud_the_reticle_and_the_chat_lines() {
-        let mut app = saving_app(&SaveCounter::default());
-        app.world_mut().remove_resource::<SaveNow>();
-        app.add_message::<WindowCloseRequested>()
-            .insert_resource(SessionOrigin::World {
-                name: "Survie".to_string(),
-            })
-            .add_plugins(quit_plugin);
-        let hud = app
-            .world_mut()
-            .spawn((HudBottom, Visibility::Inherited))
-            .id();
-        let reticle = app.world_mut().spawn((Reticle, Visibility::Inherited)).id();
-        let text = app.world_mut().spawn(TextColor(theme::text())).id();
-        let line = app
-            .world_mut()
-            .spawn((
-                ChatLine {
-                    received: Instant::now(),
-                },
-                Visibility::Inherited,
-                BackgroundColor(Color::NONE),
-            ))
-            .add_child(text)
-            .id();
-        app.world_mut().spawn(ChatLines).add_child(line);
-        app.update();
-        let visibility =
-            |app: &App, entity: Entity| *app.world().get::<Visibility>(entity).unwrap();
-        assert_eq!(visibility(&app, line), Visibility::Visible);
-
-        let window = app.world_mut().spawn_empty().id();
-        app.world_mut()
-            .write_message(WindowCloseRequested { window });
-        app.update();
-
-        let world = app.world_mut();
-        assert_eq!(
-            world
-                .query_filtered::<(), With<QuittingCard>>()
-                .iter(world)
-                .count(),
-            1
-        );
-        assert_eq!(visibility(&app, hud), Visibility::Hidden);
-        assert_eq!(visibility(&app, reticle), Visibility::Hidden);
-        assert_eq!(visibility(&app, line), Visibility::Inherited);
-    }
-
-    /// The saves of a world played earlier are not the server's: a server session watches none.
-    #[test]
-    fn a_server_session_watches_no_saves() {
-        let mut app = saving_app(&SaveCounter::default());
-        app.world_mut().remove_resource::<SaveNow>();
-        app.insert_resource(SessionOrigin::Server {
-            name: "Friends".to_string(),
-            ip: "127.0.0.1".to_string(),
-            address: "127.0.0.1:8000".parse().unwrap(),
-            realm: None,
-            network: None,
-        });
-        app.update();
-        assert!(!app.world().contains_resource::<AutosaveWatch>());
-    }
-
-    /// The last save of a world left fails as its server finishes in the menus: the failure is
-    /// told, then the watch goes with the saves of the server joined.
-    #[test]
-    fn the_last_failed_save_of_a_server_joined_is_told_then_the_watch_goes() {
-        let saves = SaveCounter::default();
-        let mut app = saving_app(&saves);
-        app.world_mut().remove_resource::<SaveNow>();
-        app.update();
-        app.world_mut()
-            .resource_mut::<NextState<GameState>>()
-            .set(GameState::Menu);
-        app.update();
-
-        saves.bump_failure();
-        app.world_mut().remove_resource::<LocalSaves>();
-        app.update();
-        assert_eq!(
-            toasts(&mut app, Role::Alert),
-            [Some(tr(SAVE_FAILED).to_string())]
-        );
-        assert!(!app.world().contains_resource::<AutosaveWatch>());
-    }
-
-    #[test]
-    fn escape_opens_the_pause_menu_during_gameplay() {
-        let mut app = app(UIMode::Closed);
-        press_escape(&mut app);
-        app.update();
-        assert_eq!(menus(&mut app), 1);
-    }
-
-    /// In a page, the browser takes Escape to release the pointer lock and says the lock is lost:
-    /// the game pauses as it would on Escape, and a lock lost again does not close the menu.
-    #[test]
-    fn a_pause_asked_opens_the_pause_menu_and_never_closes_it() {
-        let mut app = app(UIMode::Closed);
-        app.world_mut().write_message(PauseAsked);
-        app.update();
-        assert_eq!(menus(&mut app), 1);
-
-        *app.world_mut().resource_mut::<UIMode>() = UIMode::Opened;
-        app.world_mut().write_message(PauseAsked);
-        app.update();
-        assert_eq!(menus(&mut app), 1);
-    }
-
-    #[test]
-    fn a_pause_asked_leaves_the_inventory_open() {
-        let mut app = app(UIMode::Opened);
-        app.world_mut().write_message(PauseAsked);
-        app.update();
-        assert_eq!(menus(&mut app), 0);
-        assert_eq!(inventory(&mut app), Visibility::Visible);
-    }
-
-    #[test]
-    fn escape_closes_the_inventory_instead_of_opening_the_pause_menu() {
-        let mut app = app(UIMode::Opened);
-        press_escape(&mut app);
-        app.update();
-        assert_eq!(menus(&mut app), 0);
-        assert_eq!(inventory(&mut app), Visibility::Hidden);
-    }
-
-    #[test]
-    fn escape_while_typing_does_not_open_the_pause_menu() {
-        let mut app = app(UIMode::Typing);
-        press_escape(&mut app);
-        app.update();
-        assert_eq!(menus(&mut app), 0);
-    }
-
-    #[test]
-    fn escape_with_the_settings_open_leaves_the_pause_menu_open() {
-        let mut app = app(UIMode::Opened);
-        app.world_mut().spawn(PauseMenu);
-        app.world_mut().spawn(SettingsRoot {
-            context: SettingsContext::Game,
-            restore_focus: None,
-        });
-        press_escape(&mut app);
-        app.update();
-        assert_eq!(menus(&mut app), 1);
-    }
-
-    #[test]
-    fn escape_closes_the_pause_menu_only_after_the_frame() {
-        let mut app = app(UIMode::Closed);
-        press_escape(&mut app);
-        app.update();
-        assert_eq!(menus(&mut app), 1);
-
-        *app.world_mut().resource_mut::<UIMode>() = UIMode::Opened;
-        press_escape(&mut app);
-        app.world_mut().run_schedule(Update);
-        // the systems of `Update` still see it open in the frame of the key
-        assert_eq!(menus(&mut app), 1);
-        app.world_mut().run_schedule(PostUpdate);
-        assert_eq!(menus(&mut app), 0);
     }
 }

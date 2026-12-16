@@ -23,11 +23,9 @@ use bevy::{
 
 use super::background::menu_background;
 use super::MenuState;
-use crate::account::Account;
 use crate::audio::settings::AudioSettings;
 use crate::camera::ViewSettings;
 use crate::input::touch::ActiveInput;
-use crate::perf_report::telemetry::consent::TelemetryConsent;
 use crate::state::{GameState, KeyMap};
 use crate::ui::assets::{FONT_PATH, MONO_FONT_PATH};
 use crate::ui::credits::scroll_credits;
@@ -179,7 +177,6 @@ pub fn settings_plugin(app: &mut App) {
                 show_shaders_note.run_if(any_with_component::<video::ShadersNote>),
                 show_fullscreen.run_if(any_with_component::<video::FullscreenControl>),
                 show_target_fps_note.run_if(any_with_component::<video::TargetFpsNote>),
-                video::show_perf_data_note.run_if(any_with_component::<video::PerfDataNote>),
                 about::fill_release_notes.run_if(any_with_component::<about::ReleaseNotesHost>),
             ),
         )
@@ -377,7 +374,6 @@ fn show_tab(
     interface: Res<InterfaceSettings>,
     features: Option<Res<shared::ActiveFeatures>>,
     video: (Res<VideoCeiling>, Res<BiomeBlend>, Res<ViewSettings>),
-    (consent, account): (Option<Res<TelemetryConsent>>, Option<Res<Account>>),
     assets: Res<AssetServer>,
     mut commands: Commands,
 ) {
@@ -421,13 +417,7 @@ fn show_tab(
         ),
         SettingsTab::Video => {
             let (ceiling, biome_blend, view) = &video;
-            spawn_video_tab(
-                &mut commands,
-                panel,
-                (ceiling, biome_blend, view),
-                (consent.as_deref(), account.as_deref()),
-                font,
-            )
+            spawn_video_tab(&mut commands, panel, (ceiling, biome_blend, view), font)
         }
         SettingsTab::Audio => spawn_audio_tab(&mut commands, panel, &audio, font),
         SettingsTab::Interface => spawn_interface_tab(&mut commands, panel, &interface, font),

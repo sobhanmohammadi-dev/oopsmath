@@ -14,7 +14,6 @@ use bevy::{
 
 use super::background::menu_background;
 use super::text;
-use crate::network::hosted::HostedStart;
 use crate::network::session::{
     end_session, progress, track_connection, ConnectStep, ConnectWatch, SessionOrigin,
 };
@@ -81,7 +80,6 @@ pub const JOINING_NETWORK: &str = "connecting.joining_network";
 pub fn connecting_title(origin: &SessionOrigin) -> String {
     match origin {
         SessionOrigin::World { name } => trf("connecting.opening", &[("name", &name)]),
-        SessionOrigin::Server { name, .. } => trf("connecting.joining", &[("name", &name)]),
     }
 }
 
@@ -92,20 +90,9 @@ pub fn step_labels(origin: &SessionOrigin) -> [&'static str; 4] {
     let first = if origin.is_world() {
         tr("connecting.starting")
     } else {
-        tr("connecting.connecting")
+        tr("connecting.starting")
     };
-    let transferred = origin
-        .network()
-        .is_some_and(|network| network.hop != crate::network::session::Hop::Opened);
-    let wait = if transferred {
-        TRANSFERRING
-    } else if origin.network().is_some() {
-        JOINING_NETWORK
-    } else if origin.realm().is_some() {
-        STARTING_HOSTED_WORLD
-    } else {
-        CLOSING_LAST_WORLD
-    };
+    let wait = CLOSING_LAST_WORLD;
     [
         tr(wait),
         first,
@@ -117,7 +104,7 @@ pub fn step_labels(origin: &SessionOrigin) -> [&'static str; 4] {
 /// The row of `step`.
 fn step_row(step: ConnectStep) -> usize {
     match step {
-        ConnectStep::ClosingLastWorld | ConnectStep::StartingHostedWorld => 0,
+        ConnectStep::ClosingLastWorld => 0,
         ConnectStep::StartingWorld | ConnectStep::Connecting => 1,
         ConnectStep::LoadingChunks { .. } => CHUNKS_ROW,
         ConnectStep::Spawning => 3,
@@ -161,7 +148,6 @@ pub fn connecting_plugin(app: &mut App) {
 pub fn setup_connecting_card(
     origin: Option<Res<SessionOrigin>>,
     closing: Option<Res<LastWorldClosing>>,
-    hosted: Option<Res<HostedStart>>,
     assets: Res<AssetServer>,
     cards: Query<Entity, With<ArrivalCover>>,
     mut commands: Commands,
@@ -231,15 +217,6 @@ pub fn setup_connecting_card(
             children![text(&title, theme::font_l(), theme::text(), &font)],
         ))
         .id();
-    // a hosted world being started has no address yet
-    if let SessionOrigin::Server { ip, .. } = &*origin {
-        if !ip.is_empty() {
-            commands.spawn((
-                text(ip, theme::font_s(), theme::muted(), &font),
-                ChildOf(heading),
-            ));
-        }
-    }
     let steps = commands
         .spawn((
             Node {
@@ -250,11 +227,7 @@ pub fn setup_connecting_card(
             ChildOf(card),
         ))
         .id();
-    let skipped = if closing.is_some() || hosted.is_some() {
-        0
-    } else {
-        1
-    };
+    let skipped = if closing.is_some() { 0 } else { 1 };
     for (index, label) in step_labels(&origin).into_iter().enumerate().skip(skipped) {
         let row = commands
             .spawn((

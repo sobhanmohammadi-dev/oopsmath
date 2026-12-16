@@ -13,7 +13,6 @@
 //! so the report and telemetry stay off while it runs.
 
 pub mod info;
-pub mod telemetry;
 
 pub use rc_perf::{log, minimap, recorder, systems, timing};
 use rc_perf::{render_trace, report, report_file::write_file};
@@ -119,7 +118,6 @@ fn recording(graphics: &GraphicsSettings) -> bool {
 
 pub fn plugin(app: &mut App) {
     timing::plugin(app);
-    telemetry::plugin(app);
     let on_at_start = app
         .world()
         .get_resource::<GraphicsSettings>()
@@ -338,10 +336,7 @@ fn watch_changes(
     let (old_settings, old_session) = before.get_or_insert_with(|| (Vec::new(), None));
     if session != *old_session {
         let text = session.clone().unwrap_or_else(|| "no session".into());
-        recorder.push_event(
-            t,
-            EventKind::State(format!("{}{text}", telemetry::batch::SESSION_STATE)),
-        );
+        recorder.push_event(t, EventKind::State(format!("session {text}")));
         *old_session = session;
     }
     if settings_changed || old_settings.is_empty() {
@@ -394,7 +389,6 @@ fn ui_words(ui: &UIMode) -> &'static str {
 fn session_words(origin: &SessionOrigin) -> String {
     match origin {
         SessionOrigin::World { name } => format!("solo world \"{name}\" (integrated server)"),
-        SessionOrigin::Server { name, ip, .. } => format!("server \"{name}\" ({ip})"),
     }
 }
 

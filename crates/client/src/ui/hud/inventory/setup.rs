@@ -1,9 +1,4 @@
-use super::accessories::spawn_accessory_column;
-use super::anvil::spawn_anvil_row;
-use super::armour::spawn_armour_slots;
-use super::engraving::spawn_engraving_row;
 use super::furnace::spawn_furnace_row;
-use super::ghost::{ghost_icon, ghost_tint};
 use super::trade::spawn_trade_grid;
 use crate::constants::MAX_HOTBAR_SLOTS;
 use crate::i18n::{tr, trf};
@@ -12,15 +7,13 @@ use crate::state::GameState;
 use crate::ui::assets::load_font;
 use crate::ui::hud::hotbar::{Hotbar, HotbarItemName};
 use crate::ui::hud::{
-    BackpackHeading, ChestGrid, CraftResultCell, CraftingGridCell, CraftingRow, FloatingStack,
-    HudBottom, InventoryCell, InventoryDialog, InventoryRoot, InventoryTitle, UiDialog,
+    BackpackHeading, ChestGrid, FloatingStack, HudBottom, InventoryCell, InventoryDialog,
+    InventoryRoot, InventoryTitle, UiDialog,
 };
 use crate::ui::theme;
 use crate::ui::widgets::button::{button, ButtonVariant};
 use crate::ui::widgets::focus::ArrowNav;
-use crate::ui::widgets::slot::{
-    slot, slot_count, slot_durability, slot_gem, slot_icon, slot_node, SLOT_SIZE,
-};
+use crate::ui::widgets::slot::{slot, slot_count, slot_durability, slot_gem, slot_icon, SLOT_SIZE};
 use crate::ui::widgets::tooltip::Tooltip;
 use crate::world::{AtlasWrapper, MaterialResource};
 use bevy::input_focus::tab_navigation::TabGroup;
@@ -28,11 +21,9 @@ use bevy::prelude::*;
 use bevy::ui_widgets::{observe, Activate};
 use shared::players::inventory::{chest_slots, second_half_slots, InventoryAction};
 use shared::players::Inventory;
-use shared::world::{grid_slot, CRAFTING_GRID_SIZE};
 use shared::MAX_INVENTORY_SLOTS;
 
 pub const INVENTORY_TITLE: &str = "inventory.title";
-pub const CRAFTING_TABLE_TITLE: &str = "inventory.crafting_table";
 pub const CHEST_TITLE: &str = "inventory.chest";
 /// The title of the dialog while a large chest, two chests side by side, is open.
 pub const LARGE_CHEST_TITLE: &str = "inventory.large_chest";
@@ -122,8 +113,6 @@ pub fn setup_inventory(
             bottom
                 .spawn((
                     InventoryDialog,
-                    // Its right padding grows to hold the accessories while they show
-                    // (`show_accessory_slots`)
                     Node {
                         flex_direction: FlexDirection::Column,
                         padding: UiRect::all(px(theme::space_s())),
@@ -159,17 +148,13 @@ pub fn setup_inventory(
                                 panel_text(crate::i18n::tr(INVENTORY_TITLE), &font, theme::text()),
                             ));
                             spawn_sort_button(inventory, &font);
-                            spawn_crafting_row(inventory, atlas, &font, &asset_server);
                             spawn_chest_grid(inventory, atlas, &font);
                             spawn_furnace_row(inventory, atlas, &font, &asset_server);
-                            spawn_engraving_row(inventory, atlas, &font);
-                            spawn_anvil_row(inventory, atlas, &font);
                             spawn_trade_grid(inventory, atlas, &font, &asset_server);
                             spawn_backpack_heading(inventory, &font);
                             spawn_backpack(inventory, atlas, &font);
                         });
                     spawn_hotbar(panel, atlas, &font);
-                    spawn_accessory_column(panel, atlas, &font, &asset_server);
                 });
         });
 
@@ -391,70 +376,5 @@ fn spawn_hotbar(parent: &mut ChildSpawnerCommands, atlas: &AtlasWrapper, font: &
                     slot(&label, Some(id + 1), icon(atlas), font.clone()),
                 ));
             }
-        });
-}
-
-/// The crafting grid, an arrow, the cell of what the grid makes and, at the right end, the
-/// armour slots.
-fn spawn_crafting_row(
-    parent: &mut ChildSpawnerCommands,
-    atlas: &AtlasWrapper,
-    font: &Handle<Font>,
-    assets: &AssetServer,
-) {
-    parent
-        .spawn((
-            CraftingRow,
-            Node {
-                align_items: AlignItems::Center,
-                column_gap: px(theme::space_l()),
-                ..default()
-            },
-        ))
-        .with_children(|row| {
-            // The grid has as many rows and columns as its shown cells reach
-            row.spawn(Node {
-                display: Display::Grid,
-                row_gap: px(theme::space_xs()),
-                column_gap: px(theme::space_xs()),
-                ..default()
-            })
-            .with_children(|grid| {
-                for row in 0..CRAFTING_GRID_SIZE {
-                    for col in 0..CRAFTING_GRID_SIZE {
-                        let label = trf(
-                            "inventory.slot.grid",
-                            &[("row", &(row + 1)), ("col", &(col + 1))],
-                        );
-                        // Placed by hand: a hidden cell leaves the grid, which would move
-                        // the next ones in its place
-                        grid.spawn((
-                            InventoryCell {
-                                id: grid_slot(row, col),
-                            },
-                            CraftingGridCell { row, col },
-                            Tooltip::default(),
-                            slot(&label, None, icon(atlas), font.clone()),
-                        ))
-                        .insert(Node {
-                            grid_row: GridPlacement::start(row as i16 + 1),
-                            grid_column: GridPlacement::start(col as i16 + 1),
-                            ..slot_node()
-                        })
-                        // after the icon and the count: drawn over them
-                        .with_children(|cell| {
-                            cell.spawn(ghost_tint());
-                            cell.spawn(ghost_icon(icon(atlas)));
-                        });
-                    }
-                }
-            });
-            row.spawn(panel_text("->", font, theme::muted()));
-            row.spawn((
-                CraftResultCell,
-                Tooltip::default(),
-                slot(tr("inventory.slot.result"), None, icon(atlas), font.clone()),
-            ));
-            spawn_armour_slots(row, atlas, font, assets);
         });
 }

@@ -15,11 +15,9 @@ use shared::players::Player;
 use super::corner::TopLeftColumn;
 use super::progress::PlayerProgress;
 use super::{InventoryRoot, UIMode};
-use crate::bench::BenchSession;
 use crate::camera::CameraController;
 use crate::input::data::GameAction;
 use crate::input::touch::ActiveInput;
-use crate::network::session::SessionOrigin;
 use crate::network::SendGameMessageExtension;
 use crate::player::CurrentPlayerMarker;
 use crate::state::{GameSet, GameState, KeyMap};
@@ -105,19 +103,9 @@ fn next_step(progress: &Progress, done: &[FirstStep]) -> Option<FirstStep> {
     })
 }
 
-/// Whether the hints show: on, to a player in survival, and in a session that is neither one of
-/// the official network nor a game of the bench (`bench`), which plays in Survival a mini-game
-/// such as The Chambers, whose portal gun fires only in a game mode that may build.
-fn hints_show(
-    settings: &InterfaceSettings,
-    player: &Player,
-    origin: Option<&SessionOrigin>,
-    bench: bool,
-) -> bool {
-    settings.hints == HintsChoice::On
-        && player.game_mode == GameMode::Survival
-        && origin.is_none_or(|origin| origin.network().is_none())
-        && !bench
+/// Whether the hints show: on, to a player in survival.
+fn hints_show(settings: &InterfaceSettings, player: &Player) -> bool {
+    settings.hints == HintsChoice::On && player.game_mode == GameMode::Survival
 }
 
 /// What the player did of the steps the server cannot see, and how long the current hint showed.
@@ -159,8 +147,6 @@ fn follow_steps(
     mut steps: ResMut<FirstSteps>,
     progress: Res<PlayerProgress>,
     settings: Res<InterfaceSettings>,
-    origin: Option<Res<SessionOrigin>>,
-    bench: Option<Res<BenchSession>>,
     time: Res<Time>,
     ui_mode: Res<UIMode>,
     players: Query<&Player, With<CurrentPlayerMarker>>,
@@ -189,7 +175,7 @@ fn follow_steps(
     if steps.shown == Some(FirstStep::Achievements) && !pause.is_empty() {
         did.push(FirstStep::Achievements);
     }
-    let shows = hints_show(&settings, player, origin.as_deref(), bench.is_some());
+    let shows = hints_show(&settings, player);
     let step = next_step(progress, &steps.done).filter(|_| shows);
     if steps.shown != step {
         steps.shown = step;
@@ -395,44 +381,15 @@ mod tests {
     }
 
     #[test]
-    fn the_hints_never_show_on_the_official_network_nor_on_the_bench() {
-        use crate::network::session::{Hop, NetworkSession};
+    fn the_hints_never_show_in_creative_nor_when_turned_off() {
         let settings = InterfaceSettings {
             hints: HintsChoice::On,
             ..default()
         };
         let mut player = Player::new(1, "Tester".into(), Vec3::ZERO, Transform::default());
         player.game_mode = GameMode::Survival;
-        let server = |network: Option<NetworkSession>| SessionOrigin::Server {
-            name: "Server".to_string(),
-            ip: "127.0.0.1:8000".to_string(),
-            address: "127.0.0.1:8000".parse().unwrap(),
-            realm: None,
-            network,
-        };
-        let world = SessionOrigin::World {
-            name: "World".to_string(),
-        };
-        assert!(hints_show(&settings, &player, Some(&world), false));
-        assert!(hints_show(&settings, &player, Some(&server(None)), false));
-        assert!(hints_show(&settings, &player, None, false));
-        // a game of the bench, in a world of this computer
-        assert!(!hints_show(&settings, &player, Some(&world), true));
-        // the lobby, and a mini-game it sent the player to
-        for hop in [Hop::Opened, Hop::Transferred, Hop::BackToLobby] {
-            let network = NetworkSession {
-                host: "127.0.0.1".to_string(),
-                lobby: "127.0.0.1:8000".to_string(),
-                hop,
-            };
-            assert!(!hints_show(
-                &settings,
-                &player,
-                Some(&server(Some(network))),
-                false
-            ));
-        }
+        assert!(hints_show(&settings, &player));
         player.game_mode = GameMode::Creative;
-        assert!(!hints_show(&settings, &player, Some(&world), false));
+        assert!(!hints_show(&settings, &player));
     }
 }

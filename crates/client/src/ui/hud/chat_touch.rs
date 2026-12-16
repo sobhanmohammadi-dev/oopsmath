@@ -10,7 +10,6 @@ use bevy::window::PrimaryWindow;
 use super::chat::{chat_left, ChatRoot};
 use super::mount::clear_of_the_bars;
 use super::sidebar::SidebarRoot;
-use super::waiting_room::WaitingRoomRoot;
 use crate::i18n::tr;
 use crate::input::touch::{gesture, ActiveInput};
 use crate::ui::assets::FONT_PATH;
@@ -121,10 +120,7 @@ fn lift_over_the_joystick(
     active: Res<ActiveInput>,
     window: Query<&Window, With<PrimaryWindow>>,
     ui_scale: Res<UiScale>,
-    panels: Query<
-        (&ComputedNode, &UiGlobalTransform),
-        Or<(With<SidebarRoot>, With<WaitingRoomRoot>)>,
-    >,
+    panels: Query<(&ComputedNode, &UiGlobalTransform), With<SidebarRoot>>,
     mut roots: Query<(&mut Node, &Visibility), With<ChatRoot>>,
 ) {
     let Ok(window) = window.single() else {

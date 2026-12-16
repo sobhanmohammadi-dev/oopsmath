@@ -15,25 +15,17 @@ use bevy::{
     ui_widgets::{observe, Activate, Button as UiButton},
 };
 
-use super::account::{
-    name_button_label, open_account_on_activate, require_account, PlayerNameButton,
-};
 use super::background::panorama_background;
 use super::settings::{OpenSettingsOn, SettingsTab};
 use super::skins::{spawn_home_preview, HomePreview, HOME_PREVIEW_WIDTH_VH, SKINS_TITLE};
 use super::MenuState;
 use crate::network::leave::QuitRequested;
 use crate::network::CurrentPlayerProfile;
-use crate::state::KeyMap;
 use crate::ui::assets::{load_font, load_title_image, MONO_FONT_PATH};
-use crate::ui::settings::InterfaceSettings;
 use crate::ui::theme;
 use crate::ui::widgets::button::{button, label_size, ButtonVariant};
-use crate::ui::widgets::corner_button::{spawn_corner, spawn_corner_button};
-use crate::ui::widgets::dev_pill::spawn_dev_pill;
 use crate::ui::widgets::dialog::{spawn_dialog, Dialog, DialogClosed};
 use crate::ui::widgets::focus::{ArrowNav, FocusRing};
-use crate::ui::widgets::friends_button::spawn_friends_button;
 use crate::ui::widgets::hints::{hint_bar_of, Hint, HINT_BAR_HEIGHT};
 use crate::web::IS_WEB;
 
@@ -41,14 +33,6 @@ use crate::web::IS_WEB;
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub enum MainMenuButton {
     Singleplayer,
-    Multiplayer,
-    /// The bench (`crate::bench`), in the developer pill: shown in the developer mode, when the
-    /// data folder holds the sources of a game.
-    Bench,
-    /// The packs and the official modules installed (`super::packs`).
-    Content,
-    /// The replays saved to the game folder (`super::replays`).
-    Replays,
     Skin,
     Settings,
     /// The version at the right end of the key hints: the About tab of the settings.
@@ -58,13 +42,8 @@ pub enum MainMenuButton {
 
 /// The title of the confirmation asked before quitting.
 pub const QUIT_TITLE: &str = "home.quit_title";
-/// The button of the bench, in the developer pill.
-pub const BENCH_LABEL: &str = "home.bench";
-/// What the key of the friends does, in the key hints.
-const FRIENDS_HINT: &str = "Friends";
 
-/// The key hints of the main menu; the key of the friends, which the player may bind to another,
-/// comes before the last (`main_hints`).
+/// The key hints of the main menu.
 pub const MAIN_HINTS: [Hint; 4] = [
     Hint {
         keys: "Tab",
@@ -124,14 +103,13 @@ pub fn current_build_label() -> String {
     )
 }
 
-/// The key hints of the main menu, as their keys and their action, with the key that opens the
-/// friends when it has one. In a page, which cannot quit, without the last, Esc to quit.
-fn main_hints(friends_key: Option<&str>) -> Vec<(&str, &str)> {
+/// The key hints of the main menu, as their keys and their action. In a page, which cannot
+/// quit, without the last, Esc to quit.
+fn main_hints() -> Vec<(&'static str, &'static str)> {
     let (last, first) = MAIN_HINTS.split_last().expect("the hints of the main menu");
     first
         .iter()
         .map(|hint| (hint.keys, hint.action))
-        .chain(friends_key.map(|key| (key, FRIENDS_HINT)))
         .chain((!IS_WEB).then_some((last.keys, last.action)))
         .collect()
 }
@@ -201,13 +179,7 @@ pub fn fit_the_logo(mut logos: Query<(&mut Node, &ComputedNode), With<Logo>>) {
 pub fn home_setup(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
-    (profile, account, explicit): (
-        Res<CurrentPlayerProfile>,
-        Option<Res<crate::account::Account>>,
-        Option<Res<crate::account::ExplicitPlayerName>>,
-    ),
-    paths: Res<shared::GameFolderPaths>,
-    (interface, key_map): (Res<InterfaceSettings>, Res<KeyMap>),
+    profile: Res<CurrentPlayerProfile>,
     mut preview: HomePreview,
 ) {
     let font = load_font(&asset_server);
@@ -308,24 +280,13 @@ pub fn home_setup(
             .queue(label_size(theme::font_button_l()))
             .id()
     };
-    // a page plays on servers only: no solo world, no bench, nothing to quit
-    if !IS_WEB {
-        let singleplayer = wide(
-            &mut commands,
-            tr("home.singleplayer"),
-            MainMenuButton::Singleplayer,
-        );
-        commands.entity(singleplayer).insert(AutoFocus);
-    }
-    let multiplayer = wide(
+    // Singleplayer is the one way into the game, and takes the focus
+    let singleplayer = wide(
         &mut commands,
-        tr("home.multiplayer"),
-        MainMenuButton::Multiplayer,
+        tr("home.singleplayer"),
+        MainMenuButton::Singleplayer,
     );
-    if IS_WEB {
-        commands.entity(multiplayer).insert(AutoFocus);
-    }
-    wide(&mut commands, tr("home.content"), MainMenuButton::Content);
+    commands.entity(singleplayer).insert(AutoFocus);
     // Settings and Quit, half as wide each, a little apart from the rows above
     let pair = commands
         .spawn((
@@ -376,30 +337,17 @@ pub fn home_setup(
             ChildOf(right),
         ))
         .id();
-    let name = commands
-        .spawn((
-            button(
-                &name_button_label(account.as_deref(), explicit.is_some(), &profile),
-                ButtonVariant::Default,
-                font.clone(),
-            ),
-            PlayerNameButton,
-            observe(open_account_on_activate),
-            ChildOf(skin),
-        ))
-        .id();
-    // a name, not an action: framed, in the label font
-    commands.queue(move |world: &mut World| {
-        let children: Vec<Entity> = world
-            .get::<Children>(name)
-            .map(|children| children.to_vec())
-            .unwrap_or_default();
-        for child in children {
-            if let Some(mut text) = world.get_mut::<TextFont>(child) {
-                *text = crate::ui::fonts::label_font(theme::font_button());
-            }
-        }
-    });
+    // The name of the local player over the model: no account, no action
+    commands.spawn((
+        Text::new(profile.name.clone()),
+        TextFont {
+            font: font.clone().into(),
+            font_size: px(theme::font_button()).into(),
+            ..default()
+        },
+        TextColor(theme::text()),
+        ChildOf(skin),
+    ));
     spawn_home_preview(&mut commands, skin, &asset_server, &mut preview);
     commands
         .spawn((
@@ -409,33 +357,8 @@ pub fn home_setup(
         ))
         .entry::<Node>()
         .and_modify(|mut node| node.align_self = AlignSelf::Stretch);
-    // Replays and Friends, the two ways out of the column, side by side in the corner
-    let corner = spawn_corner(&mut commands, root);
-    // a page saves no replay
-    if !IS_WEB {
-        let replays = spawn_corner_button(&mut commands, corner, tr("home.replays"), font.clone());
-        commands.entity(replays.dot).despawn();
-        commands
-            .entity(replays.button)
-            .insert(MainMenuButton::Replays);
-    }
-    spawn_friends_button(&mut commands, corner, font.clone());
-    // a page has no bench: it runs no server
-    if !IS_WEB
-        && interface.developer_mode
-        && crate::bench::bench_available(&paths.assets_folder_path)
-    {
-        for bench in spawn_dev_pill(&mut commands, root, &[tr(BENCH_LABEL)], font.clone()) {
-            commands.entity(bench).insert(MainMenuButton::Bench);
-        }
-    }
-    let friends_key = crate::friends::friends_key(&key_map);
     commands.spawn((
-        hint_bar_of(
-            &main_hints(friends_key.as_deref()),
-            font.clone(),
-            glyph_font,
-        ),
+        hint_bar_of(&main_hints(), font.clone(), glyph_font),
         ChildOf(root),
     ));
     // the version and the build, at the right end of the bar of the key hints
@@ -491,10 +414,6 @@ pub fn light_the_version(
 pub fn activate_main_menu_button(
     event: On<Activate>,
     buttons: Query<&MainMenuButton>,
-    (account, explicit): (
-        Option<Res<crate::account::Account>>,
-        Option<Res<crate::account::ExplicitPlayerName>>,
-    ),
     mut menu_state: ResMut<NextState<MenuState>>,
     asset_server: Res<AssetServer>,
     focus: Res<InputFocus>,
@@ -505,24 +424,7 @@ pub fn activate_main_menu_button(
     };
     match action {
         MainMenuButton::Singleplayer => menu_state.set(MenuState::Solo),
-        MainMenuButton::Multiplayer => menu_state.set(MenuState::Multi),
-        MainMenuButton::Bench => menu_state.set(MenuState::Bench),
-        MainMenuButton::Replays => menu_state.set(MenuState::Replays),
-        MainMenuButton::Content => {
-            commands.insert_resource(super::packs::PacksScreenContext::Global);
-            menu_state.set(MenuState::Packs);
-        }
-        // the skin is the account's: a player without one is asked to log in first
-        MainMenuButton::Skin => {
-            let gate = (account.as_deref(), explicit.is_some());
-            if require_account(&mut commands, gate, |world: &mut World| {
-                world
-                    .resource_mut::<NextState<MenuState>>()
-                    .set(MenuState::Skins);
-            }) {
-                menu_state.set(MenuState::Skins);
-            }
-        }
+        MainMenuButton::Skin => menu_state.set(MenuState::Skins),
         MainMenuButton::Settings => menu_state.set(MenuState::Settings),
         MainMenuButton::About => {
             commands.insert_resource(OpenSettingsOn(SettingsTab::About));
@@ -629,16 +531,6 @@ mod version_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_key_of_the_friends_is_hinted_before_the_last_when_it_has_one() {
-        let without = main_hints(None);
-        assert_eq!(without.len(), MAIN_HINTS.len());
-        let with = main_hints(Some("F2"));
-        assert_eq!(with.len(), MAIN_HINTS.len() + 1);
-        assert_eq!(with[with.len() - 2], ("F2", FRIENDS_HINT));
-        assert_eq!(with.last(), without.last());
-    }
 
     #[test]
     fn the_title_image_is_as_large_as_said() {

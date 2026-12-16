@@ -10,24 +10,15 @@ mod chat;
 pub mod chunk_cache;
 mod cleanup;
 pub mod extensions;
-pub mod friends;
-pub mod gateway;
-pub mod hosted;
 mod inputs;
 pub mod leave;
-pub mod official;
-pub mod prefetch;
 pub mod prepare;
 pub mod pump;
 pub mod save;
 pub mod session;
 pub(crate) mod setup;
 pub mod solo_player;
-pub mod status;
-pub mod transfer;
 pub mod transport;
-#[cfg(target_arch = "wasm32")]
-pub mod web;
 mod world;
 
 pub use chat::*;
@@ -51,11 +42,7 @@ pub fn authenticated(target: Res<TargetServer>) -> bool {
 pub fn network_plugin(app: &mut App) {
     session::session_plugin(app);
     leave::leave_plugin(app);
-    transfer::transfer_plugin(app);
-    friends::friends_plugin(app);
     prepare::prepare_plugin(app);
-    #[cfg(target_arch = "wasm32")]
-    web::plugin(app);
     app.init_resource::<CurrentPlayerProfile>()
         .init_resource::<DecodingChunkMessages>()
         .init_resource::<PlayerTickInputsBuffer>()

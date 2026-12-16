@@ -15,7 +15,6 @@ use crate::input::touch::ActiveInput;
 use crate::state::GameState;
 use crate::ui::assets::FONT_PATH;
 use crate::ui::hud::corner::{foot_of, TopRightColumn};
-use crate::ui::hud::waiting_room::WaitingRoom;
 use crate::ui::markup::spawn_spans;
 use crate::ui::theme;
 use crate::ui::widgets::safe_area::KeepClear;
@@ -102,23 +101,17 @@ pub fn keep_sidebar_below_the_corner(
 pub fn draw_sidebar(
     mut commands: Commands,
     sidebar: Res<ModSidebar>,
-    room: Option<Res<WaitingRoom>>,
     roots: Query<(Entity, Ref<SidebarRoot>)>,
     assets: Res<AssetServer>,
 ) {
-    let waiting = room.as_ref().is_some_and(|room| room.0.is_some());
-    let room_changed = room.as_ref().is_some_and(|room| room.is_changed());
     for (root, marker) in &roots {
-        if !sidebar.is_changed() && !room_changed && !marker.is_added() {
+        if !sidebar.is_changed() && !marker.is_added() {
             continue;
         }
         commands.entity(root).despawn_children();
         let Some((title, lines)) = &sidebar.0 else {
             continue;
         };
-        if waiting {
-            continue;
-        }
         let font = TextFont {
             font: assets.load(FONT_PATH).into(),
             font_size: px(theme::font_s()).into(),
