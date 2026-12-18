@@ -16,7 +16,8 @@ use shared::GameFolderPaths;
 use super::super::background::menu_background;
 use super::super::solo::dialogs::create_failure;
 use super::super::worlds::{
-    check_world_name, create_world, free_world_name, list_worlds, MAX_WORLD_NAME_LENGTH,
+    check_world_name, create_world_with_template, free_world_name, list_worlds,
+    MAX_WORLD_NAME_LENGTH,
 };
 use super::super::{modal_open, text, MenuState};
 use super::SelectedWorld;
@@ -225,7 +226,7 @@ fn create_the_world(
         }
     };
     let saves = paths.game_folder_path.join(SAVE_PATH);
-    match create_world(&saves, &name) {
+    match create_world_with_template(&saves, &name, &paths.assets_folder_path) {
         Ok(()) => {
             info!("Created the world {name:?}");
             play_world(

@@ -195,7 +195,7 @@ fn load(save: &Path, eye: Vec3, rd: i32) -> World {
                         for pos in &positions[start..(start + 512).min(positions.len())] {
                             let chunk = match &dumped {
                                 Some(chunks) => chunks.get(pos).cloned(),
-                                None => server::read_chunk(&dir, *pos),
+                                None => crate::solo::read_chunk(&dir, *pos),
                             };
                             out.push((*pos, chunk));
                         }

@@ -282,3 +282,75 @@ fn wait_for_local_server(
     join_local_server(handle);
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy_renet::netcode::NetcodeClientTransport;
+
+    fn has_connection(app: &App) -> bool {
+        app.world().get_resource::<RenetClient>().is_some()
+            || app
+                .world()
+                .get_resource::<NetcodeClientTransport>()
+                .is_some()
+    }
+
+    #[test]
+    fn terminating_a_session_removes_the_connection_and_resets_the_target() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(RenetClient::new(shared::get_shared_renet_config()))
+            .insert_resource(TargetServer {
+                address: Some("127.0.0.1:9".parse().unwrap()),
+                username: Some("Tester".into()),
+                session_token: Some(4),
+                state: TargetServerState::ConnectionEstablished,
+            })
+            .init_resource::<UnacknowledgedInputs>()
+            .init_resource::<PlayerTickInputsBuffer>();
+        assert!(has_connection(&app));
+        app.world_mut()
+            .run_system_once(terminate_server_connection)
+            .unwrap();
+        app.update();
+        assert!(!has_connection(&app));
+        let target = app.world().resource::<TargetServer>();
+        assert!(target.address.is_none() && target.username.is_none());
+        assert!(target.session_token.is_none());
+        assert_eq!(target.state, TargetServerState::Initial);
+    }
+
+    #[test]
+    fn a_quit_never_waits_again_as_the_app_exits() {
+        let (release, wait) = std::sync::mpsc::channel::<()>();
+        let parked = std::thread::spawn(move || {
+            let _ = wait.recv();
+            Ok(())
+        });
+        let mut app = App::new();
+        app.insert_resource(LocalServerHandle(Some(parked)))
+            .insert_resource(ExitSent)
+            .insert_resource(Quitting {
+                since: Instant::now(),
+            })
+            .insert_resource(TargetServer {
+                address: None,
+                username: None,
+                session_token: None,
+                state: TargetServerState::Initial,
+            });
+        let start = Instant::now();
+        app.world_mut()
+            .run_system_once(close_session_on_app_exit)
+            .unwrap();
+        assert!(
+            start.elapsed() < STOP_TIMEOUT / 2,
+            "waited {:?}",
+            start.elapsed()
+        );
+        assert!(app.world().resource::<LocalServerHandle>().0.is_some());
+        release.send(()).unwrap();
+    }
+}

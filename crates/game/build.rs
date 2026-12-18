@@ -1,5 +1,5 @@
-// Embeds the commit the game is built from, which `main` hands to the client and the server it
-// embeds (`client::set_build`, `server::set_build`) for the main menu, the performance report
+// Embeds the commit the game is built from, which `main` hands to the client
+// (`client::set_build`) for the main menu, the performance report
 // and telemetry: `RUSTCRAFT_COMMIT` (its short hash of 7 characters, as GitHub shows it, `unknown` without git), `RUSTCRAFT_DIRTY`
 // (`1` when tracked files differed from it when this ran, else `0`) and `RUSTCRAFT_BRANCH` (the
 // branch checked out; on a detached HEAD the tag it is on, else `detached`; `unknown` without
@@ -7,8 +7,8 @@
 // whose checkout is detached, the branch comes from `GITHUB_HEAD_REF` (a pull request) or
 // `GITHUB_REF_NAME`.
 //
-// It is here, in the few lines of the game's binary, and not in `client` or `server`: when it
-// runs again only this package is rebuilt (and the binary relinked), never those libraries.
+// It is here, in the few lines of the game's binary, and not in `client`: when it runs again
+// only this package is rebuilt (and the binary relinked), never that library.
 //
 // It runs again only when HEAD or the branch HEAD points to change (a commit, a checkout, a
 // reset), not when the index does, so that `git status` or `git add` rebuild nothing: the dirty
@@ -32,10 +32,6 @@
 // And it writes the notes of that version to `$OUT_DIR/release-notes.md`, which `main` embeds for
 // the About tab of the settings: the page `docs/releases/<version>.md` (or `archive/`) of a stable
 // build, the fragments of `changelog.d/` for a nightly, nothing for a dev build.
-//
-// The dedicated server (`crates/server/src/main.rs`) has no build script: it takes `RUSTCRAFT_VERSION`,
-// `RUSTCRAFT_COMMIT` and `RUSTCRAFT_DIRTY` from the environment of its build (Docker's build
-// arguments); without them its version is the crate's and its commit GitHub's `GITHUB_SHA`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

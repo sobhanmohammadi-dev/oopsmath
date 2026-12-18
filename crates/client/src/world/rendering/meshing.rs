@@ -3893,7 +3893,7 @@ mod tests {
         for center in [IVec3::new(-22, 4, 29), IVec3::new(-21, 3, 15)] {
             let mut world = ChunkMap::default();
             for chunk_pos in std::iter::once(center).chain(SIX_OFFSETS.map(|o| center + o)) {
-                world.insert_chunk(chunk_pos, server::generate_chunk(chunk_pos, 42));
+                world.insert_chunk(chunk_pos, crate::solo::generate_chunk(chunk_pos, 42));
             }
             // A block being broken, and a turned one: neither is merged
             let surface = |x, z| {

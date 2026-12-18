@@ -10,7 +10,7 @@ use crate::game;
 use crate::input::keyboard::get_bindings;
 use crate::network;
 use crate::player::skin::ChosenSkin;
-use crate::state::{GameState, PlayerNameSupplied, TexturePath};
+use crate::state::{GameState, PlayerNameSupplied, TexturePath, WorldBuilder};
 use crate::ui::menus::{self, solo::SelectedWorld};
 use crate::ui::quit::quit_plugin;
 use crate::ui::rebuild::rebuild_plugin;
@@ -66,6 +66,8 @@ pub struct ClientSettings {
     pub texture_path: String,
     /// The name of this run; without one, `DEFAULT_PLAYER_NAME`.
     pub player_name: Option<String>,
+    /// Starts directly in the Creative world builder.
+    pub world_builder: bool,
 }
 
 /// The name of the local player when none is given.
@@ -78,6 +80,7 @@ pub fn add_client(app: &mut App, settings: ClientSettings) {
         game_folder_paths,
         texture_path,
         player_name,
+        world_builder,
     } = settings;
     let player_name = player_name.unwrap_or_else(|| DEFAULT_PLAYER_NAME.to_string());
     network::add_base_netcode(app);
@@ -108,6 +111,7 @@ pub fn add_client(app: &mut App, settings: ClientSettings) {
         .insert_resource(biome_blend)
         .insert_resource(graphics)
         .insert_resource(SelectedWorld::default())
+        .insert_resource(WorldBuilder(world_builder))
         .insert_resource(ClientWorldMap { ..default() })
         .insert_resource(TexturePath { path: texture_path })
         .insert_resource(game_folder_paths)

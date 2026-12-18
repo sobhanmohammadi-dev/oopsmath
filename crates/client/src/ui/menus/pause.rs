@@ -997,3 +997,315 @@ fn hide_hud_under_menus(
         visibility.set_if_neq(shown(replayed));
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::network::leave::Leaving;
+    use crate::network::setup::LocalSaves;
+    use bevy::state::app::StatesPlugin;
+    use shared::SaveCounter;
+    use std::collections::BTreeMap;
+
+    fn app(ui_mode: UIMode) -> App {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default(), StatesPlugin))
+            .init_asset::<Font>()
+            .init_state::<GameState>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<KeyCapture>()
+            .insert_resource(KeyMap {
+                map: BTreeMap::from([(GameAction::Escape, vec![KeyCode::Escape])]),
+            })
+            .insert_resource(ui_mode)
+            .add_message::<PauseAsked>()
+            .add_systems(Update, toggle_pause_menu)
+            .add_systems(PostUpdate, close_pause_menu);
+        app.world_mut().spawn((InventoryRoot, Visibility::Visible));
+        crate::i18n::on_the_test_thread(&mut app);
+        app
+    }
+
+    /// Presses Escape anew: the input is not cleared between the updates of a bare app.
+    fn press_escape(app: &mut App) {
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.reset_all();
+        keys.press(KeyCode::Escape);
+    }
+
+    fn menus(app: &mut App) -> usize {
+        app.world_mut()
+            .query_filtered::<(), With<PauseMenu>>()
+            .iter(app.world())
+            .count()
+    }
+
+    fn inventory(app: &mut App) -> Visibility {
+        *app.world_mut()
+            .query_filtered::<&Visibility, With<InventoryRoot>>()
+            .single(app.world())
+            .unwrap()
+    }
+
+    fn a_world() -> SessionOrigin {
+        SessionOrigin::World {
+            name: "Survie".to_string(),
+        }
+    }
+
+    #[test]
+    fn the_state_of_the_save_is_the_latest_news_of_it() {
+        let s = Duration::from_secs;
+        assert_eq!(save_state(false, false, None), SaveState::NotYet);
+        assert_eq!(save_state(false, false, Some(s(3))), SaveState::Saved(s(3)));
+        assert_eq!(save_state(false, true, Some(s(3))), SaveState::Failed);
+        assert_eq!(save_state(true, true, Some(s(3))), SaveState::Saving);
+        let lines = [
+            SaveState::NotYet,
+            SaveState::Saving,
+            SaveState::Failed,
+            SaveState::Saved(s(0)),
+            SaveState::Saved(s(30)),
+            SaveState::Saved(s(300)),
+            SaveState::Saved(s(30_000)),
+        ]
+        .map(SaveState::text);
+        for (at, line) in lines.iter().enumerate() {
+            assert!(!line.is_empty());
+            assert!(!lines[..at].contains(line), "{lines:?}");
+        }
+    }
+
+    #[test]
+    fn a_save_is_told_once_written_or_after_ten_seconds() {
+        let s = Duration::from_secs;
+        assert_eq!(save_outcome(5, 5, false, s(1)), None);
+        assert_eq!(save_outcome(5, 6, false, s(1)), Some(true));
+        assert_eq!(save_outcome(5, 5, false, s(10)), Some(false));
+        assert_eq!(save_outcome(5, 6, false, s(11)), Some(true));
+    }
+
+    #[test]
+    fn a_failed_save_is_told_at_once_unless_another_save_was_written() {
+        let s = Duration::from_secs;
+        assert_eq!(save_outcome(5, 5, true, s(1)), Some(false));
+        assert_eq!(save_outcome(5, 6, true, s(1)), Some(true));
+    }
+
+    /// An app in the game with the systems of the pause menu, and a save asked by "Save now" that
+    /// is not written yet.
+    fn saving_app(saves: &SaveCounter) -> App {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default(), StatesPlugin))
+            .init_asset::<Font>()
+            .insert_state(GameState::Game)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<KeyCapture>()
+            .insert_resource(KeyMap {
+                map: BTreeMap::from([(GameAction::Escape, vec![KeyCode::Escape])]),
+            })
+            .insert_resource(UIMode::Closed)
+            .init_resource::<crate::camera::staging::CameraAway>()
+            .insert_resource(LocalSaves(saves.clone()))
+            .insert_resource(SaveNow {
+                from: saves.get(),
+                failures: saves.failures(),
+                since: Instant::now(),
+            })
+            .add_plugins(pause_plugin);
+        crate::i18n::on_the_test_thread(&mut app);
+        app
+    }
+
+    /// Opens the pause menu with Escape, then lets go of the key.
+    fn open_pause_menu(app: &mut App) {
+        press_escape(app);
+        app.update();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .reset_all();
+    }
+
+    /// The label of "Save now", and whether it is disabled.
+    fn save_now(app: &mut App) -> (String, bool) {
+        let world = app.world_mut();
+        let (label, disabled, children) = world
+            .query::<(
+                &PauseButton,
+                &AccessibleLabel,
+                Has<InteractionDisabled>,
+                &Children,
+            )>()
+            .iter(world)
+            .find(|(action, ..)| **action == PauseButton::SaveNow)
+            .map(|(_, label, disabled, children)| (label.0.clone(), disabled, children[0]))
+            .unwrap();
+        assert_eq!(world.get::<Text>(children).unwrap().0, label);
+        (label, disabled)
+    }
+
+    #[test]
+    fn a_menu_opened_while_saving_shows_save_now_waiting_from_its_first_frame() {
+        let mut app = saving_app(&SaveCounter::default());
+        open_pause_menu(&mut app);
+        assert_eq!(save_now(&mut app), (tr(SAVING).to_string(), true));
+    }
+
+    #[test]
+    fn a_failed_save_says_so_at_once_and_gives_save_now_back() {
+        let saves = SaveCounter::default();
+        let mut app = saving_app(&saves);
+        open_pause_menu(&mut app);
+        saves.bump_failure();
+        app.update();
+        assert_eq!(
+            save_now(&mut app),
+            (tr("pause.save_now").to_string(), false)
+        );
+        assert!(!app.world().contains_resource::<SaveNow>());
+        let world = app.world_mut();
+        let alerts: Vec<Option<String>> = world
+            .query::<&AccessibilityNode>()
+            .iter(world)
+            .filter(|node| node.role() == Role::Alert)
+            .map(|node| node.label().map(str::to_string))
+            .collect();
+        assert_eq!(alerts, [Some(tr(SAVE_FAILED).to_string())]);
+    }
+
+    fn save_line(app: &mut App) -> String {
+        let world = app.world_mut();
+        let mut line = world.query_filtered::<&Text, With<SaveStateLine>>();
+        line.single(world).unwrap().0.clone()
+    }
+
+    #[test]
+    fn the_line_of_the_save_follows_the_saves() {
+        let saves = SaveCounter::default();
+        let mut app = saving_app(&saves);
+        open_pause_menu(&mut app);
+        app.update();
+        assert_eq!(save_line(&mut app), SaveState::Saving.text());
+        saves.bump();
+        app.update();
+        app.update();
+        assert_eq!(save_line(&mut app), SaveState::Saved(Duration::ZERO).text());
+        saves.bump_failure();
+        app.update();
+        app.update();
+        assert_eq!(save_line(&mut app), SaveState::Failed.text());
+        saves.bump();
+        app.update();
+        app.update();
+        assert_eq!(save_line(&mut app), SaveState::Saved(Duration::ZERO).text());
+    }
+
+    #[test]
+    fn a_world_not_saved_yet_says_so() {
+        let mut app = saving_app(&SaveCounter::default());
+        app.world_mut().remove_resource::<SaveNow>();
+        open_pause_menu(&mut app);
+        app.update();
+        assert_eq!(save_line(&mut app), SaveState::NotYet.text());
+    }
+
+    #[test]
+    fn escape_opens_the_pause_menu_during_gameplay() {
+        let mut app = app(UIMode::Closed);
+        press_escape(&mut app);
+        app.update();
+        assert_eq!(menus(&mut app), 1);
+    }
+
+    #[test]
+    fn a_pause_asked_opens_the_pause_menu_and_never_closes_it() {
+        let mut app = app(UIMode::Closed);
+        app.world_mut().write_message(PauseAsked);
+        app.update();
+        assert_eq!(menus(&mut app), 1);
+        *app.world_mut().resource_mut::<UIMode>() = UIMode::Opened;
+        app.world_mut().write_message(PauseAsked);
+        app.update();
+        assert_eq!(menus(&mut app), 1);
+    }
+
+    #[test]
+    fn a_pause_asked_leaves_the_inventory_open() {
+        let mut app = app(UIMode::Opened);
+        app.world_mut().write_message(PauseAsked);
+        app.update();
+        assert_eq!(menus(&mut app), 0);
+        assert_eq!(inventory(&mut app), Visibility::Visible);
+    }
+
+    #[test]
+    fn escape_closes_the_inventory_instead_of_opening_the_pause_menu() {
+        let mut app = app(UIMode::Opened);
+        press_escape(&mut app);
+        app.update();
+        assert_eq!(menus(&mut app), 0);
+        assert_eq!(inventory(&mut app), Visibility::Hidden);
+    }
+
+    #[test]
+    fn escape_while_typing_does_not_open_the_pause_menu() {
+        let mut app = app(UIMode::Typing);
+        press_escape(&mut app);
+        app.update();
+        assert_eq!(menus(&mut app), 0);
+    }
+
+    #[test]
+    fn escape_with_the_settings_open_leaves_the_pause_menu_open() {
+        let mut app = app(UIMode::Opened);
+        app.world_mut().spawn(PauseMenu);
+        app.world_mut().spawn(SettingsRoot {
+            context: SettingsContext::Game,
+            restore_focus: None,
+        });
+        press_escape(&mut app);
+        app.update();
+        assert_eq!(menus(&mut app), 1);
+    }
+
+    #[test]
+    fn escape_closes_the_pause_menu_only_after_the_frame() {
+        let mut app = app(UIMode::Closed);
+        press_escape(&mut app);
+        app.update();
+        assert_eq!(menus(&mut app), 1);
+        *app.world_mut().resource_mut::<UIMode>() = UIMode::Opened;
+        press_escape(&mut app);
+        app.world_mut().run_schedule(Update);
+        assert_eq!(menus(&mut app), 1);
+        app.world_mut().run_schedule(PostUpdate);
+        assert_eq!(menus(&mut app), 0);
+    }
+
+    #[test]
+    fn while_leaving_the_pause_menu_waits_and_escape_does_nothing() {
+        let mut app = saving_app(&SaveCounter::default());
+        app.world_mut().remove_resource::<SaveNow>();
+        open_pause_menu(&mut app);
+        app.world_mut().insert_resource(Leaving {
+            since: Instant::now(),
+        });
+        app.update();
+        let world = app.world_mut();
+        let buttons: Vec<(PauseButton, bool)> = world
+            .query::<(&PauseButton, Has<InteractionDisabled>)>()
+            .iter(world)
+            .map(|(&action, disabled)| (action, disabled))
+            .collect();
+        assert!(!buttons.is_empty());
+        assert!(buttons.iter().all(|&(_, disabled)| disabled), "{buttons:?}");
+        press_escape(&mut app);
+        app.update();
+        app.update();
+        assert_eq!(menus(&mut app), 1);
+    }
+}

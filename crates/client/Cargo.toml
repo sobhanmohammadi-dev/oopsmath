@@ -10,6 +10,12 @@ license.workspace = true
 # `trace`: the spans around each system, which the performance report times
 # (`crates/rc_perf/src/systems.rs`)
 bevy = { workspace = true, default-features = true, features = ["serialize", "trace"] }
+bevy_app.workspace = true
+bevy_ecs.workspace = true
+noise.workspace = true
+ulid.workspace = true
+ctrlc = { workspace = true, features = ["termination"] }
+rapier3d.workspace = true
 # debug: the components keep their names, by which `world/rendering/shaders.rs` finds one that
 # Bevy keeps private (`forget_the_sky_tables_while_off`); bevy_egui happens to turn it on too
 bevy_utils = { workspace = true, features = ["debug"] }
@@ -76,16 +82,16 @@ ed25519-dalek = { workspace = true, features = ["std"] }
 # The pages of the wiki, opened in the web browser from the Codex
 opener.workspace = true
 # The watcher of the language files, in a dev build
-notify = { workspace = true, optional = true }
+notify.workspace = true
 
 # The GPU frame timer of the perf probe (study/perf)
 # Reuse wgpu's acquire/submit/present spans in the performance report.
 profiling = { workspace = true, features = ["profile-with-tracing"] }
 wgpu.workspace = true
 
-# The priority of the meshing threads (`app::task_pool_plugin`), as the server's generation pool
+# The priority of the meshing threads (`app::task_pool_plugin`), as the world generation pool
 [target.'cfg(target_os = "linux")'.dependencies]
-rustix = { workspace = true, features = ["process", "thread"] }
+rustix = { workspace = true, features = ["fs", "process", "thread"] }
 
 # No doc tests: `cargo test` would build the library once more for them, and it has none
 [lib]
@@ -96,7 +102,7 @@ default = ["dev"]
 # Links Bevy dynamically to speed up debug builds, and reloads the assets, the shaders and the
 # language files when their files are saved while the game runs. Release builds disable it with
 # `--no-default-features`.
-dev = ["bevy/dynamic_linking", "bevy/file_watcher", "bevy/embedded_watcher", "dep:notify"]
+dev = ["bevy/dynamic_linking", "bevy/file_watcher", "bevy/embedded_watcher"]
 # Hot patching of the systems under `dx serve --hot-patch` (`just hot`, docs/how-to/hot-reload.md). Off by
 # default: normal builds are unchanged.
 hot = ["bevy/hotpatching"]
@@ -180,10 +186,7 @@ jni = "0.21"
 workspace = true
 
 [dev-dependencies]
-# The local server of the end-to-end tests (`local_server`), and the worlds the benchmarks
-# generate. Not a dependency of the library: the game's binary (`crates/game`) hands it over.
-# Its default features link Bevy dynamically: a release would not start without its library.
-server = { path = "../server", default-features = false }
+# The worlds the benchmarks generate. `local_server` lives in the client library.
 tempfile.workspace = true
 # The version Bevy uses, to time whole frames on the GPU in the benchmark of the shaders
 wgpu.workspace = true

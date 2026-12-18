@@ -55,7 +55,7 @@ pub(super) fn generate(center: IVec3, seed: u32) -> ChunkMap {
         }
     }
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    let generator = &server::WorldGenerator::flat(seed);
+    let generator = &crate::solo::WorldGenerator::flat(seed);
     let chunks: Vec<_> = std::thread::scope(|scope| {
         let workers: Vec<_> = positions
             .chunks(positions.len().div_ceil(threads))
@@ -334,7 +334,7 @@ fn bench_fill() {
     let tiles = tiles();
     let looks = BlockLooks::new(&tiles);
     let holes = textures_with_holes(&tiles);
-    let spawn = server::WorldGenerator::flat(SEED).spawn_position();
+    let spawn = crate::solo::WorldGenerator::flat(SEED).spawn_position();
     let center = spawn.as_ivec3().div_euclid(IVec3::splat(CHUNK_SIZE));
     let world = generate(center, SEED);
     let chunks = mesh_all(&world, &looks, &holes);

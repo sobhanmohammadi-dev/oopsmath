@@ -299,12 +299,32 @@ fn io_error(err: Box<dyn std::error::Error>) -> io::Error {
 /// folder, never an existing one, and its `world.ron`, so that it is listed at once. On a failed
 /// write the folder is removed.
 pub fn create_world(saves: &Path, name: &str) -> io::Result<()> {
+    create_world_with(saves, name, None)
+}
+
+/// Creates the world `name` in `saves` with the fixed `WORLD_SEED` and the default options, or,
+/// when a static world template is in `assets`, from that template. Its folder is never an
+/// existing one; on a failed write the folder is removed.
+pub fn create_world_with_template(saves: &Path, name: &str, assets: &Path) -> io::Result<()> {
+    create_world_with(saves, name, Some(assets))
+}
+
+fn create_world_with(saves: &Path, name: &str, assets: Option<&Path>) -> io::Result<()> {
     if !is_single_path_component(name) {
         return Err(invalid_name(name));
     }
     fs::create_dir_all(saves)?;
     let folder = saves.join(name);
     fs::create_dir(&folder)?;
+    if let Some(template) = assets.and_then(crate::solo::world::template::find_template) {
+        let result = fs::read_to_string(&template).and_then(|contents| {
+            crate::solo::world::template::install_template(&folder, name, &contents)
+        });
+        return result.map_err(|err| {
+            let _ = fs::remove_dir_all(&folder);
+            err
+        });
+    }
     let meta = WorldMeta::new(
         name.to_string(),
         WorldSeed(WORLD_SEED),
@@ -879,6 +899,18 @@ mod tests {
         assert!(create_world(&saves, "Nouveau").is_err());
 
         assert!(saves.is_dir());
+        assert!(!saves.join("Nouveau").exists());
+    }
+
+    #[test]
+    fn a_new_world_uses_the_static_template_in_the_assets() {
+        let folder = tempfile::tempdir().unwrap();
+        let saves = folder.path().join("saves");
+        let assets = folder.path().join("assets");
+        fs::create_dir_all(assets.join("content")).unwrap();
+        fs::write(assets.join("content/world-builder.ron"), "{}").unwrap();
+        // an unreadable template is refused rather than silently making another world
+        assert!(create_world_with_template(&saves, "Nouveau", &assets).is_err());
         assert!(!saves.join("Nouveau").exists());
     }
 

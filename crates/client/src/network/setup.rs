@@ -143,6 +143,44 @@ pub fn add_base_netcode(app: &mut App) {
         session_token: None,
         state: TargetServerState::Initial,
     });
+
+    app.add_systems(
+        Update,
+        start_world_builder.run_if(in_state(GameState::Menu)),
+    );
+}
+
+/// Starts the world builder on the first menu frame when the game was launched with
+/// `--world-builder`: a fresh empty Void world in Creative, played as the selected solo world.
+fn start_world_builder(
+    builder: Option<Res<crate::state::WorldBuilder>>,
+    mut started: Local<bool>,
+    paths: Res<GameFolderPaths>,
+    mut selected: ResMut<SelectedWorld>,
+    mut commands: Commands,
+    mut game: ResMut<NextState<GameState>>,
+    mut menu: ResMut<NextState<crate::menus::MenuState>>,
+) {
+    if *started || !builder.is_some_and(|builder| builder.0) {
+        return;
+    }
+    if !matches!(*game, NextState::Unchanged) {
+        return;
+    }
+    *started = true;
+    let saves = paths.game_folder_path.join(crate::constants::SAVE_PATH);
+    if let Err(err) = crate::solo::world::template::reset_world_builder(&saves) {
+        error!("Could not prepare the world builder world: {err}");
+        return;
+    }
+    let name = shared::world::meta::WORLD_BUILDER_WORLD.to_string();
+    crate::ui::menus::worlds::start_world(
+        &name,
+        &mut selected,
+        &mut commands,
+        &mut game,
+        &mut menu,
+    );
 }
 
 /// The noises of the world of `seed` made with `settings` and the biomes `defs` of the server,
@@ -764,5 +802,72 @@ pub fn establish_authenticated_connection_to_server(
                 warn!("Ignoring an unexpected {kind} message on the authentication channel");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::state::app::StatesPlugin;
+    use std::sync::mpsc::channel;
+    use web_time::Duration;
+
+    #[test]
+    fn the_biomes_the_server_descibes_are_kept_and_bad_ones_fall_back_to_the_set() {
+        let settings = WorldGenSettings::default();
+        let set = Biomes::of(settings.biomes).defs().to_vec();
+        let (_, warning) = world_noises(42, &settings, set.clone());
+        assert_eq!(warning, None);
+
+        let mut defs = set.clone();
+        let mut badlands = BiomeDef::new("mymod:badlands", "Badlands");
+        badlands.climate = vec![Default::default()];
+        badlands.priority = 5;
+        defs.push(badlands);
+        let (noises, warning) = world_noises(42, &settings, defs);
+        assert!(warning.unwrap().contains("mymod:badlands"));
+        let biome = noises.column_shape(100, 100).biome;
+        assert_eq!(noises.biomes().get(biome).key, "mymod:badlands");
+
+        let mut broken = set;
+        broken[0].sub_biomes = vec![("mymod:nowhere".into(), 0.5)];
+        let (noises, warning) = world_noises(42, &settings, broken);
+        assert!(warning.unwrap().contains("invalid"));
+        assert_eq!(noises.biomes().defs(), Biomes::of(settings.biomes).defs());
+    }
+
+    /// The saves of a world go with its server: once it is joined in the menus, a server session
+    /// entered next finds none.
+    #[test]
+    fn the_saves_of_a_world_go_once_its_server_is_joined() {
+        let (release, wait) = channel::<()>();
+        let server = thread::spawn(move || {
+            let _ = wait.recv();
+            Ok(())
+        });
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, StatesPlugin))
+            .insert_state(GameState::Menu)
+            .insert_resource(LocalServerHandle(Some(server)))
+            .insert_resource(LocalSaves(SaveCounter::default()))
+            .add_systems(
+                First,
+                forget_the_saves_of_a_joined_server.run_if(resource_exists::<LocalSaves>),
+            )
+            .add_systems(Update, crate::network::finish_stopping_local_server);
+        for _ in 0..3 {
+            app.update();
+            assert!(app.world().contains_resource::<LocalSaves>());
+        }
+
+        release.send(()).unwrap();
+        let start = Instant::now();
+        while app.world().resource::<LocalServerHandle>().0.is_some() {
+            assert!(start.elapsed() < Duration::from_secs(10), "never joined");
+            app.update();
+            thread::sleep(Duration::from_millis(5));
+        }
+        app.update();
+        assert!(!app.world().contains_resource::<LocalSaves>());
     }
 }

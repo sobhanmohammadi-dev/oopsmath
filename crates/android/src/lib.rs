@@ -1,10 +1,9 @@
 //! The game on Android (`apps/android/README.md`). `#[bevy_main]` makes `android_main`, which the
 //! activity of `apps/android/` (a GameActivity) calls on a thread of its own; it runs `main` below, as
-//! the desktop's binary (`crates/game`) runs its own: the client, with the server it embeds for
-//! solo worlds.
+//! the desktop's binary (`crates/game`) runs its own: the client.
 //!
 //! The game reads its data folder with `std::fs`, as on the desktop. An APK's assets are no files:
-//! the app carries the asset pack of the game (`tools/dev/web-pack.py --with-mods`, the web's pack
+//! the app carries the asset pack of the game (`tools/dev/web-pack.py`, the web's pack
 //! and the built mods), which `data::unpack` writes out once per version into the app's files
 //! (`<files>/data`). `HOME` points the game at those files (saves under `.local/share/rustcraft`,
 //! settings under `.config/rustcraft`), `BEVY_ASSET_ROOT` at `<files>/bin`, whose `../data` the
@@ -62,19 +61,6 @@ fn main() {
         option_env!("RUSTCRAFT_BRANCH").unwrap_or("unknown"),
         dirty,
     );
-    server::set_build(
-        option_env!("RUSTCRAFT_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
-        commit,
-        dirty,
-    );
-    client::local_server::install(client::local_server::LocalServer {
-        run: server::init,
-        run_parked: server::init_parked,
-        run_bench: server::bench::run,
-        take_perf: server::perf::take,
-        pending_slow_samples: server::perf::pending_slow_samples,
-        threads: server::perf::threads,
-    });
     let _ = client::run();
     // the game has ended (Quit, or the activity destroyed): the process ends with it. Android
     // keeps an app's process for its next launch, which would call this again in it, and Bevy

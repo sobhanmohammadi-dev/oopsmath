@@ -82,6 +82,10 @@ pub fn network_plugin(app: &mut App) {
             finish_stopping_local_server.run_if(in_state(GameState::Menu)),
         )
         .add_systems(
+            Update,
+            save::save_on_ctrl_s.run_if(in_state(GameState::Game)),
+        )
+        .add_systems(
             First,
             forget_the_saves_of_a_joined_server.run_if(resource_exists::<LocalSaves>),
         );

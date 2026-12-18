@@ -602,3 +602,206 @@ pub fn reconnect_to_world(
 ) -> bool {
     origin.is_world() && step == ConnectStep::StartingWorld && local_server_running
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy_renet::netcode::NetcodeDisconnectReason as Reason;
+    use shared::world::Chunk;
+
+    const SPAWN_CHUNKS: u32 = ((2 * SPAWN_CHUNK_RADIUS + 1) as u32).pow(3);
+
+    fn world() -> SessionOrigin {
+        SessionOrigin::World {
+            name: "Survie".into(),
+        }
+    }
+
+    #[test]
+    fn a_dropped_connection_reads_as_what_the_player_can_do() {
+        for reason in [
+            Some(Reason::ConnectionRequestTimedOut),
+            Some(Reason::ConnectionResponseTimedOut),
+            Some(Reason::ConnectTokenExpired),
+            Some(Reason::ConnectionTimedOut),
+            Some(Reason::DisconnectedByClient),
+            None,
+        ] {
+            assert_eq!(
+                failure_of(Reached::Connecting, reason, "Tester"),
+                ConnectError::NoAnswer,
+                "{reason:?}"
+            );
+        }
+        assert_eq!(
+            failure_of(
+                Reached::Connecting,
+                Some(Reason::ConnectionDenied),
+                "Tester"
+            ),
+            ConnectError::Full
+        );
+        assert_eq!(
+            failure_of(
+                Reached::Connecting,
+                Some(Reason::DisconnectedByServer),
+                "Tester"
+            ),
+            ConnectError::Refused {
+                name: "Tester".into()
+            }
+        );
+        assert_eq!(
+            failure_of(Reached::Connecting, Some(Reason::DisconnectedByServer), ""),
+            ConnectError::InvalidName { name: "".into() }
+        );
+        for reason in [
+            Some(Reason::DisconnectedByServer),
+            Some(Reason::ConnectionTimedOut),
+            Some(Reason::ConnectionDenied),
+            Some(Reason::DisconnectedByClient),
+            None,
+        ] {
+            assert_eq!(
+                failure_of(Reached::Authenticated, reason, "Tester"),
+                ConnectError::LostWhileLoading,
+                "{reason:?}"
+            );
+        }
+        assert_eq!(
+            failure_of(
+                Reached::InGame,
+                Some(Reason::DisconnectedByServer),
+                "Tester"
+            ),
+            ConnectError::ServerStopped
+        );
+        for reason in [Some(Reason::ConnectionTimedOut), None] {
+            assert_eq!(
+                failure_of(Reached::InGame, reason, "Tester"),
+                ConnectError::ConnectionLost,
+                "{reason:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_first_end_of_a_session_wins() {
+        let mut app = World::new();
+        app.init_resource::<NextState<GameState>>();
+        let ended = app
+            .run_system_once(
+                |mut commands: Commands, mut game: ResMut<NextState<GameState>>| {
+                    let origin = world();
+                    let first = end_session(
+                        &mut commands,
+                        &mut game,
+                        &origin,
+                        Some(ConnectError::NoAnswer),
+                    );
+                    let second = end_session(&mut commands, &mut game, &origin, None);
+                    (first, second)
+                },
+            )
+            .unwrap();
+        assert_eq!(ended, (true, false));
+        assert_eq!(
+            app.resource::<SessionEnd>().error,
+            Some(ConnectError::NoAnswer)
+        );
+        assert!(matches!(
+            app.resource::<NextState<GameState>>(),
+            NextState::Pending(GameState::Menu)
+        ));
+    }
+
+    #[test]
+    fn the_steps_follow_the_session() {
+        assert_eq!(
+            connect_step(&world(), false, None),
+            ConnectStep::StartingWorld
+        );
+        assert_eq!(
+            connect_step(&world(), true, None),
+            ConnectStep::LoadingChunks {
+                received: 0,
+                total: SPAWN_CHUNKS
+            }
+        );
+        assert_eq!(
+            connect_step(&world(), true, Some((12, 27))),
+            ConnectStep::LoadingChunks {
+                received: 12,
+                total: 27
+            }
+        );
+        assert_eq!(
+            connect_step(&world(), true, Some((27, 27))),
+            ConnectStep::Spawning
+        );
+    }
+
+    #[test]
+    fn progress_only_moves_forward() {
+        let loading = |received| ConnectStep::LoadingChunks {
+            received,
+            total: 27,
+        };
+        let steps = [
+            ConnectStep::Connecting,
+            loading(0),
+            loading(13),
+            loading(27),
+            ConnectStep::Spawning,
+        ];
+        let values = steps.map(progress);
+        assert_eq!(values[0], 0.1);
+        assert_eq!(values[1], 0.2);
+        assert!((values[3] - 0.9).abs() < 1e-6);
+        assert_eq!(values[4], 0.95);
+        assert!(
+            values.windows(2).all(|pair| pair[0] < pair[1]),
+            "{values:?}"
+        );
+        assert!(values[4] <= 1.0);
+        assert_eq!(progress(ConnectStep::StartingWorld), 0.1);
+        assert_eq!(progress(ConnectStep::ClosingLastWorld), 0.0);
+        let all = 0.2 + 0.7;
+        let empty = progress(ConnectStep::LoadingChunks {
+            received: 0,
+            total: 0,
+        });
+        assert!((empty - all).abs() < 1e-6, "{empty}");
+        let over = progress(ConnectStep::LoadingChunks {
+            received: 30,
+            total: 27,
+        });
+        assert!((over - all).abs() < 1e-6, "{over}");
+    }
+
+    #[test]
+    fn the_chunks_around_the_spawn_are_counted() {
+        let mut map = ChunkMap::default();
+        for pos in [IVec3::ZERO, IVec3::new(1, 0, -1), IVec3::new(5, 5, 5)] {
+            map.insert_chunk(pos, Chunk::new());
+        }
+        assert_eq!(chunks_around(&map, IVec3::ZERO, 1), (2, 27));
+    }
+
+    #[test]
+    fn a_world_still_starting_is_reconnected_while_its_server_runs() {
+        let origin = world();
+        assert!(reconnect_to_world(
+            &origin,
+            ConnectStep::StartingWorld,
+            true
+        ));
+        assert!(!reconnect_to_world(
+            &origin,
+            ConnectStep::StartingWorld,
+            false
+        ));
+        assert!(!reconnect_to_world(&origin, ConnectStep::Connecting, true));
+    }
+}

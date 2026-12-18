@@ -33,77 +33,58 @@ create-game-folders:
 
     # client 1
     mkdir -p .run/client-1 .run/client-1/saves
-    touch .run/client-1/servers.ron
 
     # client 2
     mkdir -p .run/client-2 .run/client-2/saves
-    touch .run/client-2/servers.ron
 
-    # server
-    mkdir -p .run/server .run/server/saves
 
-debug: create-game-folders (build-mods "--play")
+debug: create-game-folders
     tools/dev/cargo.sh build
 
-release: create-game-folders build-mods
+release: create-game-folders
     tools/dev/cargo.sh build --release --no-default-features
 
-# Runs the client at release speed with a fast rebuild (the `play` profile), the mods built
-# without their LTO (`mod-play`): an edit of a mod or of the SDK rebuilds in seconds. Built
-# through tools/dev/cargo.sh first, so that cargo-gc drops the stale `play` builds; `cargo run`
-# then only starts it. Extra arguments go to the client.
-play *args: create-game-folders (build-mods "--play")
+# Runs the client at release speed with a fast rebuild (the `play` profile). Built through
+# tools/dev/cargo.sh first, so that cargo-gc drops the stale `play` builds; `cargo run` then
+# only starts it. Extra arguments go to the client.
+play *args: create-game-folders
     tools/dev/cargo.sh build --profile play --package rustcraft-game --bin client {{features}}
     cargo run --profile play --package rustcraft-game --bin client {{features}} -- \
         --game-folder-path {{root}}/.run/client-1 \
         --assets-folder-path {{root}}/assets {{args}}
 
-# The `release` profile, Bevy linked statically, no file watchers, the mods with their LTO. Slow
-# to rebuild (1 to 3 min after an edit): iterate with `just play`. Extra arguments go to the client.
+# The `release` profile, Bevy linked statically and no file watchers. Slow to rebuild (1 to
+# 3 min after an edit): iterate with `just play`. Extra arguments go to the client.
 # Runs the client as the players get it, for the best frame rate.
-play-release *args: create-game-folders build-mods
+play-release *args: create-game-folders
     cargo run --release --no-default-features --package rustcraft-game --bin client -- \
         --game-folder-path {{root}}/.run/client-1 \
         --assets-folder-path {{root}}/assets {{args}}
 
-# The cargo profile of `just client` and `just server`: `dev`, `play` (release speed, quick to
+# The cargo profile of `just client`: `dev`, `play` (release speed, quick to
 # rebuild) or `release`, set before the recipe: `just profile=play client 2`.
 profile := "dev"
 
 # Runs client N, with its own game folder (.run/client-N) and its own name (PlayerOne,
-# PlayerTwo, then PlayerN): two clients and `just server` test multiplayer on one machine. Extra
-# arguments go to the client. RUST_LOG replaces the debug logs of our crates.
-client n="1" *args="": create-game-folders (build-mods "--play")
+# PlayerTwo, then PlayerN): several clients on one machine. Extra arguments go to the client.
+# RUST_LOG replaces the debug logs of our crates.
+client n="1" *args="": create-game-folders
     mkdir -p {{root}}/.run/client-{{n}}/saves
-    RUST_LOG="${RUST_LOG:-client=debug,server=debug,shared=debug,rc_audio=debug,rc_core=debug,rc_perf=debug,warn}" \
+    RUST_LOG="${RUST_LOG:-client=debug,shared=debug,rc_audio=debug,rc_core=debug,rc_perf=debug,warn}" \
     cargo run --profile {{profile}} --package rustcraft-game --bin client {{features}} -- \
         --game-folder-path {{root}}/.run/client-{{n}} \
         --assets-folder-path {{root}}/assets \
         --player-name {{ if n == "1" { "PlayerOne" } else if n == "2" { "PlayerTwo" } else { "Player" + n } }} {{args}}
 
-# Runs a dedicated server on port 8000, with its game folder in .run/server. Extra arguments
-# go to the server. RUST_LOG replaces the debug logs of our crates.
-server *args: create-game-folders (build-mods "--play")
-    RUST_LOG="${RUST_LOG:-server=debug,shared=debug,rc_core=debug,warn}" \
-    cargo run --profile {{profile}} --package server --bin server {{features}} -- \
-        --port 8000 --game-folder-path {{root}}/.run/server {{args}}
-
-generate-release-folder: build-mods
+generate-release-folder: create-game-folders
     tools/dev/cargo.sh build --release --no-default-features
 
     # create folder
     mkdir -p release
     mkdir -p release release/saves release/data release/bin
 
-    # the assets, with the built mods of the packs but not their sources, and the packs of the
-    # network in data/network (with their sources), as the game reads them from its data folder
+    # the assets, as the game reads them from its data folder
     cp -r assets/. release/data/
-    rm -rf release/data/content/*/mod
-    mkdir -p release/data/network
-    cp -r games/. release/data/network/
-
-    # add config files 
-    touch release/servers.ron
 
     # add other files 
     cp CHANGELOG.md release/
@@ -112,33 +93,9 @@ generate-release-folder: build-mods
 
     # copy paste binaries 
     cp target/release/client release/bin/rustcraft
-    cp target/release/server release/bin/rustcraft-server
 
     # the launcher of the desktop, which names the icon in assets/icons/hicolor
     if [ "$(uname -s)" = Linux ]; then cp ops/linux/rustcraft.desktop release/; fi
-
-generate-release-folder-server: build-mods
-    RUSTCRAFT_COMMIT="${RUSTCRAFT_COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}" \
-    RUSTCRAFT_BRANCH="${RUSTCRAFT_BRANCH:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)}" \
-    tools/dev/cargo.sh build --release --no-default-features --bin server
-
-    # create folder
-    mkdir -p release
-    mkdir -p release release/bin
-
-    # the content files, which define the blocks and items: run the server with
-    # `--assets-folder-path data` from the release folder
-    mkdir -p release/data
-    cp -r assets/content release/data/
-    # the built mods of the packs stay, their sources go
-    rm -rf release/data/content/*/mod
-
-    # add other files 
-    cp CHANGELOG.md release/
-    cp LICENSE.txt release/
-
-    # copy paste binaries 
-    cp target/release/server release/bin/rustcraft-server
 
 # The tasks of the repository written in Rust (tools/xtask), also `cargo xtask <task>`:
 #   just xtask changelog          checks the fragments of changelog.d/ and prints the next version
@@ -174,47 +131,10 @@ desktop-entry exec=("just --justfile " + justfile() + " play"):
 # Runs the client headless under gamescope for SECONDS with the Bevy Remote Protocol on
 # http://127.0.0.1:15702 (the `brp` feature), for an agent to drive it and take screenshots of it.
 # Run it in the background; docs/how-to/brp.md lists the calls. Extra arguments go to the client.
-brp seconds="240" *args="": create-game-folders (build-mods "--play")
+brp seconds="240" *args="": create-game-folders
     tools/dev/headless.sh {{seconds}} cargo run --package rustcraft-game --bin client --features brp -- \
         --game-folder-path {{root}}/.run/client-1 \
         --assets-folder-path {{root}}/assets --player-name PlayerOne {{args}}
-
-# The traces of the threads of /claude (crates/server/src/agent/trace.rs), summed up in Markdown: the
-# last session of .run/client-1, or FILE (a .jsonl of <game folder>/agent/traces/).
-claude-traces *args:
-    python3 tools/dev/claude_traces.py {{args}}
-
-# The bench of /claude (crates/server/src/agent/bench/, docs/how-to/run-the-claude-bench.md): requests
-# typed in a generated world with the Claude Code of the computer, scored on their goal, time,
-# tokens and a judge's look at pictures of the work. CASES: ids or tags by commas (all if empty);
-# MODEL: every part's; JUDGE: the judge's. Writes target/claude-bench/<date>/report.md.
-claude-bench cases="" model="" judge="":
-    CLAUDE_BENCH_CASES="{{cases}}" CLAUDE_BENCH_MODEL="{{model}}" CLAUDE_BENCH_JUDGE_MODEL="{{judge}}" tools/dev/cargo.sh test -p server --lib agent::bench::claude_bench -- --ignored --nocapture --exact 2>&1 | grep -E '^BENCH|^\||panicked|test result' || true
-
-# The arena of the bodies of Claude (crates/server/src/agent/brain/arena.rs): whole games a body plays
-# by itself on a generated world of a fixed seed, a diamond from nothing, three nights alive, a
-# first pickaxe. Long; one line `ARENA <challenge>: ...` each (reached, ticks, deaths, food,
-# health, steps). FILTER picks challenges by name. See docs/how-to/run-the-arena.md.
-arena filter="arena_":
-    tools/dev/cargo.sh test -p server --lib {{filter}} -- --ignored --nocapture --test-threads=1 2>&1 | grep -E '^ARENA|^test .*arena|test result' || true
-
-# Validates the content files (`assets/content/rustcraft/*.ron`) as the game reads them, without a
-# world, a window or a network: the errors name the file and the key. Pass a folder of `*.ron`
-# files to check that one instead. Builds the server only. See docs/reference/content-format.md.
-check-content *args:
-    cargo run --quiet --package server --bin server {{features}} -- \
-        --assets-folder-path {{root}}/assets --check-content {{args}}
-
-# A review map of the biomes (docs/rfcs/biome-atlas.md): the climate of SEED over 16384 blocks
-# around the origin, a point every 32 blocks, drawn to target/biome-map/<set>-<seed>-<type>.png with
-# the share of each biome. SET is atlas (a new world) or classic (a world saved before the Atlas).
-biome-map seed="42" set="atlas" type="default":
-    mkdir -p target/biome-map
-    WORLDGEN_BIOMES={{set}} cargo run --quiet --release --package server --example worldgen_dump -- \
-        climate {{seed}} -8192 -8192 16384 32 target/biome-map/{{set}}-{{seed}}-{{type}}.bin {{type}}
-    python3 tools/dev/worldgen_preview.py atlas target/biome-map/{{set}}-{{seed}}-{{type}}.bin \
-        target/biome-map/{{set}}-{{seed}}-{{type}}.png
-    @echo target/biome-map/{{set}}-{{seed}}-{{type}}.png
 
 # Writes the tokens of Braise, the look of every product (assets/ui/braise.toml), into
 # apps/web/ui/tokens.css, apps/launcher/src/ui/theme.rs (module `c`) and assets/ui/theme.ron;
@@ -236,63 +156,6 @@ assetgen *args:
 audio-lint *args:
     nice -n 19 "${PYTHON:-python3}" tools/assetgen/audio_lint.py {{args}}
 
-# Builds the mods of the packs to wasm: `<pack>/<crate>.wasm` from each `<pack>/mod/`. `--dev`
-# builds them quicker to rebuild, `--play` without the release's LTO; packs named build those
-# only (`just build-mods lobby skyblock`), and an unknown name fails with the list of the packs.
-build-mods *args:
-    tools/dev/build-mods.sh {{args}}
-
-# Builds the mods of PACK at each save of their sources (`tools/dev/mod-dev.sh`), quick to
-# rebuild: a server watching its content folder, or a game of the bench, loads each new `.wasm`
-# with the mod's state. PACK may be a network pack (`games/<game>`).
-mod-dev PACK:
-    tools/dev/mod-dev.sh {{PACK}}
-
-# Plays GAME, a game of the official network (`games/GAME`), on the bench: no hub, no
-# official server, its mod swapped in at each build of `just mod-dev GAME` (docs/MINIGAMES.md,
-# "The bench"). With N above 1, a dedicated bench server on port 8000 and N clients that join it
-# (.run/client-1 to N), killed together on Ctrl+C. GAME may be a pack of the content
-# (`just bench abyss`): a new world of it, in Creative at the edge of its shaft (N is then 1);
-# or `vehicles`, every vehicle of the game at the spawn of a new world, with the Space (N is then 1).
-bench GAME N="1": create-game-folders
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [ "{{GAME}}" = vehicles ]; then
-        tools/dev/build-mods.sh --dev space
-    else
-        tools/dev/build-mods.sh --dev {{GAME}}
-    fi
-    if [ "{{N}}" = 1 ]; then
-        exec cargo run --profile play --package rustcraft-game --bin client {{features}} -- \
-            --game-folder-path {{root}}/.run/client-1 \
-            --assets-folder-path {{root}}/assets --bench {{GAME}}
-    fi
-    # built first, so that the runs below only start them (the `play` profile links Bevy
-    # dynamically: its binaries run through cargo)
-    tools/dev/cargo.sh build --profile play --package server --bin server --package rustcraft-game --bin client {{features}}
-    trap 'kill 0' EXIT
-    cargo run --profile play --package server --bin server {{features}} -- --port 8000 --game-folder-path {{root}}/.run/server \
-        --assets-folder-path {{root}}/assets --network-pack {{GAME}} --bench &
-    for i in $(seq 1 {{N}}); do
-        mkdir -p {{root}}/.run/client-$i
-        cargo run --profile play --package rustcraft-game --bin client {{features}} -- --game-folder-path {{root}}/.run/client-$i \
-            --assets-folder-path {{root}}/assets --player-name Bench$i \
-            --join 127.0.0.1:8000 &
-    done
-    wait -n
-
-# The client the rim bench plays (tools/bench-rim/): release, without the default features,
-# with the abyss pack built, copied to OUT. The probe in it is off unless RUSTCRAFT_PERF is set.
-bench-build OUT:
-    tools/dev/build-mods.sh abyss
-    tools/dev/cargo.sh build --release --no-default-features -p rustcraft-game
-    mkdir -p "$(dirname {{OUT}})" && cp target/release/client {{OUT}}
-
-# The rim bench: `just bench-rim [-n RUNS] [-s "M64r J64 N64"] NAME A=BIN B=BIN`, with
-# BENCH_DIR set (tools/bench-rim/bench.sh).
-bench-rim *args:
-    tools/bench-rim/bench.sh {{args}}
-
 # The game in a browser page (apps/web/play/README.md): builds the site into target/web-site (the
 # `play` profile; `--release` for a release, `--dist` for the build of rustcraft.dev), then serves
 # it on a free port of 127.0.0.1 until Ctrl+C. Open the address it prints in Chrome (WebGPU).
@@ -312,7 +175,7 @@ sites script="build" *args="":
 
 # The game on Android (apps/android/README.md): builds the APK, installs it on the phone or the
 # emulator adb sees, starts it and follows its log. The client's options after `--`:
-# `just android -- --bench abyss`; `--abi x86_64` for the emulator, `--release` for a release APK.
+# `--abi x86_64` for the emulator, `--release` for a release APK.
 android *args:
     tools/dev/android.sh run {{args}}
 
@@ -349,9 +212,9 @@ telemetry-digest day="":
     curl -sS --fail-with-body -H "Authorization: Bearer $RUSTCRAFT_TELEMETRY_TOKEN" \
         "$hub/v1/admin/telemetry/digest$since"
 
-# The report of a crash of a player's game or of a server, in plain text: its panics with their
-# stacks, the signal, what it was doing, its log. RUN is the id the digest gives; without one, the
-# crashes of the last 14 days. Reads the same token as telemetry-digest.
+# The report of a crash of the game, in plain text: its panics with their stacks, the signal,
+# what it was doing, its log. RUN is the id the digest gives; without one, the crashes of the
+# last 14 days. Reads the same token as telemetry-digest.
 crash run="":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -375,36 +238,21 @@ crash run="":
 check *args:
     tools/dev/check.sh {{args}}
 
-# Every test. The client's, end-to-end for the most part, take the longest: the other crates' run
-# beside them rather than after. Each client draws with lavapipe, whose threads default to one
-# per core: with 16 clients at once, 8 each spend less CPU on keeping them busy (the suite took
-# 255 s instead of 330), and 4 slow the tests of the shaders past their waits. The client's tests
-# and the server's integration tests (tools/dev/test-server-it.sh) run through cargo-nextest when it
-# is installed: the longest scenes start first, and an end-to-end test takes two places
-# (.config/nextest.toml).
+# Every test. Each client draws with lavapipe, whose threads default to one per core: with 16
+# clients at once, 8 each spend less CPU on keeping them busy, and 4 slow the tests of the shaders
+# past their waits. The client's tests run through cargo-nextest when it is installed: the longest
+# scenes start first, and an end-to-end test takes two places (.config/nextest.toml).
 test:
     #!/usr/bin/env bash
     set -u
-    tools/dev/build-mods.sh || exit 1
     tools/dev/cargo.sh test --workspace --no-run --quiet || exit 1
-    others() {
-        local status=0
-        tools/dev/cargo.sh test --workspace --exclude client --exclude server || status=1
-        tools/dev/cargo.sh test -p server --lib --bins || status=1
-        # beside the client's suite: fewer at once (test-server-it.sh)
-        NEXTEST_TEST_THREADS="${NEXTEST_TEST_THREADS:-8}" tools/dev/test-server-it.sh || status=1
-        return $status
-    }
-    others & others=$!
     export LP_NUM_THREADS="${LP_NUM_THREADS:-8}"
     if cargo nextest --version >/dev/null 2>&1; then
-        tools/dev/cargo.sh nextest run -p client --no-fail-fast --cargo-quiet; client=$?
+        tools/dev/cargo.sh nextest run -p client --no-fail-fast --cargo-quiet
     else
         echo "test: cargo-nextest is not installed, the client's tests run with cargo test" >&2
-        tools/dev/cargo.sh test -p client; client=$?
+        tools/dev/cargo.sh test -p client
     fi
-    wait $others; others=$?
-    exit $(( client || others ))
 
 test-fast:
     tools/dev/check.sh test-fast
@@ -416,7 +264,6 @@ test-fast:
 test-smoke *args:
     #!/usr/bin/env bash
     set -eu
-    tools/dev/build-mods.sh
     LP_NUM_THREADS="${LP_NUM_THREADS:-8}" tools/dev/cargo.sh nextest run -p client --lib --profile smoke {{args}}
 
 # What the CI refuses first, in a minute or two: the tests a diff adds that freeze the content

@@ -42,6 +42,11 @@ pub enum GameState {
     Game,
 }
 
+/// Whether the game was started with `--world-builder`: it opens an empty Creative world to
+/// build a static world template, saved with `Ctrl+S`.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WorldBuilder(pub bool);
+
 #[derive(Resource, Serialize, Deserialize)]
 pub struct KeyMap {
     /// Read with the actions the game no longer has left out (`known_actions`).

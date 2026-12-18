@@ -5,7 +5,6 @@
 include = [
     "Cargo.toml",
     "crates/client/Cargo.toml",
-    "crates/server/Cargo.toml",
     "crates/shared/Cargo.toml",
     "crates/protocol/Cargo.toml",
     "crates/codex/Cargo.toml",
@@ -13,7 +12,6 @@ include = [
     "crates/web/Cargo.toml",
     "crates/rc_audio/Cargo.toml",
     "crates/rc_core/Cargo.toml",
-    "crates/rc_modhost/Cargo.toml",
     "crates/rc_perf/Cargo.toml",
     ".config/nextest.toml",
     "rust-toolchain.toml",

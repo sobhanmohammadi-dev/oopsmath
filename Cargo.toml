@@ -1,16 +1,14 @@
 [workspace]
 resolver = "2"
-exclude = ["apps/hub", "sdk/modapi", "sdk/minigame-kit", "crates/habitants", "assets/content", "games", "crates/server/tests/fixtures", "vendor"]
+exclude = ["apps/hub", "assets/content", "games", "vendor"]
 members = [
     "crates/shared",
     "crates/client",
-    "crates/server",
     "crates/protocol",
     "crates/codex",
     "crates/game",
     "crates/rc_audio",
     "crates/rc_core",
-    "crates/rc_modhost",
     "crates/rc_perf",
     "crates/rc_telemetry",
     "crates/web",
@@ -20,7 +18,7 @@ members = [
 ]
 
 # What every crate of the workspace says the same way. `version` is the version of the game, written
-# here only: `cargo xtask release` sets it, and `client`, `server`, `shared` and `rustcraft-game`
+# here only: `cargo xtask release` sets it, and `client`, `shared` and `rustcraft-game`
 # take it (`version.workspace = true`). The other crates are never released and stay at 0.0.0.
 [workspace.package]
 version = "0.29.0"
@@ -30,8 +28,7 @@ license = "MIT"
 # Every version is written here, once; a crate takes one with `workspace = true` and adds the
 # features it needs. A dependency that some crate takes without its default features has
 # `default-features = false` here, and the crates that want them say `default-features = true`.
-# The workspaces of their own (`apps/hub/`, the mods, `sdk/modapi`, `sdk/minigame-kit`,
-# `crates/habitants`) have their own versions.
+# The workspaces of their own (`apps/hub/`) have their own versions.
 [workspace.dependencies]
 # Bevy and its crates, pinned: the client reads a component Bevy keeps private
 # (`crates/client/src/world/rendering/shaders.rs`), and a test fails once Bevy is another version
@@ -84,8 +81,6 @@ postcard = { version = "1", default-features = false }
 profiling = "1.0"
 rand = "0.8.5"
 rapier3d = "0.36"
-# The scripts of the agents of /claude (`crates/server/src/agent/script.rs`)
-rhai = { version = "1.27", features = ["serde"] }
 ron = "0.6"
 rustix = "1.1"
 serde = "1.0.210"
@@ -98,8 +93,6 @@ toml = { version = "1.1", default-features = false, features = ["std", "parse", 
 ulid = "1.1.4"
 ureq = { version = "3", default-features = false }
 uuid = { version = "1", default-features = false }
-wasmtime = { version = "51", default-features = false }
-wasmtime-wasi = { version = "51", default-features = false }
 # std::time on the desktop, the clock of the page in a browser (where std's `Instant::now` panics)
 web-time = "1.1"
 windows-sys = "0.61"
@@ -150,6 +143,6 @@ strip = true
 type_complexity = "allow"
 too_many_arguments = "allow"
 
-# The server follows a player whose public address changes (vendor/renetcode/README.rustcraft.md)
+# The network layer follows a player whose public address changes (vendor/renetcode/README.rustcraft.md)
 [patch.crates-io]
 renetcode = { path = "vendor/renetcode" }

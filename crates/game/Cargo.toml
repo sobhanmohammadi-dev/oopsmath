@@ -4,9 +4,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# The game's binary: the client (a library), and the server it embeds for solo worlds, which it
-# hands to the client (`client::local_server`). The client does not depend on the server, so the
-# two build side by side and an edit of the server does not rebuild the client.
+# The game's binary: runs the client library, which contains the local world simulation (`solo`)
+# and the single-player server loop (`client::local_server`).
 [[bin]]
 name = "client"
 path = "src/main.rs"
@@ -19,7 +18,6 @@ client = { path = "../client", default-features = false }
 # Its default features link Bevy dynamically: a release would not start without its library
 # The watcher of a run, which is this binary too (`rc_telemetry::watcher`)
 rc_telemetry = { path = "../rc_telemetry" }
-server = { path = "../server", default-features = false }
 
 [features]
 # The client's features, under the same names: `cargo run -p rustcraft-game --features brp`

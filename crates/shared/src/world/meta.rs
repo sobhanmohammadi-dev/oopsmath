@@ -24,6 +24,11 @@ use crate::world::{
 /// Name of the file of a world that holds its metadata.
 pub const WORLD_FILE: &str = "world.ron";
 
+/// The hidden folder of the world the `--world-builder` mode edits.
+pub const WORLD_BUILDER_WORLD: &str = ".world_builder";
+/// The file the world builder exports as a static template (`Ctrl+S`).
+pub const WORLD_BUILDER_EXPORT_FILE: &str = "world-builder.ron";
+
 /// Version of the layout written by this code: `world.ron` is the metadata only and the chunks
 /// are in the files of `chunks/`. The single-file formats that preceded it have no version.
 /// Version 1 had the same layout, but its blocks had no level. Version 2 had no `containers/`:

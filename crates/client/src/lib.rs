@@ -1,6 +1,6 @@
-//! The game's client: menus, rendering, inputs, and the prediction of the local player. A library,
-//! which the game's binary (`crates/game`) runs with the server it embeds for solo worlds
-//! (`local_server`), so that the client does not depend on the `server` crate.
+//! The game's client: menus, rendering, inputs, and the prediction of the local player. A library
+//! that contains the local world simulation (`solo`) and the single-player server loop
+//! (`local_server`); the game's binary (`crates/game`) runs it.
 
 // Reading the `RenderDevice` resource overflows the default limit of the trait solver (benches)
 #![recursion_limit = "256"]
@@ -34,6 +34,7 @@ pub mod render_layers;
 mod replay;
 mod scenery;
 mod shader_assets;
+mod solo;
 mod spells;
 mod state;
 mod storage;
@@ -100,6 +101,11 @@ struct Args {
         help = "Plays with the fingers whatever is used: the touch controls show at once and stay, even after a key or a click"
     )]
     touch: bool,
+
+    /// Launches directly in an empty Creative world with a single block under the player, to
+    /// build a static world template. Press Ctrl+S to save it as world-builder.ron.
+    #[arg(long, help = "Launch in the Creative world builder in an empty world")]
+    world_builder: bool,
 }
 
 /// Runs the game, with the arguments of the command line. The game's binary installs the local
@@ -226,6 +232,7 @@ pub fn run() -> AppExit {
             game_folder_paths,
             texture_path: texture_path.to_string(),
             player_name: args.player_name,
+            world_builder: args.world_builder,
         },
     );
     if args.touch {

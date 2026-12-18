@@ -1,5 +1,5 @@
 //! The game on iOS (`docs/play/iphone.md`): the executable of `rustcraft.app`, which
-//! runs the client with the server it embeds for solo worlds, as the desktop's binary
+//! runs the client, as the desktop's binary
 //! (`crates/game`) does. winit starts UIKit from Bevy's event loop: no Objective-C nor Xcode
 //! project is needed, only the bundle `tools/dev/ios.sh` makes.
 //!
@@ -47,19 +47,6 @@ fn main() {
         option_env!("RUSTCRAFT_BRANCH").unwrap_or("unknown"),
         dirty,
     );
-    server::set_build(
-        option_env!("RUSTCRAFT_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
-        commit,
-        dirty,
-    );
-    client::local_server::install(client::local_server::LocalServer {
-        run: server::init,
-        run_parked: server::init_parked,
-        run_bench: server::bench::run,
-        take_perf: server::perf::take,
-        pending_slow_samples: server::perf::pending_slow_samples,
-        threads: server::perf::threads,
-    });
     let _ = client::run();
     // iOS ends an app by killing it; winit's event loop never returns on its own
     std::process::exit(0);

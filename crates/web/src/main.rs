@@ -1,4 +1,4 @@
-//! The game in a browser page (`apps/web/play/README.md`): the client alone, which joins servers. The
+//! The game in a browser page (`apps/web/play/README.md`): the client. The
 //! page (`apps/web/play/index.html`) fetches this module and the asset pack together, then starts it
 //! with the pack's bytes in `globalThis.rustcraftPack`; Bevy draws into the page's canvas
 //! `#rustcraft` with WebGPU. Built for wasm32-unknown-unknown only (`tools/dev/web-build.sh`).
