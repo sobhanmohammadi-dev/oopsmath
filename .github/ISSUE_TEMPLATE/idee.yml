@@ -7,7 +7,7 @@ body:
     id: need
     attributes:
       label: What it is for
-      description: The situation in which you miss it, as a player, a server operator, a mod author or a contributor.
+      description: The situation in which you miss it, as a player or a contributor.
     validations:
       required: true
   - type: textarea
@@ -28,7 +28,6 @@ body:
         - Rendering and performance
         - Multiplayer, hub and Realms
         - Mini-games
-        - Mods and the mod API
         - Tooling, CI and documentation
   - type: textarea
     id: alternatives

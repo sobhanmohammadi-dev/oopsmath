@@ -29,8 +29,6 @@ the stable release it leads to (`0.26.0 < 0.27.0-nightly.20261210 < 0.27.0`).
   - `RUSTCRAFT_NIGHTLY_DATE`: the day of a nightly built with `RUSTCRAFT_CHANNEL=nightly`
     alone; today in UTC without it. Prefer `RUSTCRAFT_VERSION` in the CI, so that every job of
     one nightly names it alike, even across midnight.
-- The dedicated server (`crates/server/src/main.rs`) says `RUSTCRAFT_VERSION` too, else the version of the
-  workspace: `rustcraft-server --version`, the first line of its log, its telemetry.
 - The main menu shows it at the bottom right (`v0.26 · main@3dd695b`,
   `v0.27.0-nightly.20261210 · main@3dd695b`), and so does Settings > About.
 
@@ -81,8 +79,8 @@ version, which the game's binary embeds at build time:
      when it is longer than GitHub takes);
    - `archives` runs `archives.yml`: `rustcraft-v0.27-linux-x86_64.tar.gz`,
      `rustcraft-v0.27-windows-x86_64.zip` and `rustcraft-v0.27-macos-aarch64.tar.gz`
-     (`tools/dev/generate_release.py`, which refuses an archive that lacks a binary, a license or
-     the built mod of a pack; the macOS one is signed ad hoc, not notarized; each system is required,
+     (`tools/dev/generate_release.py`, which refuses an archive that lacks a file of the game; the
+     macOS one is signed ad hoc, not notarized; each system is required,
      and a failed job stops the release), the launcher's binaries
      `rustcraft-launcher-linux-x86_64` and `rustcraft-launcher-windows-x86_64.exe`, its AppImage
      `rustcraft-launcher-linux-x86_64.AppImage`, its installer
@@ -96,10 +94,6 @@ version, which the game's binary embeds at build time:
      run. Run `ios.yml` by hand on the tag and add its `.ipa` to the draft, or publish without it:
      the site's download page reads the assets of the latest release when it is built, and offers
      the nightly's `.ipa` when that release has none;
-   - `server-image` runs `docker-image.yml`: `ghcr.io/<repo>/rustcraft-server:v0.27`, `:0.27` (which
-     `v0.27.1` moves) and `:latest`. They are public at once, before the draft is published;
-   - `attest-image` and `draft-release` sign where the image and the archives were built
-     (provenance attestations);
    - `draft-release` computes `SHA256SUMS.txt` and drafts the GitHub release.
 6. **Publish the draft** on GitHub (Releases), once you have played the archives. Anyone can check
    one: `gh attestation verify rustcraft-v0.27-linux-x86_64.tar.gz --repo <repo>`. Publishing it
@@ -123,7 +117,7 @@ fallback). Once a day (UTC), the first start that finds no nightly of that day:
 3. builds the archives (`archives.yml`) and the server image (`docker-image.yml`), without any right
    to write to the repository's contents;
 4. publishes them (`tools/dev/nightly_release.py`): the pre-release and the tag `nightly`, never
-   `latest`, and the image `:nightly`. The archives keep their names
+   `latest`. The archives keep their names
    (`rustcraft-nightly-linux-x86_64.tar.gz`, `rustcraft-nightly-windows-x86_64.zip`,
    `rustcraft-nightly-macos-aarch64.tar.gz` when its build passed), so a link to
    them always gives the last one.
@@ -225,13 +219,12 @@ Looked at on paper on 2026-12-10 (version 0.34), and not adopted. It would bring
 and a PowerShell script, an `.msi`) beside the archives, checksums, attestations and notes we have.
 Against that:
 
-- an archive of the game is mostly not its binaries: `data/`, the packs of the network in
-  `data/network/`, the mods built to WebAssembly. `dist` takes extra folders as they are
-  (`include`), so a step of ours would still build the mods and lay the folders out: the part of
-  `generate_release.py` that matters stays;
+- an archive of the game is mostly not its binaries: `data/` and the packs of the network in
+  `data/network/`. `dist` takes extra folders as they are (`include`), so a step of ours would
+  still lay the folders out: the part of `generate_release.py` that matters stays;
 - it puts the binaries at the root of the archive, where the game has `bin/` beside `data/`, and its
   script installers are made for binaries on the `PATH`, not for a game and its data;
 - it generates its own `release.yml`, driven by the tags of versions. The nightly (one release
-  replaced each night, from the newest green commit) and the server image would stay ours beside it.
+  replaced each night, from the newest green commit) would stay ours beside it.
 
 Worth another look when an installer for Windows is wanted, for its `.msi` alone.

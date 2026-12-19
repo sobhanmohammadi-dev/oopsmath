@@ -57,10 +57,9 @@ pub const INSTALLERS: [(&str, &str); 2] = [
     ("macos-aarch64", "rustcraft-launcher-macos-aarch64.dmg"),
 ];
 /// Where the format of saved worlds was, or will be after the move of the folders, newest first.
-const WORLD_FORMAT: [&str; 3] = [
+const WORLD_FORMAT: [&str; 2] = [
     "crates/shared/src/world/meta.rs",
     "shared/src/world/meta.rs",
-    "server/src/world/format.rs",
 ];
 const CHANGES: &str = "crates/protocol/changes";
 

@@ -32,7 +32,7 @@ What this asks of code added to the simulation (`simulate_player_movement` and w
 - **A decision of the server that the simulation must know** (a world rule, a mod's ban, the
   game mode) is copied by the server into the `Player` and carried in `MovementState`, never
   read from the server's resources by the simulation: `WorldRules::gliding` becomes
-  `Player::gliding_forbidden` in `crates/server/src/world/simulation.rs`, and the client predicts it
+  `Player::gliding_forbidden` in `crates/client/src/solo/world/simulation.rs`, and the client predicts it
   from the last acknowledgement.
 - **A press, not a held key**, starts a one-shot move (a jump that opens the elytra): the inputs
   carry the keys held, so the client sends an action of its own on the frame the key goes down
@@ -53,10 +53,10 @@ input, the client also replays on each inventory of the server what that input's
 used up (`crates/shared/src/players/consumption.rs`), and its wait between two placements follows the
 server's (`OwnMotion::place_wait_ms`). The cracks of the blocks being mined are not part of the
 blocks but an overlay of the chunks (`crates/shared/src/world/mining.rs`), sent on their own
-(`BlockCracks`, tagged with the miner) and mended by the server (`crates/server/src/world/cracks.rs`):
+(`BlockCracks`, tagged with the miner) and mended by the server (`crates/client/src/solo/world/cracks.rs`):
 a hit changes no block, and a client draws its own player's cracks as it predicts them. The
 flow of the liquids is not predicted: the client only receives the cells it changes. The
-lag compensation of the blows, the arrows and the fireballs is in `crates/server/src/mob/rewind.rs`
+lag compensation of the blows, the arrows and the fireballs is in `crates/client/src/solo/mob/rewind.rs`
 (`WorldHistory`); the whole netcode is summed up in `docs/rfcs/netcode-v2.md`
 ("Final architecture").
 
@@ -78,7 +78,7 @@ a block, and the server's `PortalUpdates`, every portal of the world, replace it
 server sends them to everyone in the tick they changed, and to a player when it joins. A
 refused shot makes the server send them again, which corrects a wrong prediction. A player's
 portals go when it leaves, and a portal goes when, after the block changes of a tick, its wall
-or front no longer fits (`crates/server/src/world/portals.rs`). Portals are not saved.
+or front no longer fits (`crates/client/src/solo/world/portals.rs`). Portals are not saved.
 Every shot, placed or refused, is a `PortalShot`: from the origin of the aim ray to where it
 meets the aimed face (or `PORTAL_GUN_REACH` along it when nothing is aimed at), its colour and
 whether it placed the portal; the aim stops at the wall behind a portal, so a shot never goes
@@ -118,7 +118,7 @@ block and go no deeper into those it is in, so that it walks back out.
 Mobs and dropped items go through the portals by the same rule, on the server, which simulates
 them: `Portals` holds it for any entity, with its own box (`passable_cells`, `goes_into`, the
 move into a portal made whatever lies behind its wall, and `pass`, the transform and the exit
-point), and players, items (`step_dropped_item`) and mobs (`crates/server/src/mob/behavior.rs`) call
+point), and players, items (`step_dropped_item`) and mobs (`crates/client/src/solo/mob/behavior.rs`) call
 it. An item's half-width is half its size, a mob's half the larger of its width and depth. An
 entity that passes comes out with its velocity turned; a mob's body faces where it faced,
 turned upright as a camera's look, and the spot it walks to goes through too, so it walks on

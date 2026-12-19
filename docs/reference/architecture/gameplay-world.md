@@ -25,7 +25,7 @@ let go, as high as it was held long (`CHARGE_MS`); a fall is cushioned by 3 bloc
 glides to its speed, 8 blocks/s on the water and 1 on land. The passenger of a boat (seat 1) does not
 move by itself.
 
-`crates/server/src/mob/riding.rs` puts a player on a mount when it right-clicks it (`mount`, from
+`crates/client/src/solo/mob/riding.rs` puts a player on a mount when it right-clicks it (`mount`, from
 `combat::interact`): a boat on a free seat, a horse grown up, tamed and saddled by that player
 (`free_seat`). After the inputs of each tick, `riding_system` puts each driven mob where its driver's
 simulation says, carries each passenger with its boat, and takes off the riders whose mount is gone
@@ -52,7 +52,7 @@ both sides. Mass, centre of mass and inertia come from each block's `density` (`
 parts (`parts.rs`: core, helm, engine, propeller, wheel, wing, flap, balloon, thruster, gyroscope)
 face six ways.
 
-Only the server simulates them, with Rapier (`crates/server/src/vehicles/physics.rs`, `VehiclePhysics`): a
+Only the server simulates them, with Rapier (`crates/client/src/solo/vehicles/physics.rs`, `VehiclePhysics`): a
 body per vehicle (fixed while anchored) with a `Voxels` collider of its blocks but the wheels and
 propellers, and fixed `Voxels` colliders of the world's chunks near awake vehicles. Rapier's
 gravity is zero: each real-time tick `forces.rs` puts on each body its weight from
@@ -88,12 +88,12 @@ propellers, thrusters and wind and the crashes.
 Design and state: `docs/rfcs/trains.md`. The tracks (`crates/shared/src/world/track.rs`) are no blocks: a
 graph of nodes joined by curves (`Tracks`), which `ChunkMap::tracks` holds whole, as the power
 lines, whatever chunks are loaded. They are saved in `world.ron` (`WorldMeta::tracks`), laid by
-`/track` (`crates/server/src/world/tracks.rs`), told whole to each client (`TrackMsg`), and drawn within
+`/track` (`crates/client/src/solo/world/tracks.rs`), told whole to each client (`TrackMsg`), and drawn within
 the render distance (`crates/client/src/world/tracks.rs`). No train runs on them yet.
 
 ## Companions and steeds
 
-`crates/server/src/mob/companions.rs` keeps the tamed animals beside their owners. A right click of its
+`crates/client/src/solo/mob/companions.rs` keeps the tamed animals beside their owners. A right click of its
 owner sits a wolf or a cat, or stands it up (`toggle_sit`, `ServerMob::sitting`, saved and sent: the
 client tilts the model back, `model_transform`). A follower runs to its owner along the way the
 hostiles' path finder gives (`hostile::chase_to`, the budget of the tick shared), and is brought next
@@ -113,13 +113,13 @@ point), as are the blows of the players and the wolves (`take_blow`). The models
 
 A horse and a donkey have a mule (`breeding::young_kind`), which does not breed. A chest put on a
 tamed donkey or mule (`ServerMob::pack`, a `Container`, saved and sent) is opened sneaking with a
-right click (`InventoryAction::OpenPack`, `Inventory::open_pack`): `crates/server/src/mob/pack.rs` lends it
+right click (`InventoryAction::OpenPack`, `Inventory::open_pack`): `crates/client/src/solo/mob/pack.rs` lends it
 to `ChunkMap::packs` while the server simulates the inputs of its owner within `PACK_REACH`, which
 the inventory uses as an open chest, and takes it back after; the update of the player carries it
 in `open_chest`, and the client keeps it in its own `ChunkMap::packs`. What it holds drops where the
 mob dies.
 
-`crates/server/src/mob/leash.rs` handles the leads (`ServerMob::leash`, `Leash::Player` by name or
+`crates/client/src/solo/mob/leash.rs` handles the leads (`ServerMob::leash`, `Leash::Player` by name or
 `Leash::Post` by cell, saved and sent). `combat::interact` ties an animal to the hand with a lead
 and takes the lead back; `tie_to_post`, after it, ties the animals a player leads to the fence post
 it right-clicks. An animal farther than `LEASH_SLACK` from what holds its lead walks back to it
@@ -131,7 +131,7 @@ it right-clicks. An animal farther than `LEASH_SLACK` from what holds its lead w
 
 `world/fishing.rs` (shared) holds the rules of fishing: the waits, the bite, the line, and what a
 catch is (`catch`: 84 % fish, 11 % junk, 5 % treasure; the glowfin bites at night only). The float
-is the mob `MobKind::Bobber`, a projectile, which `crates/server/src/mob/fishing.rs` flies: `use_rod`, from
+is the mob `MobKind::Bobber`, a projectile, which `crates/client/src/solo/mob/fishing.rs` flies: `use_rod`, from
 `handle_player_inputs_system` after `combat::interact`, casts one at a press of the right button
 with a rod in hand (the client's `simulate_player_block_interactions` leaves the rod alone) and
 draws it in at the next press, `ServerWorldMap::fishing` (`Lines`) keeping the float of each
@@ -161,7 +161,7 @@ in sixty (`DroppedItems::drop_block_items`). Compost, used on a crop, a berry bu
 (`use_block`), grows the crop a stage or ripens the bush at once, both predicted; for a sapling the
 server grows the tree one time in two (`BlockInteractions::fertilized`, `ticks::grow_tree`).
 
-`crates/server/src/mob/wildlife.rs` brings the wild animals back: every `RETURN_INTERVAL_TICKS`, each player
+`crates/client/src/solo/mob/wildlife.rs` brings the wild animals back: every `RETURN_INTERVAL_TICKS`, each player
 has a chance of a herd of the biome (`WorldGenerator::wild_herds_at`, none on a village) appearing on
 grass or snow under the sky in `RETURN_RING` around it, at least `AWAY_FROM_PLAYERS` from every
 player and `AWAY_FROM_BEDROLLS` from every bedroll, cut so that the animals within `ZONE_RADIUS`
@@ -254,7 +254,7 @@ the world; the frames in `places.ron` with the signs.
 
 ## The seas and the deep caves
 
-`crates/server/src/world/generation/ocean.rs` (`Seas`) adds the life of the seas to the generation, as
+`crates/client/src/solo/world/generation/ocean.rs` (`Seas`) adds the life of the seas to the generation, as
 a pure function of the seed and the place. Each column of an ocean biome decides its plants and
 its reef (`Seas::decorate`, after the terrain of the column): seagrass, a column of kelp whose top
 stays under the surface, or, where a slow noise peaks, a reef of the three colours. A column of
@@ -286,12 +286,12 @@ generated first. The creatures: the Mossback, an animal, and the Shardling, a ho
 (`chunk_creatures`, `mob/birth.rs`); the Slagcrawler appears in the dark on basalt and magma (`spawn_kind`), as
 the Shardling on geodestone; its bite burns (`inflicted_effect`), as magma does who stands on it
 without sneaking (`fire::stands_on_magma`). The fish (`MobKind::is_aquatic`) live in
-`crates/server/src/mob/swim.rs`: no gravity in water, still a while, then a swim to a spot nearby or back
+`crates/client/src/solo/mob/swim.rs`: no gravity in water, still a while, then a swim to a spot nearby or back
 to the middle of their kind within 10 blocks (`school`), a dart away from a player within 4
 blocks; out of the water they flop toward it. `/locate` finds the nearest wreck by region and the
 nearest cell of a cave biome on a grid of 16 blocks at three heights.
 
-The hostiles of the biomes (`crates/server/src/mob/bestiary.rs`, handed their kinds by `hostile::act`)
+The hostiles of the biomes (`crates/client/src/solo/mob/bestiary.rs`, handed their kinds by `hostile::act`)
 appear by `spawn_kind` from the floor and the leaves around a dark spot, the biome having no
 lookup of its own: the Dunelurker on sand, the Rimeback on snow, the Snatchling on grass by jungle
 leaves (`Surroundings::jungle`), packs of Brinefangs in water `BRINEFANG_DEPTH` deep, and the
@@ -319,7 +319,7 @@ one item; the client draws each half as Minecraft does (`VoxelShape::bed`, the l
 in `BlockLooks::states`): a mattress 6/16 thick on two legs 3/16 high at its end, 9/16 high in all
 (`decor::BED_HEIGHT`), the pillow on the head and no face where the halves meet, its faces cut from
 the bed sheets of Pixel Perfection by `tools/assetgen/generate_beds.py`. A lone bedroll, of older worlds,
-is a bed of one block. `crates/server/src/world/home.rs` keeps the beds: a click on either half makes its
+is a bed of one block. `crates/client/src/solo/world/home.rs` keeps the beds: a click on either half makes its
 foot the player's home at any time; at night or in a thunderstorm the player also lies down in it,
 unless a monster is within 8 blocks (5 up or down) or another sleeps in it. Sleeping
 (`players/sleeping.rs`) is a state of the movement, as sitting: `Player::sleeping`, a `Rest` (the
@@ -345,7 +345,7 @@ seated as a rider.
 
 What a frame or a pot shows and the patterns of a banner are not in the block. The simulation tells
 the server of the frames and pots clicked (`BlockInteractions::displays`) and of the banners placed
-with patterns (`banners`); `crates/server/src/world/decor.rs`, after the maps, puts the held item in a frame
+with patterns (`banners`); `crates/client/src/solo/world/decor.rs`, after the maps, puts the held item in a frame
 (only a plain one: a frame keeps no wear nor id) or turns it by an eighth, plants or takes back the
 plant of a pot, drops what a broken frame or pot showed, and sends `Decorations` to every player when
 any changed. They are kept in `places.ron` (`displays`, `banners`). A broken banner drops itself of
@@ -393,7 +393,7 @@ front of its head back. An ejector throws the first stack of its nine slots: an 
 bucket of water or lava poured, an empty bucket filled, any other item thrown. `power_at(world,
 pos)` is what any block at a position receives: what the powered rails and the logistics read.
 
-The server simulates it (`crates/server/src/world/signal.rs`, after the flow of the liquids): a
+The server simulates it (`crates/client/src/solo/world/signal.rs`, after the flow of the liquids): a
 `SignalSim` keeps a queue of positions to evaluate and the actions to come by tick. Every block
 changed in the tick (by a player, a fire, a flow) wakes the blocks the signal acts on within two
 steps of it (`notify`), a chest whose contents changed the gauges beside it; a chunk loaded has all
@@ -414,7 +414,7 @@ pushed a block, which makes lifts.
 ## The logistics
 
 `world/logistics.rs` (shared) holds the rules of what moves the items of a base, and
-`crates/server/src/world/logistics.rs` runs them after the signal, every tick. The funnel, the conveyor
+`crates/client/src/solo/world/logistics.rs` runs them after the signal, every tick. The funnel, the conveyor
 and the harvester are blocks of the signal (`SignalKind::Funnel`, `Conveyor`, `Harvester`): the
 signal sets `state::LOCKED` on a funnel or a conveyor that receives power, which stops it, and has
 a harvester act as an ejector does, once each time the power comes on (`Action::Harvest`). Their
@@ -529,7 +529,7 @@ saving of the furnaces work on them unchanged; `tick_furnaces` leaves those two 
   hot rod are blocks of their own, for their light. A gauge with a battery behind it reads its
   fullness (`signal::fullness`, `battery_fullness`).
 
-The server (`crates/server/src/world/power/`) runs it in a resource `Power`, under `PowerModule`
+The server (`crates/client/src/solo/world/power/`) runs it in a resource `Power`, under `PowerModule`
 (`FeatureSet::Power`, gated by the module). `power_system` is in the chain of
 `SimulateStage::BlockChanges` after `logistics_system`, so that the funnels feed the generators
 first, and before `tnt_system`. A tick of it, in order:
@@ -615,9 +615,9 @@ own, and the sim is generic over one.
   (`powered`). `VehicleView` and `VehicleMotion` carry `charge` and `powered`: the motion of a
   vehicle whose charge changed is sent even at rest, and every vehicle with a charge or a motor
   is told again once a second, at the world tick of the second its id falls on. A vehicle's
-  device cells are saved with it (`crates/server/src/vehicles/save.rs`, `vehicles.bin` version 3) and
+  device cells are saved with it (`crates/client/src/solo/vehicles/save.rs`, `vehicles.bin` version 3) and
   carried by `Vehicle::split_off` to the piece that keeps their block.
-- **Propulsion** (`crates/server/src/vehicles/forces.rs`, at 60 Hz). The fuel engines give the drive
+- **Propulsion** (`crates/client/src/solo/vehicles/forces.rs`, at 60 Hz). The fuel engines give the drive
   first; what they leave is asked of the electric motors together, in motors at full power
   (`Vehicle::ask_drive`, the most of the steps since the last world tick), and each ion thruster
   asks its throttle (`ask_power`). The networks aboard serve the drive in their order, the
@@ -627,7 +627,7 @@ own, and the sim is generic over one.
   its rate), an ion thruster `ION_THRUST` (a third of a thruster's) times its throttle and its
   share, with no air factor, no fuel and no ergol. A propeller with no grip at all (the Void) asks
   no drive, so that neither fuel nor power is spent there, and the handbrake asks none.
-- **The shore** (`crates/server/src/world/power/plug.rs`). Before the world's step, `plug::links` finds
+- **The shore** (`crates/client/src/solo/world/power/plug.rs`). Before the world's step, `plug::links` finds
   each ship plug of a vehicle at rest (anchored, or slower than `PLUG_REST_SPEED` at the plug;
   one linked stays so up to twice that) whose front, felt `PLUG_REACH` before its centre through
   the pose, is in a shore socket of the world; a socket takes one plug. Each linked socket asks
@@ -639,7 +639,7 @@ own, and the sim is generic over one.
   what the ship took plus what waits in the buffer.
 - **The air regenerator** (`regen.rs`, a consumer of the world only, beside the rooms of
   `rustcraft:space_living`). The power step delivers into its cell while its room takes air
-  (`RegenRoom`, noted in the cell's `timer`); then `crates/server/src/world/rooms.rs`, after every block
+  (`RegenRoom`, noted in the cell's `timer`); then `crates/client/src/solo/world/rooms.rs`, after every block
   change of the tick, turns what it was delivered into air (`REGEN_AIR_PER_TICK`, half an air
   generator's `AIR_PER_TICK`, at its full rate) for the room its vent faces (`generator_cell`),
   notes whether that room takes more for the next tick's want (`Full`, `NotSealed` otherwise),

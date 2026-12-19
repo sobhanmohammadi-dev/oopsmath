@@ -218,7 +218,7 @@ mod tests {
 
     /// The inputs sent before the client learned that the server refused a stamp are refused
     /// too, and simulated at the server's tick: the client predicts them there, else it
-    /// corrects each of them in turn in a push (`crates/server/tests/movers.rs`). Those not sent yet
+    /// corrects each of them in turn in a push. Those not sent yet
     /// go with a stamp the server takes.
     #[test]
     fn the_inputs_in_flight_are_predicted_at_the_tick_of_a_refusal() {

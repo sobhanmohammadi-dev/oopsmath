@@ -57,28 +57,23 @@ RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     (".github/**", ("ci",)),
     # the crates of the root workspace that something else builds too
     ("crates/protocol/**", ("game", "hub")),
-    ("crates/habitants/**", ("game", "hub")),
     ("crates/android/**", ("game", "mobile")),
     ("crates/ios/**", ("game", "mobile")),
     ("crates/web/**", ("game", "web")),
     ("crates/**", ("game",)),
-    ("sdk/**", ("game",)),
     ("vendor/**", ("game",)),
     ("Cargo.toml", ("game",)),
     ("Cargo.lock", ("game",)),
     (".config/**", ("game",)),
     ("rust-toolchain.toml", ("game", "hub", "launcher")),
     (".cargo/**", ("game", "hub", "launcher")),
-    # the packs: their mods are Rust, the rest data
-    ("assets/content/*/mod/*", ("game",)),
-    ("games/*/mod/*", ("game",)),
     ("assets/sounds/**", ("audio", "content")),
     ("assets/music/**", ("audio", "content")),
     ("assets/**", ("content",)),
     ("games/**", ("content",)),
     # what the game's build and its tests read: the fragments of the changelog
-    # (crates/game/build.rs), the release notes, the generated reference pages (a test of the
-    # server compares commands.md with the code)
+    # (crates/game/build.rs), the release notes, the generated reference pages (a client test
+    # compares commands.md with the code)
     ("changelog.d/**", ("content",)),
     ("CHANGELOG.md", ("content",)),
     ("docs/releases/**", ("content",)),
@@ -106,10 +101,9 @@ RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("tools/dev/codebase_stats.py", NONE),
     ("tools/dev/worldgen_preview.py", NONE),
     ("tools/dev/panorama.sh", NONE),
-    ("tools/dev/mod-dev.sh", NONE),
     ("tools/dev/prepush.sh", NONE),
     ("tools/dev/__pycache__/**", NONE),
-    # the scripts the game's jobs run (build-mods.sh, cargo.sh, test-server-it.sh...)
+    # the scripts the game's jobs run (cargo.sh, prepush.sh...)
     ("tools/dev/**", ("game",)),
     ("tools/assetgen/sound_master.py", ("audio",)),
     ("tools/assetgen/audio_lint.py", ("audio",)),

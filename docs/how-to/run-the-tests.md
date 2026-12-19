@@ -7,14 +7,12 @@
 | Command | What it runs | About |
 |---|---|---|
 | `cargo test -p <crate> --lib -- <filter>` | the tests of what you changed | seconds |
-| `cargo test -p server --test it <file>::` | the integration tests of one file of `crates/server/tests/` | a minute |
 | `just test-fast` | every test but the end-to-end ones of `crates/client/src/e2e/` | 10 s once built |
 | `just test-smoke` | the smoke tests, about 100 end-to-end tests (cargo-nextest) | minutes |
 | `just test` | every test | 4 min on 32 threads |
 | `just check` | fmt, clippy and `just test` | |
 
-`cargo test -p server --lib <filter>`, without `--lib`, builds every integration test of the
-server too: always pass `--lib` for the unit tests. Writing a test: [Write an end-to-end test](./write-an-e2e-test.md),
+Always pass `--lib` for the unit tests, so that no integration test is built. Writing a test: [Write an end-to-end test](./write-an-e2e-test.md),
 and "Writing tests" in [AGENTS.md](../../AGENTS.md#writing-tests).
 
 ## Levels
@@ -24,13 +22,13 @@ The tests run at three levels: what costs the most runs less often, never not at
 | When | What | Where | About |
 |---|---|---|---|
 | Before a commit, locally | The tests of what changed (`cargo test -p <crate> --lib -- <filter>`), `just test-fast` (everything but the end-to-end tests) when in doubt | your machine | 2 min |
-| Each push to `main` and each pull request (blocking) | the jobs of what the diff changed: for the game, fmt, clippy, every test of `shared`, the Codex and the server (unit and integration), every test of the client but the end-to-end ones (goldens included, which only report: [Update the goldens](./update-goldens.md)), and the **smoke tests**: about 100 end-to-end tests; the hub, the launcher, the sounds when they changed | `.github/workflows/check.yml`, jobs side by side | 15 min |
+| Each push to `main` and each pull request (blocking) | the jobs of what the diff changed: for the game, fmt, clippy, every test of `shared`, the Codex and the tools, every test of the client but the end-to-end ones (goldens included, which only report: [Update the goldens](./update-goldens.md)), and the **smoke tests**: about 100 end-to-end tests; the hub, the launcher, the sounds when they changed | `.github/workflows/check.yml`, jobs side by side | 15 min |
 | Each night (02:00 UTC), or by hand | **every** end-to-end test, in 4 slices; a failure opens an issue (or comments the one open) instead of holding back the pushes | `.github/workflows/check.yml`, job `e2e-all` | 15 min |
 
 - **Smoke tests**: the profile `smoke` of `.config/nextest.toml` lists them, by full name: at least one per screen and per mode of the game (menus, singleplayer, multiplayer, accounts, the hub and its network, mini-games, settings, pause, inventory, chat, survival, portals, widgets...), the shortest and widest of each. `just test-smoke` runs them locally (cargo-nextest). A new screen or mode gets one there; a new end-to-end test of an existing screen goes in the nightly run only, which needs nothing.
 - **cargo-nextest** runs the end-to-end tests in the CI, each in its own process, an end-to-end test taking two places (at most half the cores draw at once, as in one process). `cargo nextest run -p client --lib --profile smoke --partition count:1/2` runs one slice as the CI does.
 - **The plan**: the first job of Check, `plan`, sorts the files of the diff into parts (the game's code, the content, the hub, the launcher, the browser game, the sites, Android and iOS, the sounds, the docs, the install, the CI itself) and only the jobs of the parts that changed run; a change of `.github/` runs them all. A push of `main` is compared with the commit of the newest green run of Check, a pull request with its merge base. The rules are `RULES` in `tools/dev/ci_plan.py`; `python3 tools/dev/ci_plan.py --classify <file>...` tells the parts of files, and `python3 tools/dev/test_ci_plan.py` checks that every file of the repository belongs to one (a new folder needs its rule).
-- **The verdicts** end Check, each red when a job it waits for that ran failed or was cancelled, green when the others passed or were not needed: `ok`, of every job, and `deploy-ok`, of the jobs of what the server's machine runs (`fmt`, `clippy`, `shared-server`, `native-mods`, `hub`, `hub-admin`). The server's machine deploys a commit of `main` once `deploy-ok` passed on it (`ops/systemd/rustcraft-autoupdate.sh`): a red client never holds it back. Renaming `deploy-ok` means renaming it in `CHECK_JOB` of that script; `tools/dev/test-autoupdate.sh` tests what the script decides.
+- **The verdicts** end Check, each red when a job it waits for that ran failed or was cancelled, green when the others passed or were not needed: `ok`, of every job, and `deploy-ok`, of the jobs of what the services' machine runs (`fmt`, `clippy`, `shared-tests`, `hub`, `hub-admin`). The services' machine deploys a commit of `main` once `deploy-ok` passed on it (`ops/systemd/rustcraft-autoupdate.sh`): a red client never holds it back. Renaming `deploy-ok` means renaming it in `CHECK_JOB` of that script; `tools/dev/test-autoupdate.sh` tests what the script decides.
 
 ## A loaded machine
 

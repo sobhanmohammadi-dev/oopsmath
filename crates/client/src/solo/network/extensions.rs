@@ -78,3 +78,34 @@ impl SendGameMessageExtension for RenetServer {
             .find_map(|channel| self.receive_game_message_by_channel(client_id, channel.channel_id))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::network::solo_player::solo_player_id;
+    use crate::network::SendGameMessageExtension as ClientExtension;
+
+    #[test]
+    fn the_solo_player_receives_an_auth_challenge() {
+        let id = solo_player_id();
+        let mut server = RenetServer::new(shared::get_shared_renet_config());
+        let mut client = server.new_local_client(id);
+        server.send_game_message(
+            id,
+            ServerToClientMessage::AuthChallenge {
+                nonce: [7; 32],
+                server_key: [9; 32],
+                hub: None,
+            },
+        );
+        server.process_local_client(id, &mut client).unwrap();
+        let received =
+            ClientExtension::receive_game_message_by_channel(&mut client, shared::STC_AUTH_CHANNEL)
+                .expect("the server sent a message")
+                .expect("the challenge deserializes");
+        assert!(matches!(
+            received,
+            ServerToClientMessage::AuthChallenge { .. }
+        ));
+    }
+}

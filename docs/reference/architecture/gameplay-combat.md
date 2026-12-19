@@ -48,7 +48,7 @@ left hand of the model and, in first person, in the lower left of the screen.
 ## Combat
 
 A left click on a mob within reach (3 blocks, 5 with the spear) is a blow
-(`crates/server/src/mob/combat.rs`, `interact`): `MobKind::blow_damage(held)` (the weapon's
+(`crates/client/src/solo/mob/combat.rs`, `interact`): `MobKind::blow_damage(held)` (the weapon's
 `attack_damage`, 1 by hand, half again with an axe on a Stumpling), 10 ticks of invulnerability
 (`ServerMob.hurt_ticks`), a knock back of 6 blocks/s away from the player, and the wear of the
 weapon (1 for a sword, 2 for another tool). A hit animal flees for 5 s; a hit hostile takes the
@@ -170,14 +170,14 @@ above the model and the folder of its sounds; they are read into `Content::mobs`
 (`crates/shared/src/content/mobs.rs`), which the getters of `MobKind` read, and reloaded with the rest
 of the content: after `/reload` the mobs hunt, strike, walk and drop by the new numbers, and a
 mob keeps the damage it took against its new health. Every 20 ticks `fit_boxes_system`
-(`crates/server/src/mob/mod.rs`) gives each mob but the projectiles the box of its kind
+(`crates/client/src/solo/mob/mod.rs`) gives each mob but the projectiles the box of its kind
 (`ServerMob::fit_kind_box`: `MobKind::size`, halved for a young one), on its feet, once that box
 is free of blocks in loaded chunks; until then it keeps its own. So a size edited in the files,
 or a mob saved with the box of an older tuning, comes to agree with what the client draws and
 rides by. What a kind is and does (`is_hostile`, `is_villager`,
-`inflicted_effect`, the AI of `crates/server/src/mob/`) and the spawn rules stay Rust: a new kind of
+`inflicted_effect`, the AI of `crates/client/src/solo/mob/`) and the spawn rules stay Rust: a new kind of
 the engine is still an enum variant. A pack defines kinds of its own in its files
-(`MobKind::Pack`, [Mods](content-and-mods.md#mods)), which do what its mod tells them.
+(`MobKind::Pack`, [Mods](content.md#mods)), which do what its mod tells them.
 
 The rules are shared (`crates/shared/src/world/hostiles.rs`): `MobKind::hunt` (sight, forget distance,
 speed) and `strike` (damage, reach, cooldown, knock back), `is_prey` (a living survival player),
@@ -228,7 +228,7 @@ chunks of a village, as a player comes near (`mob/birth.rs`), one per house (`Pi
 villages of a world already generated get none. They are
 saved with the mobs, with what they remember (`ServerMob::villager`: their home and what they
 sold), never despawn, are never hurt, and the hostiles ignore them. By day they walk about their
-home, at night they go into it, along routes of cells (`crates/server/src/mob/villager.rs`,
+home, at night they go into it, along routes of cells (`crates/client/src/solo/mob/villager.rs`,
 `find_route`, A* over a bounded number of cells); no door stops them (`collides_at`). One from a
 spawn egg lives where it first stood. Each trade has a voice of its own, heard now and then and as a trade opens.
 

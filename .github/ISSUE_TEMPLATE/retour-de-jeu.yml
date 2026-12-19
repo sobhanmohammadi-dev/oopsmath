@@ -18,7 +18,6 @@ body:
       options:
         - Singleplayer, survival
         - Singleplayer, creative
-        - A dedicated server
         - A world opened to friends
         - The lobby of the official network
         - A mini-game of the official network

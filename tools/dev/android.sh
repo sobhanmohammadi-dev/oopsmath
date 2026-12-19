@@ -8,8 +8,7 @@
 #   tools/dev/android.sh log
 #   tools/dev/android.sh check [--quiet] [--optional]
 #
-# build: the mods of the packs of assets/content (tools/dev/build-mods.sh), the game's library
-# (`crates/android`) for ABI, the asset pack with the mods (tools/dev/web-pack.py --with-mods),
+# build: the game's library (`crates/android`) for ABI, the asset pack (tools/dev/web-pack.py),
 # then the APK by Gradle (`apps/android/`), printed at the end. ABI is `arm64-v8a` (phones, the
 # default) or `x86_64` (the emulator); without --abi, that of the device adb sees, if any. The
 # library is built in the `play` profile, `release` with --release, which also makes a release
@@ -166,20 +165,6 @@ build() {
     triple=$(triple_of "$abi")
     add_target "$triple"
 
-    # the mods of the packs the app carries; the pack refuses none, so a missing one would
-    # leave its worlds without their mod
-    local packs=()
-    for manifest in assets/content/*/mod/Cargo.toml; do
-        [ -f "$manifest" ] && packs+=("$(basename "$(dirname "$(dirname "$manifest")")")")
-    done
-    if [ ${#packs[@]} -gt 0 ]; then
-        if [ "$release" = 1 ]; then
-            tools/dev/build-mods.sh "${packs[@]}"
-        else
-            tools/dev/build-mods.sh --play "${packs[@]}"
-        fi
-    fi
-
     tools/dev/cargo.sh build --target "$triple" -p rustcraft-android --profile "$profile"
     local built=target/$triple/$profile/librustcraft_android.so
     [ -f "$built" ] || die "no $built"
@@ -191,7 +176,7 @@ build() {
     # build of x86_64 goes from 316 MB to 181 MB (a panic still says its message and place)
     "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-all \
         -o "$jni/$abi/librustcraft_android.so" "$built"
-    python3 tools/dev/web-pack.py --with-mods assets "$assets" >/dev/null
+    python3 tools/dev/web-pack.py assets "$assets" >/dev/null
 
     local version
     version=${RUSTCRAFT_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)}

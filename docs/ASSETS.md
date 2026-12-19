@@ -416,7 +416,7 @@ pearl in flight, models/animated/ThrownPearl.glb, by `tools/assetgen/generate_th
 
 ## Added after the audit, the shaft pack (13)
 
-The first Abyss, now the test pack `crates/server/tests/fixtures/packs/shaft/`; its files stay in
+The first Abyss, now the test pack `crates/client/src/solo/tests/fixtures/packs/shaft/`; its files stay in
 `assets/`. Copied, renamed, from the branch `feat/ombilic` of this repository (`git show
 feat/ombilic:...`), whose `docs/ASSETS.md` and `docs/ressources.txt` say where they come from.
 Not compared here with the packs nor with Minecraft. Licences **unconfirmed** unless said otherwise.

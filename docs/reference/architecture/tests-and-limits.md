@@ -26,8 +26,7 @@ folder of its game folder (`GameFolder::with_probe`, or a `pack` line of the fil
   and since a client picks its own id, someone who connects in a loop with a player's id keeps
   the player out (each attempt is dismissed after 5 s, `AuthTimeout`). The servers of the
   official network run netcode's secure connect tokens, issued by the hub ([Network](network.md)); hosted
-  worlds and dedicated servers could take them the same way, from a hub that issues tokens for
-  them.
+  worlds could take them the same way, from a hub that issues tokens for them.
 - Block interactions are processed once per input, so once per rendered frame of the client:
   a client with a higher frame rate breaks blocks faster.
 - A rider is not saved on its mount: a player who joins again stands where it sat. The passenger of a

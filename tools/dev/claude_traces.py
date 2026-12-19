@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sums up a file of the traces of the threads of `/claude` (`crates/server/src/agent/trace.rs`).
+"""Sums up a file of the traces of the threads of `/claude` (`crates/client/src/solo/agent/trace.rs`).
 
     just claude-traces                 # the last session of the game folder .run/client-1
     just claude-traces FILE.jsonl      # a session given

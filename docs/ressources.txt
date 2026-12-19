@@ -120,7 +120,7 @@ https://github.com/NovaWostra/Pixel-Perfection-Chorus-Eddit
    armour and armour layer above, their diamond turned to ember by tools/assetgen/generate_emberforged.py.
 -> The Mother's Ember (items/MotherEmber.png): the fire charge of Pixel Perfection CE
    (item/fire_charge.png, CC BY-SA 4.0), its core lit by tools/assetgen/generate_emberforged.py.
--> The shaft fixture pack (crates/server/tests/fixtures/packs/shaft), copies of files of the Ombilic (branch feat/ombilic),
+-> The shaft fixture pack (the client test fixtures), copies of files of the Ombilic (branch feat/ombilic),
    renamed: blocks/AbyssSlate and AbyssGlassrock, the pack's block/tuff and calcite;
    blocks/AbyssSeal and AbyssSealTop, its reinforced_deepslate_side and _top; blocks/AbyssMothNest,
    its shroomlight; items/AbyssKey, its item/amethyst_shard; blocks/AbyssLampDim, its

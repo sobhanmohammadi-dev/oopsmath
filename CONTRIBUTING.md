@@ -121,5 +121,5 @@ refuse each other as another version. No number is written by hand;
 The versions of the root workspace's dependencies are written once, in `[workspace.dependencies]`
 of the root `Cargo.toml`; a crate takes one with `workspace = true` and adds the features it
 needs. A change of `Cargo.lock` or of a feature rebuilds Bevy and every dependency: keep it apart
-from other changes. `apps/hub/`, the mods of the packs, `sdk/modapi`, `sdk/minigame-kit` and
-`crates/habitants` are workspaces of their own, with their own versions.
+from other changes. `apps/hub/` and `apps/launcher/` are workspaces of their own, with their own
+versions.

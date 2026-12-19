@@ -25,14 +25,12 @@
       - any-glob-to-any-file:
           - crates/shared/src/players/**
           - crates/shared/src/world/**
-          - crates/server/src/world/**
           - assets/content/**
 
 "area:multiplayer":
   - changed-files:
       - any-glob-to-any-file:
           - crates/protocol/**
-          - crates/server/src/network/**
           - crates/client/src/network/**
           - crates/shared/src/messages/**
 
@@ -40,21 +38,6 @@
   - changed-files:
       - any-glob-to-any-file:
           - apps/hub/**
-
-"area:minigames":
-  - changed-files:
-      - any-glob-to-any-file:
-          - games/**
-          - sdk/minigame-kit/**
-          - crates/habitants/**
-
-"area:mods":
-  - changed-files:
-      - any-glob-to-any-file:
-          - sdk/modapi/**
-          - crates/server/src/mods/**
-          - assets/content/*/mod/**
-          - docs/MODS.md
 
 "area:audio":
   - changed-files:
@@ -81,7 +64,6 @@
           - tools/dev/check.sh
           - tools/dev/prepush.sh
           - tools/dev/test-hygiene*.sh
-          - tools/dev/test-server-it.sh
 
 documentation:
   - changed-files:

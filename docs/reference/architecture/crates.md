@@ -12,22 +12,18 @@ Part of the [architecture reference](README.md); the map of the repository is
 | `apps/hub/realm-agent`, `apps/hub/agent-protocol` (members of the hub's workspace) | The realm agent, `rustcraft-realm-agent`: the only part of the hub with Docker's socket, which runs the hosted worlds in containers on the hub's requests over a Unix socket; `rustcraft-agent-protocol` holds those requests and their responses. | `rustcraft-protocol`, `bollard` |
 | `crates/rc_core` | The base of the game's crates, which knows no block, item, player or message: the constants, the folders, the files of a browser page (`web_files`), the clocks of the performance report (`perf`), the markup of the texts. `shared` gives its modules again under its own name (`shared::paths`), so the rest of the game names them there. | `rustcraft-protocol` |
 | `shared` | What both sides must agree on: the network messages and their encoding, the block containers, the player simulation. | `rustcraft-protocol`, `rc_core` |
-| `crates/codex` | The Codex, the game's own wiki: the markup of its texts, its guides and their tables, and the texts they embed (`assets/lang`, `assets/codex/guides`). Only the client reads it, so that saving a text does not rebuild the server. Its example `wiki_export` writes the data of the wiki (rustcraft.dev/wiki). | `shared` |
-| `crates/rc_modhost` | The host's bindings of the mods' API: the types, `Host` traits and linker functions that wasmtime generates from `sdk/modapi/wit`, for the worlds `gameplay` and `worldgen`. Generated once here rather than at every build of the server, which implements the traits (`crates/server/src/mods/host.rs`). | `wasmtime` |
+| `crates/codex` | The Codex, the game's own wiki: the markup of its texts, its guides and their tables, and the texts they embed (`assets/lang`, `assets/codex/guides`). Only the client reads it. Its example `wiki_export` writes the data of the wiki (rustcraft.dev/wiki). | `shared` |
 | `crates/rc_audio` | The sound engine: the sounds and their files, the messages that ask for one (`PlaySound`), and the mix every sound plays through, on a bus and under a limiter. The client's `audio/` listens to the game and asks. | `shared` |
 | `crates/rc_perf` | The performance report without the game it measures: the clocks of the frames, of the systems and of the GPU, the recorder of the last minutes, the words and the files of the report, and the batches of telemetry. It does not know `shared`. The client reads its world into it, asks for the reports and sends the batches (`crates/client/src/perf_report/`). | `rc_core`, `rustcraft-protocol` |
-| `server` | The authority on the world: it simulates the inputs of the players, generates and saves the world, and sends the changes. A library, plus the `server` binary for a dedicated server. | `shared`, `crates/rc_modhost` |
 | `crates/rc_telemetry` | Telemetry without the game and without Bevy: whether the player agreed, the files that wait to be sent, the calls to the hub, the report of each run of the game and its watcher (`telemetry.md`). The launcher uses it too. | `rustcraft-protocol` |
-| `client` | The game window: menus, rendering, inputs, and the prediction of the local player. A library: in solo mode it starts the server it is handed (`crates/client/src/local_server.rs`) in a thread of its own process. It does not depend on `server`, so the two build side by side and an edit of the server does not rebuild it; its tests take `server` as a dev-dependency. | `shared`, `codex`, `rc_audio`, `rc_perf`, `rc_telemetry` |
-| `crates/game` | The game's binary, `client`: it hands the client the functions of the server it embeds (`server::init`, the server's measures), then runs it. | `client`, `server` |
-| `crates/web` | The game in a browser page, built for wasm32 (`apps/web/play/README.md`): it installs the asset pack the page fetched (`shared::web_files`), then runs the client, with no server. | `client`, `shared` |
+| `client` | The game window: menus, rendering, inputs, the prediction of the local player and the simulation in `solo/`. | `shared`, `codex`, `rc_audio`, `rc_perf`, `rc_telemetry` |
+| `crates/game` | The game's binary, `client`: it runs the client. | `client` |
+| `crates/web` | The game in a browser page, built for wasm32 (`apps/web/play/README.md`): it installs the asset pack the page fetched (`shared::web_files`), then runs the client. | `client`, `shared` |
+| `crates/android`, `crates/ios` | The game for Android and iOS (`apps/android/README.md`, `tools/dev/ios.sh`). | `client` |
 
-Solo and multiplayer use the same code path: the client always talks to a server over UDP, on
-the loopback interface in solo. The only difference is `GameServerConfig::is_solo`: a solo
-server stops when its player leaves and saves on request.
-A dedicated server stops on SIGTERM or Ctrl-C: the `server` binary catches them (`ctrlc`) and
-`shutdown_system` saves the world and the players, then sends `AppExit`; a second signal exits
-with status 130.
+Solo goes through the same code path as any world: the simulation runs in `solo/` and the
+client talks to it over the network layer. A solo world stops when its player leaves and saves
+on request.
 
 ## `shared`
 
@@ -96,7 +92,7 @@ pin every value (`messages/mod.rs`, and `world/blocks.rs` and `world/items.rs` f
 `BlockId` and `ItemId` are not enums but numbers (`u16`) given by name: the blocks and the items
 the engine names first (`BlockId::ENGINE`, `ItemId::ENGINE`, constants spelled as the variants
 they once were), then those only the content files define, in the order of their names; a
-reload keeps every number and numbers a new name after the others ([content registry](content-and-mods.md)).
+reload keeps every number and numbers a new name after the others ([content registry](content.md)).
 These numbers are the process's own: a client takes those of its server, and a world saves its
 blocks and its items by name, in lists of its own ([Saves](saves.md)). The lists of the worlds saved
 before they had theirs, `LEGACY_BLOCK_NAMES` (`world/block_names.rs`) and `LEGACY_ITEM_NAMES`

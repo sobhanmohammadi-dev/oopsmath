@@ -7,8 +7,7 @@
 #
 # Clippy runs on the root workspace when a crate of it changed (crates/,
 # Cargo.*, .cargo/), with `cargo check` of the browser's build (`tools/dev/web-build.sh --check`,
-# apps/web/play/README.md; not for a change of crates/server/ alone, which it does not build) and of
-# Android's where the NDK is (`tools/dev/android.sh check`,
+# apps/web/play/README.md) and of Android's where the NDK is (`tools/dev/android.sh check`,
 # apps/android/README.md), and on the hub's when apps/hub/ changed; a change of assets/, games/ or docs/
 # only needs the formatting. PREPUSH_RUNNER, when set, prefixes the cargo commands (a wrapper
 # that queues or limits the builds of a machine, for instance).
@@ -40,16 +39,12 @@ fi
 if grep -qE '^crates/|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain\.toml$' <<< "$changed"; then
     step "cargo clippy (root workspace)"
     "${runner[@]}" tools/dev/cargo.sh clippy --workspace --all-targets --quiet -- -D warnings || failed=1
-    # the browser's build is the client alone: a change of crates/server/ only leaves it as it was
-    if grep -E '^crates/|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain\.toml$' <<< "$changed" |
-        grep -qvE '^crates/server/'; then
-        step "cargo check for the browser (wasm32)"
-        if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-            "${runner[@]}" tools/dev/web-build.sh --check --quiet || failed=1
-        else
-            echo "prepush: rustup target add wasm32-unknown-unknown, for the browser's build" >&2
-            failed=1
-        fi
+    step "cargo check for the browser (wasm32)"
+    if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+        "${runner[@]}" tools/dev/web-build.sh --check --quiet || failed=1
+    else
+        echo "prepush: rustup target add wasm32-unknown-unknown, for the browser's build" >&2
+        failed=1
     fi
     step "cargo check for Android (arm64)"
     "${runner[@]}" tools/dev/android.sh check --quiet --optional || failed=1

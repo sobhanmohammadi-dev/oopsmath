@@ -16,7 +16,6 @@ on:
     # protocol is a file of crates/protocol/changes/, so each protocol gets its build.
     paths:
       - 'crates/**'
-      - '!crates/server/**'
       - 'assets/**'
       - 'apps/web/play/**'
       - 'tools/dev/web-*'

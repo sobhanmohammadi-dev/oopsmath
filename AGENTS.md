@@ -15,21 +15,18 @@ files above the root of the repository reads it before anything else, if it exis
 
 - The folders by role (`docs/adr/0010-the-repository-is-laid-out-by-role.md`): `crates/` the crates
   of the game's workspace, `apps/` the products built apart (`hub`, `launcher`, `web`, `android`),
-  `sdk/` what mods build against, `ops/` what goes to a machine, `vendor/` the crates we patch. The
-  packages keep their names: `-p server` builds `crates/server`.
-- The root cargo workspace: `crates/shared` (the game's logic and worldgen), `crates/server`,
-  `crates/client` (Bevy, a library that does not depend on `server`), `crates/game` (the game's binary, `client`, which
-  hands the client the server it embeds for Singleplayer), `crates/codex` (the Codex and the
-  texts it reads), `crates/protocol`, `crates/rc_core` (the base under `shared`, with no game in
-  it), `crates/rc_modhost` (the bindings of the mods' API that the server implements),
-  `crates/rc_audio` (the sound engine), `crates/rc_perf` (the performance report) and `crates/rc_telemetry` (the crash
-  reports and the sending of telemetry). Run the
-  game with `cargo run -p rustcraft-game`.
-- Workspaces of their own, outside the root one: `apps/hub/`, `apps/launcher/` (the rustcraft launcher,
-  egui; `apps/launcher/README.md`), `sdk/modapi`, `sdk/minigame-kit`
-  and the mods of the packs (`assets/content/*/mod`, `games/*/mod`). The sites (`apps/web/`: the
-  site, the wiki, the account, the status, the hub's admin) are one bun workspace, installed and
-  built from `apps/web/` (`apps/web/README.md`; `just sites [build|check|dev:<app>]`).
+  `ops/` what goes to a machine, `vendor/` the crates we patch.
+- The root cargo workspace: `crates/shared` (the game's logic and worldgen),
+  `crates/client` (Bevy, the game window and the simulation in `solo/`), `crates/game` (the game's
+  binary, `client`), `crates/codex` (the Codex and the texts it reads), `crates/protocol`,
+  `crates/rc_core` (the base under `shared`, with no game in it), `crates/rc_audio` (the sound
+  engine), `crates/rc_perf` (the performance report), `crates/rc_telemetry` (the crash reports and
+  the sending of telemetry), `crates/web`, `crates/android` and `crates/ios`. Run the game with
+  `cargo run -p rustcraft-game`.
+- Workspaces of their own, outside the root one: `apps/hub/`, `apps/launcher/` (the rustcraft
+  launcher, egui; `apps/launcher/README.md`). The sites (`apps/web/`: the site, the wiki, the
+  account, the status, the hub's admin) are one bun workspace, installed and built from
+  `apps/web/` (`apps/web/README.md`; `just sites [build|check|dev:<app>]`).
 - Assets are in `assets/`, the packs of the official network in `games/` (a release puts them
   in `data/` and `data/network/` beside `bin/`), the generators of the assets in
   `tools/assetgen/` (a uv project: `just assetgen list`, `run <target>`, `check`; what each one
@@ -40,8 +37,8 @@ files above the root of the repository reads it before anything else, if it exis
 - UI goldens: `crates/client/tests/golden/`. `UPDATE_GOLDEN=1` rewrites the ones a test run touches.
   Running the tests: `docs/how-to/run-the-tests.md`; writing an end-to-end test and updating a
   golden: `docs/how-to/write-an-e2e-test.md`, `docs/how-to/update-goldens.md`.
-- Benchmarks: `crates/client/src/world/rendering/bench.rs`, `crates/client/src/e2e/bench.rs` and
-  `crates/server/src/world/bench.rs`, run in release with `--ignored`. The rim bench (A/B of client
+- Benchmarks: `crates/client/src/world/rendering/bench.rs` and `crates/client/src/e2e/bench.rs`,
+  run in release with `--ignored`. The rim bench (A/B of client
   binaries): `just bench-build PATH`, then `just bench-rim`; see `tools/bench-rim/run.sh`.
 - Performance reports: `<game folder>/perf-reports/<date>.txt` (`crates/rc_perf/`, fed by
   `crates/client/src/perf_report/`), written on leaving a world or quitting with Video → "Performance
@@ -51,8 +48,7 @@ files above the root of the repository reads it before anything else, if it exis
   the game sends each minute of a stay in a world to the hub (`crates/client/src/perf_report/telemetry/`,
   types in `crates/protocol/src/telemetry.rs`, the hub's side in `apps/hub/src/telemetry/`), and the
   report of every crash, by a second process that outlives it
-  (`docs/reference/architecture/telemetry.md`); servers with a realm send theirs
-  (`crates/server/src/perf/telemetry.rs`). The nightly digest for an agent: `just telemetry-digest`. The
+  (`docs/reference/architecture/telemetry.md`). The nightly digest for an agent: `just telemetry-digest`. The
   crashes: `just crash`, then `just crash <run>` for one's panics, stacks and log.
 
 ## Git
@@ -72,9 +68,9 @@ files above the root of the repository reads it before anything else, if it exis
   a client and a server compare, so two branches never conflict and never take each other for
   the same version. `docs/reference/protocol.md` is generated from the folder at each release
   (`just xtask protocol`): leave it out of a feature branch.
-- `docs/reference/cli.md`, `commands.md` and `modapi.md` are generated from the code: after a
-  change of the command-line options, of the chat commands or of the WIT, run `just docs` and
-  commit the pages with the change (a test of the server fails while `commands.md` differs).
+- `docs/reference/cli.md` and `commands.md` are generated from the code: after a change of the
+  command-line options or of the chat commands, run `just docs` and commit the pages with the
+  change (a test of the client fails while `commands.md` differs).
 
 ## Builds
 
@@ -138,19 +134,15 @@ Worktrees:
 - While iterating, run the targeted tests of what you change (`cargo test -p <crate> <filter>`).
   Run `just test-fast` before a commit, and `just check` (fmt, clippy, the whole suite) once per
   lot, after the last edit. Do not rerun a check without a code change in between.
-- Filters that build only what they need: `cargo test -p server --lib <filter>` (without `--lib`,
-  the integration tests are built too); `cargo test -p server --test it <file>::` for those of
-  one file of `crates/server/tests/`, which are modules of one binary (`crates/server/tests/it.rs`; a new file
-  needs its `mod` there; all of them: `tools/dev/test-server-it.sh`);
-  `cargo test -p client --lib -- <filter>` for the client's unit and end-to-end tests;
-  `cargo test -p shared --lib <filter>`.
+- Filters that build only what they need: `cargo test -p client --lib -- <filter>` for the
+  client's unit and end-to-end tests; `cargo test -p shared --lib <filter>`.
 - Goldens only report: by default (`GOLDEN` unset) a golden that differs writes its `.actual.png`
   and `.diff.png` and warns, without failing; `GOLDEN=strict` fails on it, `UPDATE_GOLDEN=1`
   rewrites it. Add none ("Writing tests"); see `docs/how-to/update-goldens.md`.
 - The CI is one workflow, Check (`.github/workflows/check.yml`): its job `plan` runs only the
   jobs of what the diff changed (`tools/dev/ci_plan.py`; a new top folder needs a rule there, or
   `tools/dev/test_ci_plan.py` fails); its job `ok` is the verdict of everything, which a
-  protection of `main` reads, and `deploy-ok` that of what the server's machine runs, which it
+  protection of `main` reads, and `deploy-ok` that of what the services' machine runs, which it
   deploys on (never the client's jobs). A new check is a job of Check, with its part, never a
   workflow of its own; one of what the machine runs goes in the `needs` of `deploy-ok` too.
 - `just prepush` checks what the CI refuses first in a minute or two: the tests the diff adds
@@ -230,24 +222,10 @@ In a running game or server, `/reload` reads them again. Schema and examples:
 For the texture of a new block or item, take it from the Pixel Perfection pack and draw one only
 when the pack has none: `docs/how-to/add-a-block.md`.
 
-## Mods
+## Packs
 
 A pack is a folder of `assets/content/` beside `rustcraft/` (the Abyss: `assets/content/abyss/`),
-or of `games/` for a game of the official network, with its mods' sources in `mod/`.
-`just build-mods [--dev] [pack...]` builds them to `<pack>/*.wasm` (ignored by git, never
-committed), in `target/mods/`, for `wasm32-wasip2`, never
-in `dev`; packs named build those only (`just build-mods lobby skyblock`). Run it before the
-server's tests that load mods (`crates/server/tests/mods_*.rs`, `*_pack.rs`) and the end-to-end tests
-of a pack; `just test` and `just check` do it themselves. Such a test checks its packs first
-(`server::mods::testing::assert_built`) and fails with `Mod <pack>: <file> <cause>: run just
-build-mods <pack>` when a `.wasm` is missing, older than its sources (its `mod/`,
-`sdk/modapi`, `sdk/minigame-kit`) or built for another mod API: run that command, do not
-look elsewhere. A test helper that loads a pack calls it. `just mod-dev <pack>` rebuilds a pack
-at each save. How to write a mod: `docs/MODS.md`.
-
-While iterating on the Abyss's native tests, build them with `--profile mod-test`, not the
-`--release` of `tools/dev/check.sh`: about 8 s to rebuild after an edit, against 40 to 65 s with
-the release's LTO (`docs/MODS.md`, Native tests).
+or of `games/` for a game of the official network. Its content is data in `.ron` files.
 
 ## Running the game
 
@@ -256,8 +234,8 @@ the release's LTO (`docs/MODS.md`, Native tests).
   124). Never a bare `timeout` around gamescope: it leaves the game running.
 - `just play [client args]` plays at release speed with fast rebuilds (the `play` profile).
 - In-game pictures (`e2e::places`): run them in `--release`, about 25 s a stand against 60 to
-  85 s in debug. The mods' wasm is read at startup, so while only a mod or the data change the
-  built test binary stays valid. Take again only the stands that a change shows.
+  85 s in debug. While only the data changes, the built test binary stays valid. Take again
+  only the stands that a change shows.
 - Measure the GPU (benches, A/B runs) only when it is idle: first make sure no other client is
   running (the owner's `just play`). A busy GPU makes the numbers worthless.
 - `just brp [SECONDS]` (in the background) runs the client headless with the Bevy Remote

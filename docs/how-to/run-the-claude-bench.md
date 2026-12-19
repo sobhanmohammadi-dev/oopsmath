@@ -1,19 +1,19 @@
 # Run the bench of /claude
 
-The bench (`crates/server/src/agent/bench/`) measures `/claude` as a player uses it: each request of
-`crates/server/src/agent/bench/cases.ron` (a small wooden house, a watchtower, a paved road, a forest, a
+The bench (`crates/client/src/solo/agent/bench/`) measures `/claude` as a player uses it: each request of
+`crates/client/src/solo/agent/bench/cases.ron` (a small wooden house, a watchtower, a paved road, a forest, a
 village, a pickaxe or a diamond from nothing, a night to survive, questions...) is typed by the
 player of a world generated from a fixed seed, standing at its origin, with the Claude Code of the
 computer, which must be installed and signed in. The server runs with no game: the bench plays the
 player (inputs of a player who stands) and draws the pictures the threads ask for with `look`
-itself (`crates/server/src/agent/sketch.rs`). Each request is then scored:
+itself (`crates/client/src/solo/agent/sketch.rs`). Each request is then scored:
 
 - **its goal**: the checks of the request, read on the world at the end (the blocks changed, laid,
   how tall and wide; what the player or a body of Claude holds; whether anyone died; whether
   Claude answered);
 - **its time**: in seconds of real time and in ticks of the world;
 - **its cost**: the tokens and the dollars of all its threads, their calls of tools and the
-  refused ones (the traces of the threads, `crates/server/src/agent/trace.rs`);
+  refused ones (the traces of the threads, `crates/client/src/solo/agent/trace.rs`);
 - **a judge**: Claude Code given three pictures of the work (from above, then from two opposite
   corners up high) and the brief of the request, which answers a mark out of 10, why, and the
   faults it sees.
@@ -69,7 +69,7 @@ the textures, the light nor the models of the mobs. The judge is told so.
 
 ## Reading it
 
-A change of a prompt (`crates/server/src/agent/guide.rs`), of a tool or of a model is measured by running
+A change of a prompt (`crates/client/src/solo/agent/guide.rs`), of a tool or of a model is measured by running
 the same requests before and after, on the same seed: the score, the share reached and the tokens
 should go the right way. The results of Claude vary from a run to the next: compare means over
 several requests, not one request once. A request that timed out with threads at work says so.

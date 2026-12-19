@@ -4,7 +4,7 @@
 
 A chat message that starts with `/` is a command: the server runs it and answers its author alone. The chat suggests the commands and their arguments while they are typed. What each command does, with examples, is in the Codex guide [`assets/codex/guides/commands.en.md`](../../assets/codex/guides/commands.en.md).
 
-On a dedicated server, a command marked *operators* is refused to the other players; in Singleplayer the player is always an operator. The mods of the packs add commands of their own (`registry.command`, [modapi.md](modapi.md)), which are the operators' unless the mod opens them to every player.
+In Singleplayer the player is always an operator.
 
 In a usage, `<a|b>` is one of these words, `<name>` a value to type, and `[reason]` text that may be left out.
 

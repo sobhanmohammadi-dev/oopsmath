@@ -123,8 +123,8 @@ def language_of(path: str) -> tuple[str, str] | None:
 
 
 # The folders whose every folder is an area of its own (the repository is laid out by role,
-# docs/adr/0010-the-repository-is-laid-out-by-role.md): `crates/client`, `apps/hub`, `sdk/modapi`
-GROUPS = ("crates", "apps", "sdk")
+# docs/adr/0010-the-repository-is-laid-out-by-role.md): `crates/client`, `apps/hub`
+GROUPS = ("crates", "apps")
 
 
 def area_of(path: str) -> str:

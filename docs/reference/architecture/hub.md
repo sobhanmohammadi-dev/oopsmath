@@ -11,7 +11,7 @@ no game crate depends on it: a game talks to it over HTTPS and JSON.
 |------|-------|------|
 | The hub | `apps/hub/src` (`accounts`, `sessions`, `certificates`, `admin`, `realms/`, `network/`, `hosting/`, `friends/`, `maintenance`) | axum over Postgres (`apps/hub/migrations`, applied at start). Accounts with Argon2id passwords and recovery codes, bearer sessions, certificates of devices signed with the hub's Ed25519 key, the list of revoked ones, the hosted worlds, the official network and the friends. |
 | The realm agent | `apps/hub/realm-agent`, types in `apps/hub/agent-protocol` | The only holder of `docker.sock`. It takes newline-delimited JSON requests (`start`, `stop`, `status`, `archive`, `purge`) on a Unix socket, checks them against the game's names (`allowlist.rs`) and runs one container per world. |
-| In the game | `crates/client/src/account` (`hub.rs` calls, `file.rs` is `account.ron`), `crates/client/src/network/hosted.rs`, `ui/menus/account.rs`, `ui/menus/multi/hosted*.rs`; `crates/server/src/hub.rs` | The Account dialog and the Hosted worlds tab, and the server's side of `--auth hub` and `--realm`. |
+| In the game | `crates/client/src/account` (`hub.rs` calls, `file.rs` is `account.ron`), `crates/client/src/network/hosted.rs`, `ui/menus/account.rs`, `ui/menus/multi/hosted*.rs`; `crates/client/src/solo/hub.rs` | The Account dialog and the Hosted worlds tab, and the server's side of `--auth hub` and `--realm`. |
 
 Three flows cross the hub:
 
@@ -55,14 +55,14 @@ Three flows cross the hub:
   every minute), and `/report <player> <reason>` goes to `POST /v1/network/reports` from a thread
   (`network/realm.rs`), into `network_reports`; the web admin's Network page lists the instances,
   the reports and the mutes. Every server takes 5 chat messages in 10 s from a player at most
-  (`ChatRate`, `crates/server/src/network/broadcast_chat.rs`).
+  (`ChatRate`, `crates/client/src/solo/network/broadcast_chat.rs`).
   Groups (`apps/hub/src/network/parties.rs`): each server of the network tells
-  `PUT /v1/network/parties` every 2 s who is connected (`crates/server/src/network/party.rs`), and hands
+  `PUT /v1/network/parties` every 2 s who is connected (`crates/client/src/solo/network/party.rs`), and hands
   its players what the hub answers (their group, its notices, where their leader took them);
   `/party` goes to `POST /v1/network/parties/command` from a thread. The queue of a group's
-  leader places the whole group in one instance (`docs/MINIGAMES.md`, "Groups"). The Game Night of
+  leader places the whole group in one instance (`docs/play/features.md`, "Groups"). The Game Night of
   a group (`apps/hub/src/network/nights.rs`) moves on with the same poll, which places the group in
-  its next game and tells each member the standings (`docs/MINIGAMES.md`, "Game Night").
+  its next game and tells each member the standings (`docs/play/features.md`, "Game Night").
 
 `maintenance` runs the hourly and daily chores (old sign-ups and sessions, names of deleted
 accounts, archiving and purging worlds). The deployment (`apps/hub/compose.yaml`, `ops/systemd`): Compose

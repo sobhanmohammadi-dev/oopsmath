@@ -6,10 +6,10 @@
 writes rustcraft-<name>-linux-x86_64.tar.gz, rustcraft-<name>-windows-x86_64.zip or
 rustcraft-<name>-macos-aarch64.tar.gz (Apple silicon, signed ad hoc only). <name> is the tag
 of a release (v0.27) or the channel (nightly), whose archives keep one name. The game and the
-server say the version of RUSTCRAFT_VERSION (as `cargo xtask version` prints it), else that of the
+game says the version of RUSTCRAFT_VERSION (as `cargo xtask version` prints it), else that of the
 workspace; version.txt says it too. --no-compression leaves the folder instead of the archive.
 
-An archive that lacks a file the game needs, or the built mod of a pack, is refused.
+An archive that lacks a file the game needs is refused.
 """
 
 import argparse
@@ -22,9 +22,9 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-# What every archive holds, beside the mods of the packs and the two binaries
+# What every archive holds, beside the binary and the packs
 FILES = ["version.txt", "LICENSE.txt", "CHANGELOG.md", "ASSETS.md", "data/credits.txt"]
-BINARIES = ["bin/rustcraft", "bin/rustcraft-server"]
+BINARIES = ["bin/rustcraft"]
 # Where the packs of the repository go in an archive (`generate-release-folder` of the Justfile)
 PACKS = {"assets/content": "data/content", "games": "data/network"}
 # The archive of each system, `<system>-<processor>`, as nightly_release.ARCHIVES names it
@@ -42,18 +42,11 @@ def names_in(archive):
     return {name.removeprefix("./") for name in names}
 
 
-def missing(names, repository, windows):
-    """What an archive that holds `names` lacks to play every pack of `repository`."""
+def missing(names, windows):
+    """What an archive that holds `names` lacks to play."""
     suffix = ".exe" if windows else ""
     wanted = FILES + [binary + suffix for binary in BINARIES]
-    lacking = [name for name in wanted if name not in names]
-    for source, packed in PACKS.items():
-        for manifest in sorted(repository.glob(f"{source}/*/mod/Cargo.toml")):
-            pack = f"{packed}/{manifest.parent.parent.name}"
-            built = (n for n in names if n.endswith(".wasm") and n.rpartition("/")[0] == pack)
-            if not any(built):
-                lacking.append(f"{pack}/*.wasm")
-    return lacking
+    return [name for name in wanted if name not in names]
 
 
 def sign_ad_hoc(release):
@@ -99,7 +92,7 @@ def main():
 
     kind = "zip" if system == "windows" else "gztar"
     archive = Path(shutil.make_archive(str(folder), kind, root_dir=folder))
-    lacking = missing(names_in(archive), Path("."), system == "windows")
+    lacking = missing(names_in(archive), system == "windows")
     if lacking:
         archive.unlink()
         sys.exit(f"{archive.name} lacks {', '.join(lacking)}")

@@ -6,7 +6,7 @@
 #
 # BENCH_DIR holds the base game folders: base/game (the owner's world "Abyss test", with its mobs)
 # and base_nomobs/game (the same with `mobs: {}` in its world.ron). The assets are this
-# worktree's assets/ (build the abyss pack first: `just build-mods abyss`).
+# worktree's assets/.
 #
 # Scenarios: all at 1280x720, shaders High, minimap on, vsync off (gamescope -r 1000, present
 # mode Immediate), camera pinned on the rim looking into the hole.

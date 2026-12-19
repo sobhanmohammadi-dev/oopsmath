@@ -2,23 +2,17 @@ name: Set up the Rust build
 description: >-
   The system libraries of the game (and lavapipe, which the client's tests draw with), the
   toolchain of rust-toolchain.toml, the cache of the target folder and, for the jobs that ask,
-  those of the mods' compiled code and of lavapipe's shaders. Used by the jobs of check.yml,
-  after actions/checkout.
+  that of lavapipe's shaders. Used by the jobs of check.yml, after actions/checkout.
 
 inputs:
   cache-key:
     description: >-
       The cache shared by the jobs that build the same thing: `tests` for the test builds (the
-      features are unified over the workspace, so the server's and the client's tests share one
-      build of Bevy), `clippy` for clippy's.
+      features are unified over the workspace, so the client's and game's tests share one build
+      of Bevy), `clippy` for clippy's.
     required: true
   save-cache:
     description: Whether this job saves the cache (one job per key, so that they do not race)
-    default: 'false'
-  wasm-cache:
-    description: >-
-      Whether this job restores and saves the mods' compiled code (`~/.cache/rustcraft/wasm`,
-      docs/MODS.md): the jobs whose tests load the mods
     default: 'false'
   shader-cache:
     description: >-
@@ -60,32 +54,8 @@ runs:
     shell: bash
     run: rustup toolchain install
 
-  # The code of the mods is content-addressed (the hash of the `.wasm` and of wasmtime's
-  # configuration) and wasmtime refuses the code made for another processor: an entry restored
-  # from an older key is reused only where it still matches, never wrong. The shaders are not as
-  # safe: see below. Both are saved on main only (and for wasm, only by the job with
-  # `save-cache: true`) so PR runs and parallel jobs never race or evict main's Rust build cache
-  # from the 10 GB repo quota.
-  - name: Cache the mods' compiled code
-    if: inputs.wasm-cache == 'true' && inputs.save-cache == 'true' && github.ref == 'refs/heads/main'
-    uses: actions/cache@v4
-    with:
-      path: ~/.cache/rustcraft/wasm
-      key: >-
-        wasm-${{ runner.os }}-${{ hashFiles('assets/content/*/mod/**', 'games/*/mod/**',
-        'sdk/modapi/**', 'sdk/minigame-kit/**', 'Cargo.lock') }}
-      restore-keys: wasm-${{ runner.os }}-
-
-  - name: Restore the mods' compiled code
-    if: inputs.wasm-cache == 'true' && !(inputs.save-cache == 'true' && github.ref == 'refs/heads/main')
-    uses: actions/cache/restore@v4
-    with:
-      path: ~/.cache/rustcraft/wasm
-      key: >-
-        wasm-${{ runner.os }}-${{ hashFiles('assets/content/*/mod/**', 'games/*/mod/**',
-        'sdk/modapi/**', 'sdk/minigame-kit/**', 'Cargo.lock') }}
-      restore-keys: wasm-${{ runner.os }}-
-
+  # The shaders of lavapipe are saved on main only so that PR runs and parallel jobs never race
+  # or evict main's Rust build cache from the 10 GB repo quota.
   # lavapipe's cache holds machine code, compiled for the exact model of the processor
   # (`getHostCPUName` in Mesa's lp_bld_misc.cpp), but filed under its family and a few of its
   # features only (`update_cache_blake3_cpu` in lp_screen.c): a Sapphire Rapids and an older Xeon

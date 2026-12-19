@@ -8,16 +8,13 @@ transport sends and receives on every turn, so that the round trips of a connect
 each wait for a tick, and the tick, the systems of `FixedUpdate`, runs on the turns its time
 has come. A request to join brings the next tick forward to the turn it arrives on
 (`take_join_requests_system`), so that the player gets its chunks at once. `ServerSet`
-(`crates/server/src/network/dispatcher.rs`) orders the systems of the tick:
+(`crates/client/src/solo/network/dispatcher.rs`) orders the systems of the tick:
 
 1. **Receive**: connection events, then the messages of each client, one handler per kind of
    message (`network/handlers.rs`). A client that is not authenticated may only ask to be.
    A chat message that starts with `/` is a command (`network/commands.rs`): the server runs
    it and answers its author alone. Their syntax is in `crates/shared/src/commands.rs`, which the
-   client completes them from. On a dedicated server every command but `/list` is an
-   operator's (`commands::refusal`), the mods' included; a solo player is always an operator.
-   A line the game does not parse goes to the mod that registered its first word
-   (`Mods::run_command`).
+   client completes them from. The player is always an operator.
    `Permissions` (`network/permissions.rs`) holds the operators, the bans and the whitelist,
    read from `ops.ron`, `banned.ron` and `whitelist.ron` of the game folder when the server
    starts (a list it cannot read stops it, rather than forget its bans) and written atomically

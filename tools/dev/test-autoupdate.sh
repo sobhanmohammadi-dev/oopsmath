@@ -33,11 +33,11 @@ git init -q -b main "$work/repo"
 git_ remote add origin "$work/origin.git"
 git_ commit -q --allow-empty -m c0
 C0=$(git_ rev-parse HEAD)
-mkdir -p "$work/repo/crates/server"
-echo 1 > "$work/repo/crates/server/lib.rs"
+mkdir -p "$work/repo/crates/shared"
+echo 1 > "$work/repo/crates/shared/lib.rs"
 git_ add -A && git_ commit -q -m c1
 C1=$(git_ rev-parse HEAD)
-echo 2 > "$work/repo/crates/server/lib.rs"
+echo 2 > "$work/repo/crates/shared/lib.rs"
 git_ commit -q -am c2
 C2=$(git_ rev-parse HEAD)
 git_ push -q origin main
@@ -180,7 +180,7 @@ fresh
 echo "$C2" > "$STATE/built"
 expect "nothing new since the running images" "^idle ${C2:0:8}"
 
-if "$script" --paths "$C0" "$C1" | grep -qx crates/server/lib.rs; then
+if "$script" --paths "$C0" "$C1" | grep -qx crates/shared/lib.rs; then
     passed=$((passed + 1))
 else
     failed=$((failed + 1))

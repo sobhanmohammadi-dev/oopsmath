@@ -12,7 +12,6 @@ mod release;
 mod ship;
 mod size;
 mod version;
-mod wit;
 
 // the same file the build script of `crates/protocol` compiles: one definition of the number
 #[allow(dead_code)]
@@ -67,11 +66,10 @@ Tasks:
       released, or, without a version, the newest fragments of changelog.d/ (the nightly).
 
   docs [--check]
-      Writes the generated pages of docs/reference/: cli.md (the options of the game and of
-      the server, from their clap Args), modapi.md (from sdk/modapi/wit/modapi.wit) and
-      commands.md (through a test of the server, which builds the server's tests). --check
-      fails when cli.md or modapi.md differs from the code, and writes nothing; commands.md
-      is checked by that test of the server.
+      Writes the generated pages of docs/reference/: cli.md (the options of the game, from its
+      clap Args) and commands.md (through a test of the client, which builds the client's
+      tests). --check fails when cli.md differs from the code, and writes nothing; commands.md
+      is checked by that test of the client.
 
   layers
       Checks with `cargo metadata` that each crate of the workspace depends only on crates of

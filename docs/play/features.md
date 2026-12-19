@@ -73,14 +73,11 @@ can play beside you as a player, or take your controls when you ask
 
 ## Playing with others
 
-- Invite friends to a world of Singleplayer with a code, join servers by their address, keep a
-  realm running for your friends, or play on the official server
-  ([Multiplayer](https://rustcraft.dev/wiki/guides/multiplayer)).
+- Invite friends to a world of Singleplayer with a code, join servers by their address, or play
+  on the official network ([Multiplayer](https://rustcraft.dev/wiki/guides/multiplayer)).
 - The official server: a lobby, Le Brasier, and the mini-games played from it, with parties, Game
   Night, a profile, challenges and records ([Mini-games](https://rustcraft.dev/wiki/games)).
-- A rustcraft account, friends with their status, and solo worlds kept in the cloud
-  ([Accounts](./accounts.md)).
-- A dedicated server with operators, bans and a whitelist ([Run a server](./run-a-server.md)).
+- A rustcraft account, friends with their status, and solo worlds kept in the cloud.
 
 ## Around the game
 
@@ -88,7 +85,5 @@ can play beside you as a player, or take your controls when you ask
   runs on Android, on iPhone and iPad, and in a browser ([Install the game](./install.md)).
 - Keys you can change, the touch controls, skins to choose or import, a world map and a minimap,
   sounds and music ([Controls](https://rustcraft.dev/wiki/guides/controls)).
-- Mods: new content in data files and behaviour in Rust compiled to WebAssembly, which the server
-  loads while it runs ([Write your first mod](../tutorials/first-mod.md)).
 - Replays of the rounds of the mini-games, photographs, and the Codex, the in-game guide that this wiki shares its guides
   with.

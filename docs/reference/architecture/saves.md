@@ -16,7 +16,7 @@ A world is a folder under `saves/`:
 | `mods/<pack>.state` | The state of the mod of a pack (`save-state`), an opaque blob of at most 1 MiB, handed back to it when the server starts; an older game ignores it | the writer thread |
 
 Every file is written to a temporary file and renamed, so a crash never leaves a half-written
-file (`crates/server/src/world/format.rs`). The writer thread (`world/writer.rs`) keeps the disk out
+file (`crates/client/src/solo/world/format.rs`). The writer thread (`world/writer.rs`) keeps the disk out
 of the tick. It writes the files of a save aside on 8 threads, syncs them all at once (one
 `syncfs` on Linux, where syncing each file costs milliseconds; a save of 16 files or fewer syncs
 each of them instead), then puts them in place, the metadata first. Only the changed chunks are written, into their regions, which keep the other chunks they held, with the files of their chests and their furnaces, each
@@ -34,7 +34,7 @@ files hold it as (`block_names`), and version 7 the name of each item as well (`
 a block or an item the content files define has a number of the process that another game, or
 the same one after an edit, may give otherwise. A world without a list, saved before or
 converted from an older format, reads as one of `LEGACY_BLOCK_NAMES` and `LEGACY_ITEM_NAMES`.
-`SavedNumbers` (`crates/server/src/world/block_numbers.rs`) turns what is read into the numbers of the
+`SavedNumbers` (`crates/client/src/solo/world/block_numbers.rs`) turns what is read into the numbers of the
 process, and what is written back into those of the world: the blocks of the palettes of the
 chunks, the stacks of the chests and the furnaces (their items, and the blocks they place) and
 the blocks drawn on the paper maps (`maps/`, `cartography.rs`); nothing is done to a chunk whose
@@ -56,7 +56,7 @@ Format version 9 lists the chunks generated whose animals are not born yet (`Wor
 older version has none: the animals of every chunk it saved are in its mobs.
 
 Format version 10 has the moon on its six flat sheets (`docs/rfcs/round-earth.md`). The first time
-a world saved before is opened, `crates/server/src/world/old_ball.rs` carries what was built on the ball
+a world saved before is opened, `crates/client/src/solo/world/old_ball.rs` carries what was built on the ball
 it was (the `was` of the mod API's `planet`) to the sheet of its side, with what the chests hold,
 the mobs, the items, the vehicles and the players there; the chunks saved where the sheets are now
 are moved to `chunks/forgotten/`. The ball's own chunks stay in their files, which nothing reads.

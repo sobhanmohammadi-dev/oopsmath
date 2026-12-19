@@ -5,8 +5,7 @@
 #   tools/dev/ios.sh build [--release] [--profile PROFILE] [--out DIR]
 #   tools/dev/ios.sh check
 #
-# build (on macOS, with Xcode): the mods of the packs of assets/content (tools/dev/build-mods.sh),
-# the game's executable (`crates/ios`) for aarch64-apple-ios, then the bundle
+# build (on macOS, with Xcode): the game's executable (`crates/ios`) for aarch64-apple-ios, then the bundle
 # `DIR/Payload/rustcraft.app` (its Info.plist from crates/ios/Info.plist, its icons from the game's,
 # the game's data as a release has it beside `bin/`), signed ad hoc, and `DIR/rustcraft.ipa`, the
 # Payload folder zipped. DIR is `target/ios` by default. The executable is built in the `play`
@@ -65,8 +64,8 @@ name_the_build() {
     fi
 }
 
-# The files of assets/ a release carries for a client with a server of its own, as the asset pack
-# of Android has them (tools/dev/web-pack.py --with-mods), copied into the data folder `$1`
+# The files of assets/ a release carries, as the asset pack of Android has them
+# (tools/dev/web-pack.py), copied into the data folder `$1`
 copy_data() {
     python3 - "$1" <<'PY'
 import importlib.util
@@ -79,7 +78,7 @@ web_pack = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(web_pack)
 assets, data = Path("assets"), Path(sys.argv[1])
 paths = [p for p in web_pack.candidates(assets) if web_pack.packed(p)]
-paths = sorted(set(paths) | set(web_pack.built_mods(assets)))
+paths = sorted(set(paths))
 size = 0
 for path in paths:
     to = data / path
@@ -107,19 +106,6 @@ build() {
     command -v xcrun >/dev/null || die "no xcrun: install Xcode"
     name_the_build
     add_target
-
-    # the mods of the packs the app carries, which its solo worlds run
-    local packs=()
-    for manifest in assets/content/*/mod/Cargo.toml; do
-        [ -f "$manifest" ] && packs+=("$(basename "$(dirname "$(dirname "$manifest")")")")
-    done
-    if [ ${#packs[@]} -gt 0 ]; then
-        if [ "$profile" = release ]; then
-            tools/dev/build-mods.sh "${packs[@]}"
-        else
-            tools/dev/build-mods.sh --play "${packs[@]}"
-        fi
-    fi
 
     tools/dev/cargo.sh build --target "$TARGET" -p rustcraft-ios --profile "$profile"
     local built=target/$TARGET/$profile/rustcraft-ios

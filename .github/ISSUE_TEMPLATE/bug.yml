@@ -40,7 +40,6 @@ body:
       multiple: true
       options:
         - Singleplayer
-        - A dedicated server
         - The official network (hub, mini-games, Realms)
         - A world opened to friends
         - Menus, before any world
@@ -66,12 +65,11 @@ body:
     attributes:
       label: Logs
       description: >-
-        What the game or the server printed (run it from a terminal), around the moment of the
-        bug. For a low frame rate, attach a performance report of the game folder
-        (`perf-reports/<date>.txt`).
+        What the game printed (run it from a terminal), around the moment of the bug. For a low
+        frame rate, attach a performance report of the game folder (`perf-reports/<date>.txt`).
       render: text
   - type: textarea
     id: more
     attributes:
       label: Screenshots and anything else
-      description: Drag pictures or a short video here. Mods, an unusual setup, a world's seed.
+      description: Drag pictures or a short video here. An unusual setup, a world's seed.

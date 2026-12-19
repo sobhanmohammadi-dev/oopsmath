@@ -13,14 +13,13 @@ use crate::json::Json;
 type Layer<'a> = (&'a str, &'a [&'a str]);
 
 /// The crates of the root workspace, the lowest layer first. A crate depends on the layers under
-/// its own, never on its own nor on one above. Its dev-dependencies may be of its own layer too:
-/// the client's tests run a server, the client never does.
+/// its own, never on its own nor on one above. Its dev-dependencies may be of its own layer too.
 const LAYERS: &[Layer] = &[
     ("protocol", &["rustcraft-protocol"]),
     ("core", &["rc_core", "rc_telemetry"]),
     ("game logic", &["shared"]),
-    ("parts", &["codex", "rc_audio", "rc_modhost", "rc_perf"]),
-    ("sides", &["client", "server"]),
+    ("parts", &["codex", "rc_audio", "rc_perf"]),
+    ("sides", &["client"]),
     (
         "binaries",
         &[

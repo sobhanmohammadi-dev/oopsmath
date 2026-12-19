@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packs the data files a browser build of the client reads into one asset pack.
 
-    tools/dev/web-pack.py [--list] [--with-mods] ASSETS_DIR OUT_DIR
+    tools/dev/web-pack.py [--list] ASSETS_DIR OUT_DIR
 
 Writes OUT_DIR/assets-<hash>.pack, named after a hash of its bytes so that a browser may keep it
 for good, and prints its name. The page fetches it whole before the game starts
@@ -15,20 +15,14 @@ for good, and prints its name. The page fetches it whole before the game starts
 The files are those of ASSETS_DIR (`assets/`, the game's assets folder) that git tracks, or
 would (untracked but not ignored), less those the client never reads in a page:
 
-- the sources and builds of the mods (any `mod/` or `target/` folder), which servers run;
 - `network/`, the packs of the official network's games in an installed assets folder (`games/`
-  in the source tree, beside `assets/`, so never packed from it): their mods run on its servers,
-  and the client reads them only for the bench, which a page has not;
+  in the source tree, beside `assets/`, so never packed from it);
 - `icons/` and `credits.txt`, which the client's binary embeds;
-- Rust files, Cargo's manifests and locks, built mods (`*.wasm`) and hidden files. A pack's
-  manifest, `pack.toml`, goes in.
+- Rust files, Cargo's manifests and locks, built mods (`*.wasm`), hidden files and any `mod/`
+  or `target/` folder. A pack's manifest, `pack.toml`, goes in.
 
 Without git, every file of ASSETS_DIR less those. With --list, prints each packed file and its
 size.
-
-With --with-mods, the pack also holds the built mods of the packs of `content/`
-(`content/<pack>/*.wasm`, which `just build-mods` writes and git ignores), for a build with a
-server of its own: the Android app (`tools/dev/android.sh`), whose solo worlds run them.
 """
 
 import hashlib
@@ -76,13 +70,6 @@ def packed(path: str) -> bool:
     return PurePosixPath(path).suffix not in SKIPPED_SUFFIXES
 
 
-def built_mods(assets: Path) -> list[str]:
-    """The paths under `assets` of the mods built for its packs of `content/`."""
-    return sorted(
-        str(PurePosixPath(*p.relative_to(assets).parts)) for p in assets.glob("content/*/*.wasm")
-    )
-
-
 def encode(files: list[tuple[str, bytes]]) -> bytes:
     index = [MAGIC, struct.pack("<I", len(files))]
     for path, content in files:
@@ -94,14 +81,11 @@ def encode(files: list[tuple[str, bytes]]) -> bytes:
 def main() -> None:
     args = sys.argv[1:]
     listing = "--list" in args
-    with_mods = "--with-mods" in args
-    args = [a for a in args if a not in ("--list", "--with-mods")]
+    args = [a for a in args if a != "--list"]
     if len(args) != 2:
         sys.exit(__doc__)
     assets, out = Path(args[0]), Path(args[1])
     paths = [p for p in candidates(assets) if packed(p)]
-    if with_mods:
-        paths = sorted(set(paths) | set(built_mods(assets)))
     files = [(p, (assets / p).read_bytes()) for p in paths]
     if not files:
         sys.exit(f"web-pack: no asset file in {assets}")

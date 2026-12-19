@@ -1,7 +1,7 @@
 # rustcraft
 
-A voxel sandbox with survival, an underworld to go down into, and mini-games on its official
-server. Written in Rust with [Bevy](https://bevy.org).
+A voxel sandbox with survival, an underworld to go down into, a world builder and mini-games.
+Written in Rust with [Bevy](https://bevy.org).
 
 [![Check](https://github.com/rustcraft-dev/rustcraft/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/rustcraft-dev/rustcraft/actions/workflows/check.yml)
 [![Release](https://img.shields.io/github/v/release/rustcraft-dev/rustcraft)](https://github.com/rustcraft-dev/rustcraft/releases/latest)
@@ -9,35 +9,23 @@ server. Written in Rust with [Bevy](https://bevy.org).
 ![A bay between conifers and autumn woods, under a snowy peak](./docs/screenshots/terrain.webp)
 
 Procedural worlds with biomes, villages, dungeons and caves; survival with hunger, tools, a
-furnace, enchantments and hostile mobs; the Abyss, a shaft 400 blocks across down to a boss;
-multiplayer on your own server, in a realm, or with friends from a world of Singleplayer; and
-mods in Rust compiled to WebAssembly, loaded while the server runs. The whole list:
+furnace, enchantments and hostile mobs; the Abyss, a shaft 400 blocks across down to a boss; the
+world builder and its templates; and mini-games on the official network. The whole list:
 [what is in the game](./docs/play/features.md).
 
 ## Play
 
-Download the game for **Windows** or **Linux** from the
+Download the game for **Windows**, **Linux** or **macOS** from the
 [Releases page](https://github.com/rustcraft-dev/rustcraft/releases). Extract it and run
 `bin/rustcraft`; keep `data/` beside `bin/`.
 [Install the game](./docs/play/install.md) has the details.
 
-Run a server with one command:
-
-```sh
-docker run -d --name rustcraft --read-only \
-    -v rustcraft-data:/data -p 8000:8000/udp -p 8001:8001/udp \
-    ghcr.io/rustcraft-dev/rustcraft/rustcraft-server
-```
-
 The player guide:
 
 - [Controls](./docs/play/controls.md): every key, and how to change them.
-- [Multiplayer](./docs/play/multiplayer.md): servers, realms, inviting friends, the official
-  server.
-- [Accounts](./docs/play/accounts.md) and [Realms](./docs/play/realms.md).
 - [Saves and settings](./docs/play/saves.md): where the worlds and the settings are kept.
-- [Run a server](./docs/play/run-a-server.md): ports, options, Docker, operators, bans and the
-  whitelist; [command-line options](./docs/play/command-line.md) of the game.
+- [Command-line options](./docs/play/command-line.md) of the game.
+- [Claude](./docs/play/claude.md): the agent that builds beside you.
 
 The same in the game: the Codex (F1). On the web: the wiki, in `apps/web/wiki/`.
 
@@ -54,15 +42,11 @@ just play
 ```
 
 The first build compiles Bevy and takes a while; the next ones take seconds to a minute. What
-`just install` installs on each platform, the other recipes (`just client 2`, `just server`, a release folder)
+`just install` installs on each platform, the other recipes (`just client 2`, a release folder)
 and how to keep the builds short: [Build the game](./docs/tutorials/first-build.md).
 
 ## Make things
 
-- [Write a mod](./docs/tutorials/first-mod.md) in Rust, compiled to WebAssembly: new blocks
-  that act, commands, mobs, worldgen. The server swaps it in while it runs.
-- [Build a mini-game](./docs/tutorials/first-minigame.md) with the kit of the mini-games, and try
-  it on the bench without a server.
 - [Add a block](./docs/how-to/add-a-block.md), an item or a recipe without recompiling: content
   is data, in `assets/content/`.
 

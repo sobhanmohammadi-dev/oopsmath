@@ -40,8 +40,8 @@ with your own Apple ID from a computer, or to play in Safari.
 
 ## Android
 
-The Android app runs on Android 10 or later, with Vulkan: solo worlds, the Abyss and its mods, and
-the servers of the official network. It is not on a store: download the APK from
+The Android app runs on Android 10 or later, with Vulkan: solo worlds, the Abyss and the servers of
+the official network. It is not on a store: download the APK from
 [the download page](https://rustcraft.dev/download/) on the phone (the latest release's, else the
 nightly's), open it and allow the browser to install apps. Every APK is signed with the same key,
 so a newer one installs over the old one and keeps your worlds; one you built yourself (`just
@@ -58,7 +58,7 @@ server and the servers you join, with your account; no solo world. On an iPhone,
 
 You can download the game for **Windows**, **Linux** and **macOS** (Apple silicon, M1 and later) from the [Releases page](https://github.com/rustcraft-dev/rustcraft/releases) of the GitHub repository.
 
-Once downloaded, extract the archive for your operating system. Run `bin/rustcraft` (`bin\rustcraft.exe` on Windows); `bin/rustcraft-server` is the dedicated server. Keep the `data` folder next to `bin`. `SHA256SUMS.txt` of a release holds the checksums of the archives.
+Once downloaded, extract the archive for your operating system. Run `bin/rustcraft` (`bin\rustcraft.exe` on Windows). Keep the `data` folder next to `bin`. `SHA256SUMS.txt` of a release holds the checksums of the archives.
 
 On Linux, the game and the launcher need glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 and
 later; `ldd --version` prints it), and the game a GPU driver with Vulkan.
@@ -88,13 +88,12 @@ These links always give the last one. It has the next version's changes early, a
 of the nightly lists the newest changes, and the main menu says which one you play
 (`v0.27.0-nightly.20261210`). It uses the same game folder as the stable game: copy the worlds you
 care for first ([Saves](./saves.md)), since an older version may not open a world played in a newer
-one. To play with a friend, both of you need the same version, and so does the server
-([its image](./run-a-server.md) has a `:nightly` too).
+one. To play with a friend, both of you need the same version.
 
 ## Updating
 
 A new version is a new archive: extract it over the old folder, or beside it. The worlds and the
 settings are not in that folder but in the game folder ([Saves](./saves.md)), so they stay.
-A server and the players who join it need the same version.
+Players who join the same world need the same version.
 
 To build the game from its sources instead, see [Build the game](../tutorials/first-build.md).

@@ -109,7 +109,7 @@ generate-release-folder: create-game-folders
 xtask *args:
     cargo run --quiet --package xtask -- {{args}}
 
-# Writes the generated pages of docs/reference/ (cli.md, commands.md, modapi.md) from the code;
+# Writes the generated pages of docs/reference/ (cli.md, commands.md) from the code;
 # `just docs --check` only tells which differ. See `cargo xtask help`.
 docs *args:
     cargo run --quiet --package xtask -- docs {{args}}

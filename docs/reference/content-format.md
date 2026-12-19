@@ -26,7 +26,7 @@ names. The names are what matters, not the file nor the folder: they are shared 
 every pack (a pack prefixes its own, `abyss_rootstone`), and a block or an item is defined in one file
 only (two files that define it are an error naming both). A new file, `amber.ron`, is enough for
 a new feature. A pack may also carry mods, Rust compiled to WebAssembly, which give its blocks
-and its mobs their behaviour: `docs/MODS.md`.
+and its mobs their behaviour: `docs/reference/content-format.md`.
 Each file is one `( ... )` with any of these keys, all optional: `blocks`, `items`, `tags`,
 `recipes`, `smelting`, `fuel`, `families`, `mobs`, `biomes`. `//` comments are fine. The names are
 snake_case, as the commands name them (`oak_log`); the texture of a block or an item is named
@@ -93,7 +93,7 @@ being read in a later version.
 ## The pack of a world
 
 A world may have a pack of its own, `<world>/claude/pack/`: the content Claude invents in it
-(`invent`, `crates/server/src/agent/invent.rs`), one invention a `<name>.ron`, its pictures in
+(`invent`, `crates/client/src/solo/agent/invent.rs`), one invention a `<name>.ron`, its pictures in
 `textures/blocks/` and `textures/items/`, and a `pack.toml` of id `world`. The server reads it
 after the packs of the game (`Content::load_selected_packs_and`), at start and on each `/reload`;
 its names are shared with the game's, and one of the game's defined again is an error of the
@@ -143,7 +143,7 @@ A field left out takes its default:
 | `opacity: 0..15` | Light it takes | from `look` (decoration and glass 0, solid and other 1) |
 | `collision`, `outline` | `FullBlock`, `None` or `Aabb((min: (x, y, z), max: (x, y, z)))`, inside the cell, up to 1.5 high | `FullBlock`; `outline` is `collision` |
 | `usable`, `replaceable`, `tall`, `glass`, `container`, `submerged`, `hangs`, `cushion`, `climb`, `bounce`, `portal_proof` | The flags: right click uses it, placing replaces it, fence-high, glass panes reach it, holds items, grows under water, hangs from above, a landing on it takes no fall damage whatever the height, it is climbed as a ladder (slow fall, climb by jumping or walking against it, hold on by sneaking), a landing on it takes no fall damage and throws the player back up about 14 blocks, higher from higher, unless it sneaks, no portal of the portal gun opens on it however solid it is (`portal_proof_plating`, the walls of The Chambers) | false |
-| `behaviour` | `None`, `Furnace(lit: false)` or `Scripted` (a right click on it goes to the mod of its pack, `docs/rfcs/wasm-mods.md`); any other behaviour is a Rust change | `None` |
+| `behaviour` | `None`, `Furnace(lit: false)` or `Scripted` (reserved content behaviour); any other behaviour is a Rust change | `None` |
 | `sapling`, `soil: [..]`, `toggled`, `top`, `hardens` | Block or item names for leaves, plants, doors and gates, concrete | none |
 | `palette: (form, base, item)` | A slab, stairs, door, trapdoor or gate of a base block (`Form`) | none |
 | `ambience: "sound"` | A loop the block is heard by, `assets/sounds/<sound>.ogg` (`"waterfall"`): the client counts these blocks in each chunk it draws and plays the loop from their middle, from up to 4 of the nearest such chunks within 64 blocks, louder the nearer and the more blocks; the loops of one sound together are no louder than the loudest of them. A liquid is heard where it falls only (water: `"waterfall"`) | none |
@@ -162,7 +162,7 @@ A field left out takes its default:
 
 A block whose use a mod gives is `Scripted`: a right click on it places nothing and uses no
 held item, and the server hands it to the mod of the pack that registered the block
-(`docs/MODS.md`). Sneaking places a block against it, as against a chest:
+(`docs/reference/content-format.md`). Sneaking places a block against it, as against a chest:
 
 ```ron
 (
@@ -225,9 +225,9 @@ the `Tool` type, as in `tools.ron`; the loader does not enforce it.
 (`Roll`, `Slide`, `Mantle`, `WallKick`, `Climb`, `Glide`, `Grapple`, `Blink`, `RisingColumn`,
 `EtherBridge`, `AirJump`, `Rocket`, `SlowFall`, `ChargedJump`, `Slam`, `Gust`, `Dash`), at least one and each once. An accessory is worn alone: it needs `stack: 1`.
 A pack declares its own accessories the same way, in its `.ron` (the probe pack's
-`probe_crampons`, `crates/server/tests/fixtures/packs/probe/probe.ron`): worn, they grant the engine's
+`probe_crampons`, `crates/client/src/solo/tests/fixtures/packs/probe/probe.ron`): worn, they grant the engine's
 moves as the game's do, and its mod may lend them (`players::lock_accessories`,
-`docs/MODS.md`). A move beyond the list is engine work.
+`docs/reference/content-format.md`). A move beyond the list is engine work.
 
 ```ron
 (
@@ -362,7 +362,7 @@ the commands and in other files. To rename a block, give it the new key and put 
 `mobs.ron` has one entry per kind of the engine (`MobKind::ALL`), which the Rust code gives
 its behaviour; the file gives it its numbers. A name no engine kind has defines a kind of a
 pack (`MobKind::Pack`), numbered after the engine's kinds, as a block of a pack is. Each field
-of a pack kind, in the shaft pack's glass moth (`crates/server/tests/fixtures/packs/shaft/shaft.ron`) with every optional
+of a pack kind, in the shaft pack's glass moth (`crates/client/src/solo/tests/fixtures/packs/shaft/shaft.ron`) with every optional
 field it uses written out:
 
 ```ron
@@ -415,7 +415,7 @@ saved. The Ember Mother's summons her as a mod does (`mobs::summon-boss`) with h
 a world without a lair only: elsewhere, or while she is there, the egg goes back to the player.
 
 A pack kind is always scripted: its pack's mod tells it what to do five times a second (stand,
-wander, walk or fly to a point, attack a player; `docs/MODS.md`), and the engine moves it; the
+wander, walk or fly to a point, attack a player; `docs/reference/content-format.md`), and the engine moves it; the
 engine neither spawns, breeds, tames, leashes nor grazes it, nor gives it a hunt (a mod may tame
 it, `mobs::tame`: with `mount: true` its owner then rides it as a flying mount). It strikes
 with its `strike`, if it has one, when its mod tells it to attack. It has health, takes blows,
@@ -602,10 +602,10 @@ DIR is the folder of the `*.ron` files, which must hold the complete base set (e
 item of the engine, every mob, the biomes): a partial folder fails the engine check, and the error is
 named after the folder, not a file. DIR is checked alone, without the packs. No DIR means the
 files the server reads: those of the base game, then those of every pack beside it; the built
-mods of the packs are then loaded too, and their `init` run (`docs/MODS.md`).
+mods of the packs are then loaded too, and their `init` run (`docs/reference/content-format.md`).
 
 Speed: the check itself takes about 0.5 s, but `just check-content` is `cargo run -p server`,
-so it first rebuilds the server when `crates/shared/` or `crates/server/` changed (not for `assets/lang/*.ron` or
+so it first rebuilds the server when `crates/shared/` or `crates/client/src/solo/` changed (not for `assets/lang/*.ron` or
 `assets/codex/guides/*.md`, which only the client embeds); on a cold `target/` that is a full
 server build. Editing `assets/content/*.ron` alone rebuilds nothing.
 
@@ -617,8 +617,7 @@ the watcher misses. The result is all or nothing:
   meshes, recipes and item browser), and told in the chat and the log. A block keeps its number.
 - **An error**: nothing changes. The error goes to the server's log and to the chat of the
   operators (`Content files not reloaded: <file>: <key>: <reason>`), the other players being
-  told nothing, and the game goes on with the content it had. At the start of the game or of
-  a dedicated server, an error stops it instead. A solo world opened after a file broke while
+  told nothing, and the game goes on with the content it had. At the start of the game, an error stops it instead. A solo world opened after a file broke while
   the game ran plays with the content the game holds, and its player is told the error in the
   chat on joining (`Content files not used: <file>: <key>: <reason>`).
 - **Warnings**: a block or an item that no earlier content had is told, as `block "tourch" in

@@ -57,7 +57,7 @@ The others:
   a game that could not start.
 - **Android** has no watcher: the next start of the app sends the run (`run::sweep`).
 - **A browser page** sends its panics itself (`sendCrash` of `apps/web/play/index.html`).
-- **A server of the hub** sends each panic from its hook (`crates/server/src/perf/telemetry.rs`).
+- **A server of the hub** sends each panic from its hook (`crates/client/src/solo/perf/telemetry.rs`).
 
 ## A stay in a world
 

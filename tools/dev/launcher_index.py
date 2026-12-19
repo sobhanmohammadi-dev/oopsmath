@@ -40,8 +40,6 @@ CHANGES = "crates/protocol/changes"
 WORLD_FORMAT = [
     "crates/shared/src/world/meta.rs",
     "shared/src/world/meta.rs",
-    "crates/server/src/world/format.rs",
-    "server/src/world/format.rs",
 ]
 STABLE = re.compile(r"v(\d+)\.(\d+)(?:\.(\d+))?")
 NIGHTLY = re.compile(r"rustcraft-(.+-nightly\.\d{8})\.json")

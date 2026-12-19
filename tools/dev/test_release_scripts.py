@@ -207,7 +207,6 @@ class Nightly(unittest.TestCase):
         self.publish(github, "new", NEW)
         self.check_whole(github, "new", NEW)
         self.assertEqual((github.named(PREVIOUS), github.named(NEXT)), (["Nightly old"], []))
-        self.assertEqual(github.image, NEW)
         (shown,) = github.shown()
         self.assertTrue(shown["prerelease"])
         self.assertEqual(shown["make_latest"], "false")
@@ -227,7 +226,6 @@ class Nightly(unittest.TestCase):
                         self.publish(github, "new", NEW)
                     if github.shown()[0]["name"] == "Nightly old":
                         self.check_whole(github, "old", OLD)
-                        self.assertEqual(github.image, OLD)
                     else:
                         self.check_whole(github, "new", NEW)
                     # the next run ends the work
@@ -236,7 +234,6 @@ class Nightly(unittest.TestCase):
                     self.check_whole(github, "new", NEW)
                     self.assertEqual(github.named(NEXT), [])
                     self.assertEqual(github.named(PREVIOUS), ["Nightly old"])
-                    self.assertEqual(github.image, NEW)
                     self.check_kept(github, "new", NEW)
 
     def check_kept(self, github, version, commit):
@@ -447,7 +444,7 @@ class Nightly(unittest.TestCase):
         self.publish(github, "new", NEW)
         nightly_release.rollback(github, pause=0)
         self.check_whole(github, "old", OLD)
-        self.assertEqual((github.named(PREVIOUS), github.image), (["Nightly new"], OLD))
+        self.assertEqual(github.named(PREVIOUS), ["Nightly new"])
         nightly_release.rollback(github, pause=0)
         self.check_whole(github, "new", NEW)
 
@@ -688,23 +685,14 @@ class LauncherVersion(unittest.TestCase):
 
 
 class Archive(unittest.TestCase):
-    def test_an_archive_without_a_binary_or_the_mod_of_a_pack_is_refused(self):
-        with tempfile.TemporaryDirectory() as folder:
-            repository = Path(folder)
-            for pack in ("assets/content/abyss", "games/lobby"):
-                (repository / pack / "mod").mkdir(parents=True)
-                (repository / pack / "mod/Cargo.toml").touch()
-            # a pack without a mod needs none built
-            (repository / "assets/content/rustcraft").mkdir()
-            whole = {*generate_release.FILES, *generate_release.BINARIES}
-            whole |= {"data/content/abyss/gameplay.wasm", "data/network/lobby/gameplay.wasm"}
-
-            self.assertEqual(generate_release.missing(whole, repository, False), [])
-            for name in whole:
-                self.assertTrue(generate_release.missing(whole - {name}, repository, False), name)
-            # the binaries of the other system are not those of this one
-            lacking = generate_release.missing(whole, repository, True)
-            self.assertEqual(lacking, [f"{name}.exe" for name in generate_release.BINARIES])
+    def test_an_archive_without_a_file_of_the_game_is_refused(self):
+        whole = {*generate_release.FILES, *generate_release.BINARIES}
+        self.assertEqual(generate_release.missing(whole, False), [])
+        for name in whole:
+            self.assertTrue(generate_release.missing(whole - {name}, False), name)
+        # the binary of the other system is not that of this one
+        lacking = generate_release.missing(whole, True)
+        self.assertEqual(lacking, [f"{name}.exe" for name in generate_release.BINARIES])
 
     def test_the_names_of_both_kinds_of_archive_are_read_from_their_root(self):
         import shutil

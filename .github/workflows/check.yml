@@ -5,8 +5,8 @@ name: Check
 # diff (tools/dev/ci_plan.py: the parts of the repository each file belongs to) and the jobs of
 # the parts that changed run; the others are skipped. Two verdicts end it, each green when every
 # job it waits for that ran passed: `ok`, of every job, which a protection of main would require;
-# and `deploy-ok`, of the jobs of what the machine of the official server runs (not the client's),
-# after which that machine deploys a commit of main (ops/systemd/rustcraft-autoupdate.sh).
+# and `deploy-ok`, of the jobs of what the machine of the official services runs (not the
+# client's), after which that machine deploys a commit of main (ops/systemd/rustcraft-autoupdate.sh).
 #
 # The diff of a push of main is taken since the commit of the newest green run of Check that is
 # an ancestor (not since the push before: a run that waited gives way to the next push and never
@@ -124,9 +124,8 @@ jobs:
             ;;
         esac
 
-  # Formatting on its own, in a minute: when it failed as the first step of `check`, the mods
-  # were not built, clippy did not run, and the tests ran without the mods, burying the real
-  # failures under a hundred "is not built" ones.
+  # Formatting on its own, in a minute: when it failed as the first step of `check`, clippy did
+  # not run and buried the real failure under style complaints.
   fmt:
     needs: plan
     if: needs.plan.outputs.game == 'true'
@@ -260,67 +259,8 @@ jobs:
     - name: Check the Android build
       run: tools/dev/android.sh check
 
-  # Everything but the client: what the machine of the official server runs, apart from the
-  # hub (the job `hub`)
-  shared-server:
-    needs: plan
-    if: needs.plan.outputs.game == 'true' || needs.plan.outputs.content == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v7
-
-    - name: Set up the Rust build
-      uses: ./.github/actions/setup-rust
-      with:
-        cache-key: tests
-        wasm-cache: 'true'
-
-    - name: Build the mods
-      id: mods
-      run: sh tools/dev/build-mods.sh
-
-    # Each suite below runs whatever the suites before it gave: the failures of one hid those of
-    # the next. None runs when the preparation failed (the mods are built only after the rest of
-    # it): without mold or the mods, every suite fails and buries the one cause.
-    - name: Run the tests of shared and the Codex
-      if: ${{ !cancelled() && steps.mods.outcome == 'success' }}
-      run: >-
-        cargo test -p shared -p codex -p rc_core -p rc_perf -p rc_audio -p xtask -p rustcraft-protocol
-        --no-fail-fast
-      env:
-        RUST_BACKTRACE: 1
-
-    - name: Run the unit tests of the server
-      if: ${{ !cancelled() && steps.mods.outcome == 'success' }}
-      run: cargo test -p server --lib --bins --no-fail-fast
-      env:
-        RUST_BACKTRACE: 1
-
-    # One process per test, as many at once as the runner has cores; a plain `cargo test` would
-    # run the binary once per file, one after the other
-    - name: Install cargo-nextest
-      id: nextest
-      if: ${{ !cancelled() && steps.mods.outcome == 'success' }}
-      uses: taiki-e/install-action@v2
-      with:
-        tool: cargo-nextest
-
-    - name: Run the integration tests of the server
-      if: ${{ !cancelled() && steps.nextest.outcome == 'success' }}
-      run: tools/dev/test-server-it.sh
-      env:
-        RUST_BACKTRACE: 1
-        NEXTEST_TEST_THREADS: num-cpus
-        # one more try for a test that fails, reported FLAKY when it then passes (.config/nextest.toml)
-        NEXTEST_PROFILE: ci
-
-  # The native tests of the mods' plain libraries, of the kit of the mini-games and of the
-  # habitants (tools/dev/test-native-mods.sh, as `just check` runs them), with the profile
-  # `mod-test` of each workspace that has one.
-  native-mods:
+  # The shared crates' tests: the parts the client builds on.
+  shared-tests:
     needs: plan
     if: needs.plan.outputs.game == 'true' || needs.plan.outputs.content == 'true'
     runs-on: ubuntu-latest
@@ -333,16 +273,16 @@ jobs:
     - name: Set up the Rust build
       uses: ./.github/actions/setup-rust
       with:
-        cache-key: native-mods
-        save-cache: 'true'
+        cache-key: tests
 
-    - name: Run the native tests of the mods
-      run: tools/dev/test-native-mods.sh
+    - name: Run the tests of shared and the Codex
+      run: >-
+        cargo test -p shared -p codex -p rc_core -p rc_perf -p rc_audio -p xtask -p rustcraft-protocol
+        --no-fail-fast
       env:
         RUST_BACKTRACE: 1
 
-  # The client's tests but the end-to-end ones: units and goldens, in one process. It saves the
-  # cache of the test builds: its build holds the server's (a dev-dependency of the client).
+  # The client's tests but the end-to-end ones: units and goldens, in one process.
   client-unit:
     needs: plan
     if: needs.plan.outputs.game == 'true' || needs.plan.outputs.content == 'true'
@@ -358,11 +298,7 @@ jobs:
       with:
         cache-key: tests
         save-cache: 'true'
-        wasm-cache: 'true'
         shader-cache: client-unit
-
-    - name: Build the mods
-      run: sh tools/dev/build-mods.sh
 
     # The report of the goldens that differ is this run's only, never one the cache restored
     - name: Clear the report of the goldens
@@ -376,8 +312,7 @@ jobs:
         RUST_BACKTRACE: 1
         LP_NUM_THREADS: 2
 
-    # The game's binary (crates/game), which links the client: here, with the client's build,
-    # rather than in `shared-server`
+    # The game's binary (crates/game), which links the client
     - name: Run the tests of the game's binary
       if: ${{ !cancelled() }}
       run: cargo test -p rustcraft-game --no-fail-fast
@@ -434,11 +369,7 @@ jobs:
       uses: ./.github/actions/setup-rust
       with:
         cache-key: tests
-        wasm-cache: 'true'
         shader-cache: client-e2e-${{ matrix.shard }}
-
-    - name: Build the mods
-      run: sh tools/dev/build-mods.sh
 
     - name: Install cargo-nextest
       uses: taiki-e/install-action@v2
@@ -810,11 +741,7 @@ jobs:
       uses: ./.github/actions/setup-rust
       with:
         cache-key: tests
-        wasm-cache: 'true'
         shader-cache: nightly-e2e-${{ matrix.shard }}
-
-    - name: Build the mods
-      run: sh tools/dev/build-mods.sh
 
     - name: Install cargo-nextest
       uses: taiki-e/install-action@v2
@@ -893,14 +820,14 @@ jobs:
         else
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label bug --body "$body"
         fi
-  # The verdict of what the machine of the official server runs, read by
-  # ops/systemd/rustcraft-autoupdate.sh (renaming it means renaming it there): the server, the
-  # packs and their mods, the habitants, the hub and its web admin. Not the client's jobs, nor
-  # web-check: the browser game is not in the machine's images, rustcraft-web-update.sh installs
-  # the builds of web.yml apart. A red client never holds the server back. Same logic as `ok`.
+  # The verdict of what the machine of the official services runs, read by
+  # ops/systemd/rustcraft-autoupdate.sh (renaming it means renaming it there): the shared crates,
+  # the hub and its web admin. Not the client's jobs, nor web-check: the browser game is not in
+  # the machine's images, rustcraft-web-update.sh installs the builds of web.yml apart. A red
+  # client never holds the deployment back. Same logic as `ok`.
   deploy-ok:
     if: always()
-    needs: [plan, fmt, clippy, shared-server, native-mods, hub, hub-admin]
+    needs: [plan, fmt, clippy, shared-tests, hub, hub-admin]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -927,7 +854,7 @@ jobs:
   # of main looks at; the nightly takes the newest commit whose run of Check is green.
   ok:
     if: always()
-    needs: [plan, fmt, test-hygiene, clippy, web-check, android-check, shared-server, native-mods,
+    needs: [plan, fmt, test-hygiene, clippy, web-check, android-check, shared-tests,
       client-unit, client-e2e, hub, hub-admin, launcher, launcher-macos, launcher-installer,
       audio-lint, install-linux, install-play, e2e-all, e2e-report, deploy-ok]
     runs-on: ubuntu-latest

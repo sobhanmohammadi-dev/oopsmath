@@ -6,7 +6,7 @@
 # plain Cargo. The Justfile and the scripts build, test and lint through this; `cargo run` stays
 # plain, so that a game run keeps its terminal.
 #
-#   tools/dev/cargo.sh test -p server --lib
+#   tools/dev/cargo.sh test -p client --lib
 if command -v cargo-gc >/dev/null 2>&1; then
     exec cargo gc "$@"
 fi

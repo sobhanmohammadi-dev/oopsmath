@@ -23,9 +23,6 @@ changelog:
         - "area:minigames"
         - "area:hub"
         - "area:multiplayer"
-    - title: Mods
-      labels:
-        - "area:mods"
     - title: Documentation
       labels:
         - documentation

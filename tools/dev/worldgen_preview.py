@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the files dumped by `crates/server/examples/worldgen_dump.rs`, to judge the world generation.
+"""Draws world generation dumps, to judge the world generation.
 
     worldgen_preview.py map   <dump> <out.png>   top view: shaded relief coloured by top block
     worldgen_preview.py biome <dump> <out.png>   top view coloured by biome

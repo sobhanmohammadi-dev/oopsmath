@@ -1,6 +1,6 @@
 # Run the arena of the bodies
 
-The arena (`crates/server/src/agent/brain/arena.rs`) plays whole games of survival with a body of
+The arena (`crates/client/src/solo/agent/brain/arena.rs`) plays whole games of survival with a body of
 Claude, headless, on a world generated from a fixed seed: hostile mobs at night, hunger, death and
 respawn, as for a player. Each challenge gives the body one goal (`brain::goal::Pursue`, what
 `body_goal` starts) from an empty inventory, played through its brain as a body of Claude plays

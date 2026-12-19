@@ -3,10 +3,10 @@
 use bevy::prelude::*;
 use shared::messages::PlayerId;
 
-pub const BOT_IDS: PlayerId = 0xB07B_0700_0000_0000;
-
-pub fn is_bot(id: PlayerId) -> bool {
-    id >= BOT_IDS
+/// Bots are removed. No connected player may be treated as one: player ids are hashes and can
+/// fall anywhere in the `u64` range.
+pub fn is_bot(_id: PlayerId) -> bool {
+    false
 }
 
 #[derive(Resource, Default)]

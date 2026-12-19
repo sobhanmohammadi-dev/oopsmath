@@ -76,10 +76,6 @@ installing the same app again uses none.
 
 ### What differs from the other systems
 
-- **The mods run slower.** iOS forbids an app to make code as it runs: the mods of the packs
-  (the Abyss's, those of mini-games in solo worlds) are interpreted instead of compiled (wasmtime's
-  Pulley), several times slower. The game and the official servers, which run their mods
-  themselves, are as fast as elsewhere.
 - No vibration yet, and the links of the Codex do not open the browser.
 - The keyboard of the phone opens when you touch a text field.
 - Landscape only, as on Android.

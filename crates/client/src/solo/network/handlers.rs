@@ -319,7 +319,7 @@ pub(super) fn auth_register_request(
         debug!("Ignoring a second authentication request from client {client_id}");
         return ControlFlow::Continue(());
     }
-    // the ids of the bots are theirs (`bots::BOT_IDS`)
+    // bots are removed: this always lets a real player id through
     if crate::solo::bots::is_bot(client_id) {
         warn!("Refusing client {client_id}: the id of a bot");
         server.disconnect(client_id);

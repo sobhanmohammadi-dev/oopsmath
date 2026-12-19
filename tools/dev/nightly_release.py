@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Publishes the nightly: the GitHub pre-release `nightly`, its tag, and the server image `:nightly`.
-Run by .github/workflows/nightly.yml, with `gh` and `docker` logged in:
+"""Publishes the nightly: the GitHub pre-release `nightly` and its tag.
+Run by .github/workflows/nightly.yml, with `gh` logged in:
 
     nightly_release.py publish --version V --commit SHA --notes FILE --dist DIR
         [--protocol-id N --protocol-hash 0xHEX] [--world-format N]
@@ -149,12 +149,6 @@ class GitHub:
             self.api("POST", "git/refs", {"ref": f"refs/tags/{tag}", "sha": commit})
         else:
             self.api("PATCH", f"git/refs/tags/{tag}", {"sha": commit, "force": True})
-
-    def move_image(self, commit):
-        image = f"ghcr.io/{self.repository}/rustcraft-server".lower()
-        source = f"{image}:dev-{commit[:7]}"
-        command = ["docker", "buildx", "imagetools", "create", "--tag", f"{image}:{TAG}", source]
-        subprocess.run(command, check=True)
 
 
 def retried(call, *args, pause=5, **kwargs):
@@ -410,9 +404,7 @@ def publish(github, version, commit, notes, dist, pause=5, build=None):
 
     shown = tagged(github.releases(), TAG, draft=False)
     if shown and holds(shown[0], files):
-        # this job run again after the image or BUILDS failed: the nightly before stays the
-        # previous one
-        github.move_image(commit)
+        # this job run again after BUILDS failed: the nightly before stays the previous one
         if build:
             keep_build(github, version, commit, archives, dist, build, pause)
         return
@@ -431,7 +423,6 @@ def publish(github, version, commit, notes, dist, pause=5, build=None):
         for older in tagged(github.releases(), PREVIOUS, draft=True):
             if older["id"] != old["id"]:
                 github.delete_release(older)
-    github.move_image(commit)
     if build:
         keep_build(github, version, commit, archives, dist, build, pause)
 
@@ -444,7 +435,6 @@ def rollback(github, pause=5):
     previous = max(kept, key=lambda release: release["created_at"])
     commit = previous["target_commitish"]
     swap(github, previous, commit, pause)
-    github.move_image(commit)
     return commit
 
 
@@ -454,9 +444,7 @@ def introduction(repository, version, commit):
     return (
         f"**{version}**, built from [`{commit[:7]}`]({url}/commit/{commit}): the game as it is on "
         "`main`, before the next version. It may break: keep a copy of the worlds you care for, and "
-        f"take the [latest release]({url}/releases/latest) for a stable game. A game and a server "
-        "need the same network protocol to play together.\n\n"
-        f"Server image: `ghcr.io/{repository}/rustcraft-server:nightly`\n\n"
+        f"take the [latest release]({url}/releases/latest) for a stable game.\n\n"
     )
 
 

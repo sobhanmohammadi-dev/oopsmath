@@ -77,10 +77,8 @@ class Classification(unittest.TestCase):
     def test_a_generated_reference_page_runs_the_tests_that_compare_it(self):
         self.assertIn("content", parts("docs/reference/commands.md"))
 
-    def test_a_pack_s_data_runs_the_tests_and_its_mod_the_whole_game(self):
+    def test_a_pack_s_data_runs_the_tests_that_read_it(self):
         self.assertEqual(parts("games/lobby/pack.toml"), {"content"})
-        self.assertIn("game", parts("games/lobby/mod/src/lib.rs"))
-        self.assertIn("game", parts("assets/content/abyss/mod/src/lib.rs"))
 
     def test_a_sound_runs_its_lint_and_the_tests_that_load_it(self):
         self.assertTrue({"audio", "content"} <= parts("assets/sounds/block/stone.ogg"))
@@ -135,11 +133,11 @@ class Workflow(unittest.TestCase):
         jobs = re.findall(r"^  ([a-z0-9-]+):\n", self.text.split("\njobs:\n", 1)[1], re.M)
         self.assertEqual(set(jobs) - {"ok"}, self.needs_of("ok"))
 
-    def test_the_deploy_verdict_waits_for_the_server_and_the_hub_and_not_the_client(self):
-        # what the machine of the official server runs, and nothing that would let a red client
-        # hold its deploys back
+    def test_the_deploy_verdict_waits_for_the_hub_and_not_the_client(self):
+        # the hub is the only service left, and nothing that would let a red client hold its
+        # deploys back
         needs = self.needs_of("deploy-ok")
-        self.assertTrue({"plan", "shared-server", "hub", "hub-admin"} <= needs)
+        self.assertTrue({"plan", "hub", "hub-admin"} <= needs)
         self.assertFalse({n for n in needs if n.startswith(("client-", "e2e-", "launcher"))})
         job = self.text.split("\n  deploy-ok:\n", 1)[1].split("\n  ok:\n")[0]
         self.assertIn("if: always()", job)

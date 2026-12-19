@@ -186,8 +186,8 @@ jobs:
           android-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}-
           android-
 
-    # rustup is on the runner: the toolchain of rust-toolchain.toml with the target of the mods;
-    # android.sh adds the phones' target
+    # rustup is on the runner: the toolchain of rust-toolchain.toml; android.sh adds the phones'
+    # target
     - name: Set up the Rust build
       run: rustup toolchain install
 

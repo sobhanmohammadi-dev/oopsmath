@@ -5,9 +5,7 @@ Part of the [architecture reference](README.md); the map of the repository is
 
 The game goes through netcode (renet) on one UDP port, the game port (`shared::DEFAULT_PORT`,
 8000, by default). The server list asks a server for its status before anyone joins it, on a
-second UDP port, the game port + 1 (`shared::status::status_port`), where a thread of the
-dedicated server answers (`crates/server/src/network/status.rs`); the integrated server of solo opens
-none. The status is not on the game socket because `NetcodeServerTransport` reads that socket
+second UDP port, the game port + 1 (`shared::status::status_port`), where a thread answers (`crates/client/src/solo/network/status.rs`). The status is not on the game socket because `NetcodeServerTransport` reads that socket
 itself and drops whatever is not netcode: a second reader would race it for packets.
 
 A request and a reply are both `STATUS_PACKET_LEN` = 32 bytes (`crates/protocol/src/status.rs`,
@@ -37,7 +35,7 @@ session wins, whatever the order of the systems.
 
 A server sends a player to another server with `ServerToClientMessage::Transfer { address,
 connect_token }` (`host:port`), on the authentication channel: `/transfer <player> <host:port>`
-(an operator's) or any system pushes into `PendingTransfers` (`crates/server/src/network/transfer.rs`),
+(an operator's) or any system pushes into `PendingTransfers` (`crates/client/src/solo/network/transfer.rs`),
 sent at the end of the tick; the server does not disconnect the player itself. On a server of
 the official network a transfer needs the connect token the hub issued with the place it gave
 (see the authenticated transport below), and `/transfer`, which has none, is refused. The client
@@ -137,8 +135,7 @@ the server is a refusal (the server drops a player whose name is in use), or an 
 when `sanitize_username` refuses ours; anything else is no answer, after which the status of a
 server is asked once, and a server of another protocol says so. After the authentication and
 before the game, a dropped connection is lost while loading; in the game, a disconnect by the
-server is a server that stopped (a dedicated server only disconnects a player when it shuts
-down), anything else a lost connection. A name no server accepts ends the session before a local
+server is a server that stopped, anything else a lost connection. A name no server accepts ends the session before a local
 server starts or a packet leaves. `CONNECT_TIMEOUT` (10 s) without a new step ends a session
 that is Connecting or Loading chunks. It counts from the last change of step, not from the start:
 a busy server may send the chunks of other players first, and each chunk that comes in is a new
@@ -170,4 +167,4 @@ connection), and the app exits once its server stopped, or after `STOP_TIMEOUT`.
 quits at once. "Save now" knows when the world is written from a `SaveCounter`
 (`crates/shared/src/lib.rs`), counters of the saves written and failed that the embedded server bumps
 and the client of the same process reads: nothing goes over the network, so the protocol is
-unchanged, and a dedicated server's saves are not counted.
+unchanged, and only the embedded simulation writes them.

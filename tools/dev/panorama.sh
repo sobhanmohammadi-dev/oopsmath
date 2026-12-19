@@ -7,8 +7,7 @@
 # - `lobby`: Le Brasier, the lobby of the official network, in its golden morning, from the air
 #   over the south edge of the Heart, opened from the bench as a player would.
 #
-# The mods of the place must be built first (`just build-mods abyss lobby`). Like every e2e test
-# it opens no window. It draws on the GPU (`BENCH_GPU=1`), with the shaders the players have at
+# Like every e2e test it opens no window. It draws on the GPU (`BENCH_GPU=1`), with the shaders the players have at
 # first: lavapipe takes too long to enter the world with them. The sharp pictures are left in
 # `target/ui-snapshots/panorama/<place>/` to look at. Look at the faces before committing them.
 #
