@@ -24,7 +24,7 @@ just play --player-name PlayerOne
 | `-a`, `--assets-folder-path <path>` | The folder textures and assets are read from. `just play` uses the repository's `assets/` folder. In a release, the default is the `data` folder beside the binary. |
 | `-p`, `--player-name <name>` | Plays under this name for one run. |
 | `--touch` | Uses the touch controls at once and keeps them, even after a key or a click. |
-| `--world-builder` | Launches the Creative world builder in an empty Void world, with a single block under the player. Press `Ctrl+S` to export the world as `world-builder.ron` in the game folder. |
+| `--world-builder [<world>]` | Launches the Creative world builder. Without a value, it opens an empty Void world with a single block under the player. With a file (`--world-builder world.ron`), it loads that world or template RON into the builder with its blocks, dummies, access marks and rules. Press `Ctrl+S` to export the world as `world-builder.ron` in the game folder. |
 | `--use-custom-textures` | Reads block and item textures from `graphics/custom_textures/` of the assets folder instead of `graphics/base_textures/`. |
 
 The game also reads the `RUST_LOG` environment variable to choose what it logs, for example

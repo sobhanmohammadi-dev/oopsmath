@@ -22,21 +22,30 @@ pub enum GameMode {
     /// neither breaks, places nor uses blocks, strikes, is struck or picks items up
     /// (`/spectator`).
     Spectator,
+    /// The mode of a world built in the world builder: the player has no health nor hunger and
+    /// cannot strike creatures, and it breaks only the blocks marked with the Break Access Tool
+    /// and places blocks only on those marked with the Put Access Tool (`world::access`).
+    Practice,
 }
 
 impl GameMode {
     /// Every mode, in the order of the enum.
-    pub const ALL: [GameMode; 4] = [
+    pub const ALL: [GameMode; 5] = [
         GameMode::Survival,
         GameMode::Creative,
         GameMode::Adventure,
         GameMode::Spectator,
+        GameMode::Practice,
     ];
 
     /// The modes a world may give its players by default (`--game-mode`): not the spectator's,
     /// which a player takes for itself.
-    pub const WORLD_DEFAULTS: [GameMode; 3] =
-        [GameMode::Survival, GameMode::Creative, GameMode::Adventure];
+    pub const WORLD_DEFAULTS: [GameMode; 4] = [
+        GameMode::Survival,
+        GameMode::Creative,
+        GameMode::Adventure,
+        GameMode::Practice,
+    ];
 
     /// The names `/gamemode` takes, in the order of `ALL`: its usage lists them.
     pub const NAMES: [&'static str; GameMode::ALL.len()] = {
@@ -56,6 +65,7 @@ impl GameMode {
             GameMode::Creative => "creative",
             GameMode::Adventure => "adventure",
             GameMode::Spectator => "spectator",
+            GameMode::Practice => "practice",
         }
     }
 
@@ -69,8 +79,21 @@ impl GameMode {
         matches!(self, GameMode::Creative | GameMode::Spectator)
     }
 
+    /// Whether the player has health and hunger and can be hurt. Practice has neither.
     pub fn takes_damage(self) -> bool {
         matches!(self, GameMode::Survival | GameMode::Adventure)
+    }
+
+    /// Whether the mode is the practice mode of a built world: no health nor hunger, no
+    /// attacks, and only the blocks marked for breaking and for placing.
+    pub fn is_practice(self) -> bool {
+        self == GameMode::Practice
+    }
+
+    /// Whether the player may strike creatures and other players. A spectator and a practice
+    /// player strike nothing.
+    pub fn may_attack(self) -> bool {
+        !matches!(self, GameMode::Spectator | GameMode::Practice)
     }
 
     /// Whether the player always flies, through the blocks, and touches nothing of the world:
@@ -83,7 +106,10 @@ impl GameMode {
     /// lights fires, shoots portals, tills, plants. The client's prediction and the server
     /// read it alike.
     pub fn may_build(self) -> bool {
-        matches!(self, GameMode::Survival | GameMode::Creative)
+        matches!(
+            self,
+            GameMode::Survival | GameMode::Creative | GameMode::Practice
+        )
     }
 
     /// Whether items come out of the item browser's catalog.
@@ -353,6 +379,14 @@ mod tests {
         assert!(!GameMode::Spectator.may_build() && !GameMode::Spectator.is_creative());
         assert!(!GameMode::Adventure.can_fly() && GameMode::Adventure.takes_damage());
         assert!(!GameMode::Adventure.may_build() && GameMode::Survival.may_build());
+        // Practice has no health nor hunger, no attacks, and still breaks and places blocks
+        let practice = GameMode::Practice;
+        assert_eq!(GameMode::from_name("practice"), Some(practice));
+        assert!(!practice.takes_damage());
+        assert!(!practice.may_attack());
+        assert!(practice.may_build());
+        assert!(!practice.can_fly() && !practice.is_creative() && practice.is_practice());
+        assert!(!GameMode::Survival.is_practice());
     }
 
     #[test]

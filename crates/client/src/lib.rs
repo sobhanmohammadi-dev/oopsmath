@@ -102,10 +102,11 @@ struct Args {
     )]
     touch: bool,
 
-    /// Launches directly in an empty Creative world with a single block under the player, to
-    /// build a static world template. Press Ctrl+S to save it as world-builder.ron.
-    #[arg(long, help = "Launch in the Creative world builder in an empty world")]
-    world_builder: bool,
+    /// Launches directly in the Creative world builder: an empty world with a single block
+    /// under the player, or the world or template in WORLD loaded into the builder
+    /// (`--world-builder world.ron`). Press Ctrl+S to save it as world-builder.ron.
+    #[arg(long, num_args = 0..=1, default_missing_value = "", value_name = "WORLD", help = "Launch in the Creative world builder, optionally loading a world or template RON")]
+    world_builder: Option<String>,
 }
 
 /// Runs the game, with the arguments of the command line. The game's binary installs the local

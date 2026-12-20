@@ -95,6 +95,10 @@ pub struct WorldData {
     /// What the world was made with (`WorldMeta::manifest`). The single-file formats had none.
     #[serde(skip)]
     pub manifest: Option<shared::WorldManifest>,
+    /// What is not a block: signs, bedrolls, dummies, access marks and rules (`Places`). The
+    /// single-file formats had none.
+    #[serde(default)]
+    pub places: super::home::Places,
     /// The format version it was read in: that of the process for a new world.
     #[serde(skip)]
     pub format_version: u32,

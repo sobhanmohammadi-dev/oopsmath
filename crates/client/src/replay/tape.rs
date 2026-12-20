@@ -302,7 +302,10 @@ pub fn role(message: &ServerToClientMessage) -> Role {
         | M::PlanetClock(_)
         // told to the shooter alone
         | M::PortalFarOutcome { .. }
-        | M::OpenDummy { .. } => Role::Screen,
+        | M::OpenDummy { .. }
+        | M::OpenRules { .. }
+        | M::ShowRulePanel { .. }
+        | M::CloseRulePanel { .. } => Role::Screen,
     }
 }
 

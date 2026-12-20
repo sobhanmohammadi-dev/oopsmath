@@ -122,6 +122,7 @@ impl From<LegacyWorldData> for WorldData {
             mob_names: None,
             orphaned_mobs: Vec::new(),
             manifest: None,
+            places: Default::default(),
             format_version: 0,
         }
     }

@@ -981,6 +981,9 @@ pub struct Decorations {
     /// What each dummy is: its skin, animation, texts and whether it is locked.
     #[serde(default)]
     pub dummies: Vec<(IVec3, crate::world::DummyData)>,
+    /// The cells marked for breaking and for placing in practice mode (`world::access`).
+    #[serde(default)]
+    pub access: crate::world::BlockAccess,
 }
 
 /// The blocks added with the furniture, as a pattern: for the matches over every block.

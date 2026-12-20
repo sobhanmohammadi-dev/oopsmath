@@ -185,6 +185,11 @@ fn ammo_slot(player: &Player, ammo: ItemId) -> Option<u32> {
 /// is down, and lets it down otherwise: part of the movement, which a client replays. A press a
 /// block took (`Player::place_wait_ms`) draws nothing.
 pub fn draw_bow(player: &mut Player, action: &PlayerFrameInput) {
+    // a practice player strikes nothing, so it draws no weapon
+    if !player.game_mode.may_attack() {
+        player.bow_draw_ms = 0;
+        return;
+    }
     let drawn_ms = player.bow_draw_ms;
     let held = held_item(player, action);
     let full = held.and_then(full_draw_ms);
@@ -208,6 +213,9 @@ pub fn draw_bow(player: &mut Player, action: &PlayerFrameInput) {
 /// throwing axe itself, but in creative. A crossbow shoots only once loaded. A UI opened over the
 /// draw (`NetworkAction::LowerBow`) releases nothing.
 pub fn shoot_bow(player: &mut Player, action: &PlayerFrameInput) -> Option<BowShot> {
+    if !player.game_mode.may_attack() {
+        return None;
+    }
     if player.bow_draw_ms < MIN_DRAW_MS
         || action.is_pressed(NetworkAction::RightClick)
         || action.is_pressed(NetworkAction::LowerBow)

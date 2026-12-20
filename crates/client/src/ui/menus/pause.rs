@@ -238,6 +238,7 @@ pub fn pause_subtitle(mode: Option<GameMode>, day: Option<u64>) -> String {
                 GameMode::Creative => "worlds.mode.creative",
                 GameMode::Adventure => "pause.mode.adventure",
                 GameMode::Spectator => "pause.mode.spectator",
+                GameMode::Practice => "pause.mode.practice",
             })
             .to_string()
         }),

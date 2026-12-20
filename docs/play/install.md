@@ -25,7 +25,8 @@ just play --world-builder
 ```
 
 The game opens a fresh, empty Void world in Creative mode. Press `Ctrl+S` to export
-`world-builder.ron` into the game folder.
+`world-builder.ron` into the game folder. To change an exported world or open a saved world in
+the builder, name its file: `just play --world-builder world.ron`.
 
 ## Install a world template
 
@@ -39,8 +40,9 @@ Place the exported template at one of these paths inside the assets folder:
 - `data/world-builder.ron`
 
 (`data/` is the installed game's assets folder; in a source checkout it is `assets/`.)
-The first match in that order is used when you create a new world in the game. See
-[Saves and settings](./saves.md#world-templates) for details.
+The first match in that order is used when you create a new world in the game; the world is
+played in Practice mode. See [Saves and settings](./saves.md#world-templates) for details, and
+[Rasa](../reference/rasa.md) for the rules of the rulebook.
 
 ## Build a release folder
 

@@ -39,6 +39,10 @@ pub struct ActionsOutcome {
     pub signs: Vec<IVec3>,
     /// The dummy blocks the player clicked, whose panel the server opens.
     pub dummies: Vec<IVec3>,
+    /// Whether the player used the Rulebook, whose editor the server then opens.
+    pub rulebook: bool,
+    /// Whether a tool changed the block access marks of the world.
+    pub access_changed: bool,
     pub bedrolls: Vec<IVec3>,
     /// The beds aboard a vehicle it lies on, with the vehicle.
     pub berths: Vec<(crate::vehicles::VehicleId, IVec3)>,
@@ -238,6 +242,8 @@ impl ActionsStarted {
                 .collect(),
             signs: interactions.signs,
             dummies: interactions.dummies,
+            rulebook: interactions.rulebook,
+            access_changed: interactions.access_changed,
             bedrolls: interactions.bedrolls,
             berths: interactions.berths,
             frames: interactions.frames,

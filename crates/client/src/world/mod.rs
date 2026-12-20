@@ -10,6 +10,7 @@ use celestial::{
 use time::{time_update_system, ClientTime};
 use weather::{ease_weather_system, ClientWeather};
 
+pub mod access;
 pub mod arrival;
 pub mod biome_look;
 pub mod celestial;
@@ -111,6 +112,7 @@ pub fn world_plugin(app: &mut App) {
             flock::flock_plugin,
             crystals::crystals_plugin,
         ))
+        .add_plugins(access::access_plugin)
         .add_plugins((
             (
                 adaptive_quality::adaptive_quality_plugin,

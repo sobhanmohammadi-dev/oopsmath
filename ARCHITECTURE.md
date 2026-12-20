@@ -21,6 +21,7 @@ The root workspace members are listed in `Cargo.toml`.
 |------|------------|
 | `crates/shared/` | Game logic shared by the client and the local session: messages and their encoding, chunks and block containers, player simulation, world generation, the content registry and command syntax. |
 | `crates/client/` | The game window: menus and HUD (`ui/`), rendering (`world/rendering/`), input, audio, prediction, the solo simulation and world builder (`solo/`), and end-to-end tests (`e2e/`). |
+| `crates/rasa/` | Rasa, the standalone rule language of the rulebook: lexer, parser, evaluator, values and rules. It depends only on `serde` and knows nothing of the game; the game plugs in through `rasa::Host` (`crates/client/src/solo/rules.rs`). See [docs/reference/rasa.md](docs/reference/rasa.md). |
 | `crates/game/` | The game binary (`client`). |
 | `crates/codex/` | The in-game Codex, its markup, guides and tables. Read by the client. |
 | `crates/rc_core/` | The base under `shared`: constants, paths, clocks and text markup. |
@@ -86,6 +87,27 @@ The world builder exports `world-builder.ron`. New worlds look for a template in
 4. `assets/content/rustcraft/world-builder.ron`
 5. `assets/world.ron`
 6. `assets/world-builder.ron`
+
+`--world-builder world.ron` loads a saved world or template back into the builder. An exported
+template carries the content names of its blocks, items and mobs (`block_names`, `item_names`,
+`mob_names`) and its places (`places`: dummies, access marks, rulebook, signs), and a template
+that lacks the names is completed with the current content's names, so its blocks no longer
+load as `BlockId::Debug`. A world made from a template is played in `GameMode::Practice`.
+
+## Practice mode, access marks and the rulebook
+
+- `crates/shared/src/world/access.rs`: `BlockAccess`, the cells marked with the Break Access
+  Tool (`breakable`) and the Put Access Tool (`placeable`). It lives in `ChunkMap::access` for
+  the shared block interactions, in `Places::access` on disk and in `Decorations` on the wire;
+  the client draws the marks in `crates/client/src/world/access.rs`.
+- `crates/shared/src/players/blocks.rs`: the access tools, the Rulebook and the Practice checks
+  (`break_block`, `place_block`, refusal `NoAccess`).
+- `crates/shared/src/world/rulebook.rs`: rulebook and rule panel types over `rasa`.
+- `crates/client/src/solo/rules.rs`: `RuleEngine`, the game's `rasa::Host` and the rule loop.
+- `crates/client/src/ui/hud/rulebook.rs`: the editor; `rule_panels.rs`: the small hints and the
+  large panels (button, typed answer, block chooser).
+- Rules and access marks travel in `places.ron` and in exported templates; the rulebook editor
+  saves with `SaveRules` and the panels answer with `RespondRulePanel`.
 
 See [`crates/client/src/solo/world/template.rs`](crates/client/src/solo/world/template.rs) for
 template parsing, installation and tests.

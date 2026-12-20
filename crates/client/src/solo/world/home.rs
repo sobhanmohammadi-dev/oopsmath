@@ -62,6 +62,12 @@ pub struct Places {
     /// What each dummy is (`world::dummy`).
     #[serde(default)]
     pub dummies: HashMap<IVec3, shared::world::DummyData>,
+    /// The cells marked for breaking and for placing in practice mode (`world::access`).
+    #[serde(default)]
+    pub access: shared::world::BlockAccess,
+    /// The Rasa rules of the rulebook (`docs/reference/rasa.md`).
+    #[serde(default)]
+    pub rules: Vec<shared::world::Rule>,
 }
 
 impl Places {
@@ -103,6 +109,8 @@ pub struct HomeEvents {
     pub read: Vec<(PlayerId, IVec3)>,
     /// The dummy blocks clicked, whose panel the server opens.
     pub dummies: Vec<(PlayerId, IVec3)>,
+    /// The players who used the Rulebook, whose editor the server opens.
+    pub rulebook: Vec<PlayerId>,
     pub slept: Vec<(PlayerId, IVec3)>,
     /// The beds aboard the vehicles clicked: one sleeps there, but does not come back there.
     pub berths: Vec<(PlayerId, VehicleId, IVec3)>,
@@ -485,6 +493,18 @@ pub fn home_system(
             });
         server.send_game_message(id, ServerToClientMessage::OpenDummy { at, dummy });
     }
+    // A rulebook used opens the editor, with the rules of the world
+    for id in std::mem::take(&mut world_map.home.rulebook) {
+        server.send_game_message(
+            id,
+            ServerToClientMessage::OpenRules {
+                rules: world_map.places.rules.clone(),
+            },
+        );
+    }
+    // The rules run every second, and open or close the panels of their players
+    let tick = time.0;
+    crate::solo::rules::run_rules(world_map, &mut server, tick);
     let storm = weather
         .as_ref()
         .is_some_and(|weather| weather.kind == WeatherKind::Thunder);
@@ -594,6 +614,7 @@ pub fn home_system(
     // so that no text is left where it was. A dummy broken takes its configuration with it.
     let chunks = &world_map.chunks;
     let mut erased = false;
+    let mut access_erased = false;
     for pos in chunks.changed_blocks() {
         let id = chunks.get_block(pos).map(|b| b.id);
         if id != Some(BlockId::Sign) {
@@ -602,6 +623,14 @@ pub fn home_system(
         if id != Some(BlockId::Dummy) {
             erased |= world_map.places.dummies.remove(&pos).is_some();
         }
+        // A broken block loses its break and put marks
+        if world_map.places.access.remove(pos) {
+            erased = true;
+            access_erased = true;
+        }
+    }
+    if access_erased {
+        *world_map.chunks.access_mut() = world_map.places.access.clone();
     }
     if erased {
         world_map.places.save(world_map.saved.as_deref());

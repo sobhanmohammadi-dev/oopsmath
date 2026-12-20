@@ -5970,6 +5970,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rasa"
+version = "0.0.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "raw-window-handle"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6576,6 +6583,7 @@ dependencies = [
  "lz4",
  "noise",
  "rand 0.8.8",
+ "rasa",
  "rc_core",
  "ron 0.6.6",
  "rustcraft-protocol",

@@ -66,8 +66,9 @@ pub struct ClientSettings {
     pub texture_path: String,
     /// The name of this run; without one, `DEFAULT_PLAYER_NAME`.
     pub player_name: Option<String>,
-    /// Starts directly in the Creative world builder.
-    pub world_builder: bool,
+    /// Starts directly in the Creative world builder; with `Some(path)`, a non-empty path
+    /// loads that world or template RON into the builder first (`--world-builder world.ron`).
+    pub world_builder: Option<String>,
 }
 
 /// The name of the local player when none is given.

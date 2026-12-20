@@ -42,10 +42,11 @@ pub enum GameState {
     Game,
 }
 
-/// Whether the game was started with `--world-builder`: it opens an empty Creative world to
-/// build a static world template, saved with `Ctrl+S`.
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct WorldBuilder(pub bool);
+/// What the game was started with for `--world-builder`: `None` when not in the world builder,
+/// `Some("")` for an empty Creative world, and `Some(path)` for the world or template RON to
+/// load into the builder. `Ctrl+S` saves the world as a static template.
+#[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
+pub struct WorldBuilder(pub Option<String>);
 
 #[derive(Resource, Serialize, Deserialize)]
 pub struct KeyMap {

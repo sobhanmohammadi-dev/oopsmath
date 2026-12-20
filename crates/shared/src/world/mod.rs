@@ -1,3 +1,4 @@
+pub mod access;
 pub mod alchemy;
 pub mod anvil;
 pub mod biome;
@@ -51,6 +52,7 @@ pub mod rails;
 pub mod raycast;
 pub mod reach;
 pub mod rooms;
+pub mod rulebook;
 pub mod rules;
 pub mod signal;
 pub mod sky_wells;
@@ -73,6 +75,7 @@ pub mod world_edit;
 pub mod zipline;
 pub mod zones;
 
+pub use access::{BlockAccess, MAX_ACCESS_CELLS};
 pub use anvil::*;
 pub use biome::*;
 pub use block_names::*;
@@ -100,6 +103,10 @@ pub use palette::{DyeColor, Form, Palette};
 pub use portal::*;
 pub use raycast::*;
 pub use reach::*;
+pub use rulebook::{
+    localized, parse, sanitize_rules, Host, PanelTexts, Program, Rule, RulePanelKind,
+    RulePanelResponse, RulePanelSpec, Value, MAX_NAME_LENGTH, MAX_RULES, MAX_SOURCE_LENGTH,
+};
 pub use rules::{CombatStyle, ForbiddenMoves, WorldRules};
 pub use signal::{SignalBlock, SignalKind};
 pub use sky_wells::{

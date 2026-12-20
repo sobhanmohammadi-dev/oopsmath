@@ -40,14 +40,44 @@ pub fn find_template(assets: &Path) -> Option<PathBuf> {
         .find(|path| path.is_file())
 }
 
-/// Parses a template: the single-file `WorldData` the builder writes, or a current `WorldMeta`.
+/// Parses a template: the single-file `WorldData` the builder writes, or a current `WorldMeta`,
+/// completed with the names of the content so that the numbers of its blocks, items and mobs
+/// are read as those of this game (`normalize_template`).
 fn parse_template(contents: &str) -> Result<WorldData, String> {
-    if let Ok(world) = ron::from_str::<WorldData>(contents) {
-        return Ok(world);
+    let world = if let Ok(world) = ron::from_str::<WorldData>(contents) {
+        world
+    } else {
+        ron::from_str::<WorldMeta>(contents)
+            .map(WorldData::from)
+            .map_err(|err| format!("not a world template ({err})"))?
+    };
+    Ok(normalize_template(world))
+}
+
+/// Completes a template read from a file: an export made before templates carried the names of
+/// the content holds block numbers in the order of the game's content, so the current names are
+/// filled in (without them every block of a modern export read as `BlockId::Debug`, the block of
+/// letters F/L/T). The marks and the rules are cleaned, and so are the dummies.
+fn normalize_template(mut world: WorldData) -> WorldData {
+    let content = shared::content::content();
+    if world.block_names.is_none() {
+        world.block_names = Some(content.block_names.clone());
     }
-    ron::from_str::<WorldMeta>(contents)
-        .map(WorldData::from)
-        .map_err(|err| format!("not a world template ({err})"))
+    if world.item_names.is_none() {
+        world.item_names = Some(content.item_names.clone());
+    }
+    if world.mob_names.is_none() {
+        world.mob_names = Some(content.mob_names.clone());
+    }
+    world.places.access = world.places.access.clone().sanitized();
+    world.places.rules = shared::world::sanitize_rules(world.places.rules.clone());
+    world.places.dummies = world
+        .places
+        .dummies
+        .into_iter()
+        .map(|(at, dummy)| (at, dummy.sanitized()))
+        .collect();
+    world
 }
 
 fn io_error(err: impl std::fmt::Display) -> io::Error {
@@ -55,15 +85,16 @@ fn io_error(err: impl std::fmt::Display) -> io::Error {
 }
 
 /// Writes the static template `contents` into the new world folder `folder` named `name`: its
-/// chunks and its metadata, with the template's blocks, seed, generation and settings. Its game
-/// mode becomes Survival so that standard worlds still start as standard worlds; the builder's
-/// Creative mode is only for editing.
+/// chunks, its metadata and what stands in it that is not a block (the dummies, the signs, the
+/// access marks and the rulebook). The builder's Creative mode becomes Practice, the mode of a
+/// built world: no health nor hunger, no attacks, and only the blocks marked for breaking and
+/// for placing.
 pub fn install_template(folder: &Path, name: &str, contents: &str) -> io::Result<()> {
     let world = parse_template(contents).map_err(io_error)?;
     let mut meta = WorldMeta::from(&world);
     meta.name = name.to_string();
     meta.game_mode = if meta.game_mode == GameMode::Creative {
-        GameMode::Survival
+        GameMode::Practice
     } else {
         meta.game_mode
     };
@@ -75,6 +106,7 @@ pub fn install_template(folder: &Path, name: &str, contents: &str) -> io::Result
                 .map_err(|err| io::Error::new(err.kind(), format!("chunk {chunk_pos}: {err}")))?;
         }
     }
+    world.places.save(Some(folder));
     write_meta(folder, &meta).map_err(io_error)
 }
 
@@ -124,9 +156,39 @@ pub fn reset_world_builder(saves: &Path) -> io::Result<PathBuf> {
     Ok(folder)
 }
 
+/// Loads the world or template in `source` into the world-builder world: its chunks, its
+/// metadata (in Creative) and its places (dummies, access marks, rules...). The builder world is
+/// made again first, as `reset_world_builder` does.
+pub fn reset_world_builder_from(saves: &Path, source: &Path) -> io::Result<PathBuf> {
+    let contents = fs::read_to_string(source)?;
+    let world = parse_template(&contents).map_err(io_error)?;
+    let folder = saves.join(WORLD_BUILDER_WORLD);
+    match fs::remove_dir_all(&folder) {
+        Ok(()) => {}
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => return Err(err),
+    }
+    fs::create_dir_all(&folder)?;
+    if !world.map.is_empty() {
+        let chunks_dir = folder.join(CHUNKS_DIR);
+        fs::create_dir_all(&chunks_dir)?;
+        for (chunk_pos, chunk) in &world.map {
+            write_chunk(&chunks_dir, *chunk_pos, chunk)
+                .map_err(|err| io::Error::new(err.kind(), format!("chunk {chunk_pos}: {err}")))?;
+        }
+    }
+    let mut meta = WorldMeta::from(&world);
+    meta.name = WORLD_BUILDER_WORLD.to_string();
+    meta.game_mode = GameMode::Creative;
+    write_meta(&folder, &meta).map_err(io_error)?;
+    world.places.save(Some(&folder));
+    Ok(folder)
+}
+
 /// Writes the current world of the builder as a static template RON to `path`: only the chunks
-/// that hold blocks (the empty Void chunks are left out), with the template's blocks and
-/// metadata.
+/// that hold blocks (the empty Void chunks are left out), with the template's blocks, names,
+/// metadata and places: the dummies with their skins, animations and texts, the signs, the
+/// block access marks and the rules of the rulebook.
 pub fn export_template(
     world_map: &crate::solo::world::data::ServerWorldMap,
     seed: WorldSeed,
@@ -152,6 +214,13 @@ pub fn export_template(
     meta.trains = world_map.trains.to_saved();
     meta.dropped_items = world_map.dropped_items.to_saved();
     meta.manifest = world_map.manifest.clone();
+    // The numbers of the chunks are those of this process's content: the template carries its
+    // names so that another run reads them as the same blocks, items and mobs. Without them
+    // an export read every block as `BlockId::Debug`.
+    let content = shared::content::content();
+    meta.block_names = Some(content.block_names.clone());
+    meta.item_names = Some(content.item_names.clone());
+    meta.mob_names = Some(content.mob_names.clone());
 
     let map: HashMap<bevy::math::IVec3, shared::world::Chunk> = world_map
         .chunks
@@ -168,6 +237,8 @@ pub fn export_template(
         .collect();
     let mut world = WorldData::from(meta);
     world.map = map;
+    world.places = world_map.places.clone();
+    world.places.access = world_map.chunks.access().clone();
     let text = ron::ser::to_string_pretty(&world, ron::ser::PrettyConfig::new())
         .map_err(|err| io::Error::other(err.to_string()))?;
     write_atomically(path, text.as_bytes())
@@ -211,7 +282,7 @@ mod tests {
 
         let meta = read_meta(&world);
         assert_eq!(meta.name, "Nouveau");
-        assert_eq!(meta.game_mode, GameMode::Survival);
+        assert_eq!(meta.game_mode, GameMode::Practice);
         assert_eq!(meta.generation.preset, WorldPreset::Void);
         let chunks = world.join(CHUNKS_DIR);
         let files: Vec<_> = fs::read_dir(chunks).unwrap().collect();

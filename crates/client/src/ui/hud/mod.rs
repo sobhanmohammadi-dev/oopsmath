@@ -57,6 +57,8 @@ pub mod progress;
 pub mod recharge;
 pub mod reticle;
 pub mod rocket_fuel;
+pub mod rule_panels;
+pub mod rulebook;
 pub mod sidebar;
 pub mod sign;
 pub mod sleep;
@@ -454,6 +456,8 @@ pub fn hud_plugin(app: &mut App) {
     codex::codex_plugin(app);
     sign::sign_plugin(app);
     dummy::dummy_plugin(app);
+    rulebook::rulebook_plugin(app);
+    rule_panels::rule_panels_plugin(app);
 }
 
 /// Whether the pointer can point at the UI: not while the player plays, the cursor locked and

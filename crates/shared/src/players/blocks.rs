@@ -131,6 +131,9 @@ enum Refusal {
     Recharging,
     /// The rules of the world forbid it (`WorldRules::rift_pearls`).
     Forbidden,
+    /// The block has no break or put access mark for this practice-mode player
+    /// (`world::access`).
+    NoAccess,
 }
 
 /// A refused interaction, and the block a client may have predicted a change at.
@@ -231,6 +234,10 @@ pub struct BlockInteractions {
     pub signs: Vec<IVec3>,
     /// The dummy blocks a player clicked, whose panel the server opens.
     pub dummies: Vec<IVec3>,
+    /// The player used the Rulebook: the server sends it the rules to edit.
+    pub rulebook: bool,
+    /// Whether a Break Access Tool or a Put Access Tool changed the marks of the world.
+    pub access_changed: bool,
     pub bedrolls: Vec<IVec3>,
     /// The beds aboard a vehicle it lies on, with the vehicle.
     pub berths: Vec<(crate::vehicles::VehicleId, IVec3)>,
@@ -318,7 +325,10 @@ pub fn simulate_player_block_interactions(
         return BlockInteractions::default();
     }
     let shots = portal_shots(player, action);
-    if held_item(player, action) == Some(ItemId::PortalGun) && player.game_mode.may_build() {
+    if held_item(player, action) == Some(ItemId::PortalGun)
+        && player.game_mode.may_build()
+        && !player.game_mode.is_practice()
+    {
         let mut fired = Vec::new();
         for color in shots {
             // shot into a battery within reach, the gun plugs in: it is charged for its far
@@ -362,6 +372,8 @@ pub fn simulate_player_block_interactions(
     let (mut frames, mut drawn_maps) = (Vec::new(), Vec::new());
     let mut photo_frames = Vec::new();
     let (mut displays, mut banners) = (Vec::new(), Vec::new());
+    let mut rulebook = false;
+    let mut access_changed = false;
     let mut used = Vec::new();
     let mut used_items = Vec::new();
     let mut buckles = Vec::new();
@@ -382,6 +394,35 @@ pub fn simulate_player_block_interactions(
         // off hand (`placing_slot`)
         let mut hand = Hand::Main;
         let (verb, outcome) = match network_action {
+            // The two access tools of practice mode: a right click toggles the mark of the
+            // aimed block, in the world builder as in a world played in practice.
+            NetworkAction::RightClick
+                if held_item(player, action) == Some(ItemId::BreakAccessTool) =>
+            {
+                if toggle_access(player, world_map, action, true) {
+                    access_changed = true;
+                    player.hand_uses.count(Hand::Main);
+                }
+                player.place_wait_ms = UNTIL_RELEASED_MS;
+                continue;
+            }
+            NetworkAction::RightClick
+                if held_item(player, action) == Some(ItemId::PutAccessTool) =>
+            {
+                if toggle_access(player, world_map, action, false) {
+                    access_changed = true;
+                    player.hand_uses.count(Hand::Main);
+                }
+                player.place_wait_ms = UNTIL_RELEASED_MS;
+                continue;
+            }
+            // The rulebook opens its editor, whatever the player aims at.
+            NetworkAction::RightClick if held_item(player, action) == Some(ItemId::Rulebook) => {
+                rulebook = true;
+                player.place_wait_ms = UNTIL_RELEASED_MS;
+                player.hand_uses.count(Hand::Main);
+                continue;
+            }
             NetworkAction::LeftClick if hits == 0 => continue,
             NetworkAction::LeftClick if !player.game_mode.may_build() => (
                 "break a block",
@@ -400,6 +441,26 @@ pub fn simulate_player_block_interactions(
                     && !aims_at_bed(player, world_map, action) =>
             {
                 continue
+            }
+            // Practice breaks only the blocks marked with the Break Access Tool.
+            NetworkAction::LeftClick
+                if player.game_mode.is_practice()
+                    && aimed_block(player, world_map, action, INTERACTION_DISTANCE, |target| {
+                        target.position
+                    })
+                    .is_ok_and(|target| !world_map.access().allows_break(target.position)) =>
+            {
+                (
+                    "break a block",
+                    Err(Refused::at(
+                        aimed_block(player, world_map, action, INTERACTION_DISTANCE, |target| {
+                            target.position
+                        })
+                        .map(|target| target.position)
+                        .unwrap_or(IVec3::ZERO),
+                        Refusal::NoAccess,
+                    )),
+                )
             }
             NetworkAction::LeftClick => (
                 "break a block",
@@ -448,7 +509,7 @@ pub fn simulate_player_block_interactions(
                     | ItemId::LavaBucket
                     | ItemId::FlintAndSteel
                     | ItemId::PortalGun,
-                ) if !player.game_mode.may_build() => {
+                ) if !player.game_mode.may_build() || player.game_mode.is_practice() => {
                     player.place_wait_ms = UNTIL_RELEASED_MS;
                     continue;
                 }
@@ -540,6 +601,12 @@ pub fn simulate_player_block_interactions(
                     light_fire(player, world_map, action)
                         .map(|()| player.place_wait_ms = UNTIL_RELEASED_MS),
                 ),
+                // The cables are no practice-mode block to put on a marked block.
+                Some(ItemId::ZiplineCable | ItemId::WireSpool)
+                    if player.game_mode.is_practice() =>
+                {
+                    continue;
+                }
                 // Nothing to place: the press is not spent, as a refused placement's, and may
                 // still catch a cable (`zipline`) or raise a shield
                 _ if !player.game_mode.may_build() => continue,
@@ -625,6 +692,8 @@ pub fn simulate_player_block_interactions(
         dropped,
         signs,
         dummies,
+        rulebook,
+        access_changed,
         bedrolls,
         berths: Vec::new(),
         frames,
@@ -1113,6 +1182,27 @@ pub fn held_item(player: &Player, action: &PlayerFrameInput) -> Option<ItemId> {
         return None;
     }
     Some(player.inventory.inner.get(&action.hotbar_slot)?.item_id)
+}
+
+/// Toggles the break or put access mark of the block `player` aims at with an access tool.
+/// Returns whether it marked or unmarked a block.
+fn toggle_access(
+    player: &Player,
+    world_map: &mut ChunkMap,
+    action: &PlayerFrameInput,
+    breaking: bool,
+) -> bool {
+    let Ok(target) = aimed_block(player, world_map, action, INTERACTION_DISTANCE, |target| {
+        target.position
+    }) else {
+        return false;
+    };
+    if breaking {
+        world_map.access_mut().toggle_break(target.position);
+    } else {
+        world_map.access_mut().toggle_place(target.position);
+    }
+    true
 }
 
 /// Whether the player aims at a bed, which even a sword breaks.
@@ -1647,6 +1737,10 @@ fn place_block(
     slot: u32,
 ) -> Result<(Option<SpawnedMob>, Option<IVec3>), Refused> {
     let (target, position) = cell_against_aimed_face(player, world_map, action)?;
+    // Practice puts blocks only on the blocks marked with the Put Access Tool.
+    if player.game_mode.is_practice() && !world_map.access().allows_place(target.position) {
+        return Err(Refused::at(position, Refusal::NoAccess));
+    }
     let refused = |reason| Err(Refused::at(position, reason));
     if slot >= MAX_INVENTORY_SLOTS && slot != OFFHAND_SLOT {
         return refused(Refusal::InvalidSlot(slot));

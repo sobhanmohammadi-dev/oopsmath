@@ -207,6 +207,7 @@ pub fn decorations_of(places: &Places) -> Decorations {
             .iter()
             .map(|(&at, dummy)| (at, dummy.clone()))
             .collect(),
+        access: places.access.clone(),
     }
 }
 

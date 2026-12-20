@@ -15,7 +15,7 @@ pub fn save_on_ctrl_s(
     builder: Option<Res<WorldBuilder>>,
     client: Option<ResMut<RenetClient>>,
 ) {
-    if !builder.is_some_and(|builder| builder.0) {
+    if !builder.is_some_and(|builder| builder.0.is_some()) {
         return;
     }
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);

@@ -30,6 +30,8 @@ use crate::ui::hud::hotbar::Hotbar;
 use crate::ui::hud::minimap::cartography::Cartography;
 use crate::ui::hud::progress::Earn;
 use crate::ui::hud::recharge::ModCooldowns;
+use crate::ui::hud::rule_panels::RulePanels;
+use crate::ui::hud::rulebook::RulebookToOpen;
 use crate::ui::hud::sidebar::ModSidebar;
 use crate::ui::hud::sign::SignToEdit;
 use crate::ui::hud::title::ModTitle;
@@ -567,6 +569,19 @@ pub fn update_world_from_network(
             ServerToClientMessage::OpenDummy { at, dummy } => {
                 commands.insert_resource(DummyToOpen(Some((at, dummy))));
             }
+            ServerToClientMessage::OpenRules { rules } => {
+                commands.insert_resource(RulebookToOpen(Some(rules)));
+            }
+            ServerToClientMessage::ShowRulePanel { panel } => {
+                commands.queue(move |world: &mut World| {
+                    world.resource_mut::<RulePanels>().show(panel);
+                });
+            }
+            ServerToClientMessage::CloseRulePanel { panel } => {
+                commands.queue(move |world: &mut World| {
+                    world.resource_mut::<RulePanels>().close(panel);
+                });
+            }
             ServerToClientMessage::Waypoints(view) => {
                 commands.queue(move |world: &mut World| {
                     world.resource_mut::<Cartography>().set_waypoints(view);
@@ -578,7 +593,12 @@ pub fn update_world_from_network(
                 });
             }
             ServerToClientMessage::Decorations(decorations) => {
+                // The practice-mode block interactions read the marks from the chunk map
+                let access = decorations.access.clone();
                 commands.queue(move |world: &mut World| {
+                    if let Some(mut map) = world.get_resource_mut::<ClientWorldMap>() {
+                        *map.blocks.access_mut() = access;
+                    }
                     world
                         .resource_mut::<crate::world::decor::ClientDecorations>()
                         .set(decorations);

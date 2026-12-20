@@ -1,7 +1,7 @@
 # What is in the game
 
-This single-player fork of rustcraft is a voxel sandbox with survival, Creative mode, the world
-builder and static world templates.
+This single-player fork of rustcraft is a voxel sandbox with survival, Creative mode, Practice
+mode, the world builder, static world templates and a rulebook written in Rasa.
 
 ## The world
 
@@ -13,7 +13,9 @@ builder and static world templates.
 
 ## Surviving
 
-- Survival, Creative, Adventure and Spectator modes, with four difficulties.
+- Survival, Creative, Adventure, Spectator and Practice modes, with four difficulties.
+- Practice mode for built worlds: no hearts, no hunger, no attacks on creatures; breaking and
+  placing use the blocks marked with the Break Access Tool and the Put Access Tool.
 - Health, hunger, air, falls, fire and lava; food to cook and farm; status effects from food,
   potions and creatures.
 - Combat with swords, axes, spears, bows and crossbows, shields, dodges and armour.
@@ -29,9 +31,15 @@ builder and static world templates.
 - Tools in tiers, from wood to diamond and beyond, and ores that need the right pickaxe.
 - Accessories, spells, electricity, vehicles, rails, trains and rockets.
 - Building tools in Creative, including `/fill`, `/copy`, `/paste` and blueprints.
-- The world builder and static world templates: build in an empty Creative Void world, press
-  `Ctrl+S` to export `world-builder.ron`, then place that file in the assets folder so new
-  worlds start from it.
+- The world builder and static world templates: build in an empty Creative Void world (or load
+  a world back with `--world-builder world.ron`), press `Ctrl+S` to export `world-builder.ron`
+  with the blocks, dummies, access marks and rules, then place that file in the assets folder so
+  new worlds start from it in Practice mode.
+- A configurable dummy block: a figure with a skin, an animation and a text in each language.
+- The Rulebook and Rasa: rules that destroy or put blocks, spawn dummies and creatures, give
+  items, and show small hints or large panels with text, a scrollable page, an answer to type or
+  a chooser of the blocks of the game.
+- The invisible Barrier block, seen only while holding a barrier block.
 
 ## Around the game
 

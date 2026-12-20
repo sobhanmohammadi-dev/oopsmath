@@ -72,6 +72,10 @@
         "empty_map": (category: Tools),
         "filled_map": (stack: 1, category: Tools, default_type: Map(id: 0)),
         "compass": (stack: 1, category: Tools),
+        // the practice-mode tools and the rulebook (`docs/reference/rasa.md`)
+        "break_access_tool": (stack: 1, category: Tools),
+        "put_access_tool": (stack: 1, category: Tools),
+        "rulebook": (stack: 1, category: Tools),
         "fishing_rod": (stack: 1, durability: 64, category: Tools, default_type: Tool(wear: 0)),
         "chain_grapple": (stack: 1, category: Tools, accessory: (slot: Active, grants: [Grapple])),
         // one item for the pair: worn in a passive accessory slot, it climbs a wall

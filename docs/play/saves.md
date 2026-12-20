@@ -8,7 +8,9 @@ Each world has its own folder under `saves/`:
 - `chunks/`: one file per region of 8×8×8 chunks.
 - `containers/` and `furnaces/`: what chests and furnaces hold.
 - `players/`: player position and inventory.
-- `places.ron`: signs, bedrolls, displays and other per-position data.
+- `places.ron`: signs, bedrolls, dummies, the block access marks of practice mode
+  (`breakable` and `placeable`) and the Rasa rules of the rulebook (`rules`), with other
+  per-position data.
 
 The game saves every 60 seconds, when a player leaves and when the game is closed. "Save now" in
 the game menu saves at once. Closing the window in a world saves it first. Worlds saved by older
@@ -26,8 +28,18 @@ You can make every new world start from a static template built in the world bui
    ```sh
    just play --world-builder
    ```
-   The game opens a fresh, empty Void world in Creative mode.
+   The game opens a fresh, empty Void world in Creative mode. To load an existing world or
+   template back into the builder, give its file after the option:
+   ```sh
+   just play --world-builder world.ron
+   ```
+   A relative path is read from the folder the game was started in. The world opens in Creative
+   with its blocks, dummies, access marks, barriers, signs and rules, ready to change and export
+   again. The world-builder world under `saves/world-builder` is replaced by what was loaded.
 2. Build the world and press `Ctrl+S`. The game writes `world-builder.ron` in your game folder.
+   It holds everything the world has: the chunks, the names of the content of their blocks and
+   items, the dummies with their skins, animations and texts, the Break Access and Put Access
+   marks, the rulebook, the signs and the other places.
 3. Copy `world-builder.ron` into the assets folder at one of these paths. The game checks them
    in this order and uses the first file it finds:
    - `assets/content/world.ron`
@@ -38,14 +50,41 @@ You can make every new world start from a static template built in the world bui
    - `assets/world-builder.ron`
 
    In a release, the assets folder is `data/` beside `bin/rustcraft`.
-4. In the game, create a new world. The game reads the template and copies its chunks and
-   metadata into the new world instead of starting from the normal generated world. The template's
-   Creative mode is changed to Survival so normal worlds still start in Survival.
+4. In the game, create a new world. The game reads the template and copies its chunks,
+   metadata and places (`places.ron`) into the new world instead of starting from the normal
+   generated world. The template's Creative mode is changed to Practice, the mode of a world
+   built for others to play: no health nor hunger, no attacks on creatures, and only the blocks
+   marked with the Break Access Tool break and only those marked with the Put Access Tool take
+   a new block. The world builder itself stays Creative.
 
 Both the single-file `WorldData` exported by the world builder and a `world.ron` `WorldMeta`
-template can be read. If a template file is found but cannot be parsed, the game reports an
-error and does not create the world. Without a template file, new worlds use the normal generated
-world.
+template can be read. A template exported before templates carried `block_names` is completed
+with the names of the current content, so its blocks no longer load as the `Debug` block (the
+block of the letters F, L, T); export it again to keep the names in the file. If a template
+file is found but cannot be parsed, the game reports an error and does not create the world.
+Without a template file, new worlds use the normal generated world.
+
+## Practice mode
+
+A world made from a template is played in Practice mode: there are no hearts and no hunger,
+creatures cannot be attacked (the sword, the bow and the other weapons do nothing), and the
+player can break only the blocks marked with the **Break Access Tool** and put blocks only on
+the blocks marked with the **Put Access Tool**. Both tools are in Creative and in the world
+builder: hold one and right click a block to mark or unmark it. The marks are drawn as boxes
+while you hold an access tool.
+
+## Rulebook
+
+Hold the **Rulebook** and right click to open the editor: add a rule, edit or delete one. A
+rule is written in Rasa, for example
+`if block.getid(62, 82, 12).lowers() == "grass": block.destroy([0, 0, 10], [0, 0, 0])`. Rules can
+put and destroy blocks, spawn dummies and creatures, give items and show small or large panels
+to the players. The full language is in [the Rasa reference](../reference/rasa.md).
+
+## Barrier
+
+The **Barrier** is an invisible block that stops players and creatures. It shows as a box only
+while you hold a barrier block in hand.
 
 `assets/content/rustcraft/` also holds the game's content `.ron` files (`blocks.ron`, items,
 recipes and so on). A world template named `world.ron` or `world-builder.ron` there is read as a

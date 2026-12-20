@@ -97,6 +97,10 @@ pub struct ChunkMap {
     /// while a player has one open: the server lends them here while it simulates the inputs
     /// of their player, a client keeps that of the pack its player has open.
     pub packs: HashMap<crate::world::MobId, Container>,
+    /// The cells marked for breaking and for placing in practice mode (`world::access`): on the
+    /// server those of `Places::access`, on a client those the server last sent. Not kept in a
+    /// chunk file.
+    access: crate::world::BlockAccess,
     /// The chests a client draws open as models of their own (`client::world::chest_lids`), by
     /// position, each half of a large chest: the chunk meshes leave their cells empty, and draw
     /// the faces of the blocks around them. Empty on the server.
@@ -1017,6 +1021,16 @@ impl ChunkMap {
         if self.is_chunk_loaded(global_block_to_chunk_pos(&pos)) {
             self.log_change(pos);
         }
+    }
+
+    /// The block access marks of the world, as the block interactions read them.
+    pub fn access(&self) -> &crate::world::BlockAccess {
+        &self.access
+    }
+
+    /// The block access marks of the world, to toggle from a tool or to replace from the server.
+    pub fn access_mut(&mut self) -> &mut crate::world::BlockAccess {
+        &mut self.access
     }
 
     /// Records `pos` in both logs of the blocks.

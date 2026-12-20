@@ -856,6 +856,14 @@ CoachCrate,
 SleepingCarCrate,
 FreightCarCrate,
 Dummy,
+/// Marks a block that practice mode lets a player break (`world::access`).
+BreakAccessTool,
+/// Marks a block that practice mode lets a player put another block on (`world::access`).
+PutAccessTool,
+/// Opens the rulebook of Rasa rules (`world::rulebook`).
+Rulebook,
+/// The item of the barrier block, which makes the barriers visible while held.
+Barrier,
 }
 
 impl ItemId {

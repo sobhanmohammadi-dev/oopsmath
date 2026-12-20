@@ -1021,6 +1021,18 @@ pub fn handle_player_inputs_system(
             &mut world_map.ender_chests,
             chunks,
         );
+        // A tool changed the access marks of practice mode: keep the world, its template and
+        // the decorations of the clients in step with the chunk map the interactions read
+        if outcome.access_changed {
+            let saved = world_map.saved.clone();
+            let access = chunks.access().clone();
+            world_map.places.access = access;
+            world_map.places.save(saved.as_deref());
+            world_map.home.decorations_changed = true;
+        }
+        if outcome.rulebook {
+            world_map.home.rulebook.push(ev.client_id);
+        }
         let home = &mut world_map.home;
         home.read
             .extend(outcome.signs.iter().map(|&pos| (ev.client_id, pos)));

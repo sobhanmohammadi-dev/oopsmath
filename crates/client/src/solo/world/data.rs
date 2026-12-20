@@ -153,6 +153,9 @@ pub struct ServerWorldMap {
     /// The cells of this tick's random ticks whose block a mod registered, with that block,
     /// until the mods get them (`mods::tick_system`).
     pub mod_ticks: Vec<(IVec3, BlockId)>,
+    /// The rulebook of the world at run time: parsed programs, open panels and answers
+    /// (`solo::rules`). Not saved: the rules themselves are in `places.rules`.
+    pub rules: crate::solo::rules::RuleEngine,
     /// The joins, leaves, deaths and respawns of the players, and the blocks they broke and
     /// placed, until the mods get them (`mods::events_system`).
     pub mod_events: crate::solo::mods::ModEvents,

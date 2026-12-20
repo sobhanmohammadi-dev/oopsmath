@@ -784,6 +784,9 @@ engine_blocks! {
     FreightCarCrate,
     /// A configurable figure with a chosen skin, an animation and a text board (`world::dummy`).
     Dummy,
+    /// An invisible block that stops players and creatures: seen only while holding one, or as
+    /// the translucent box the client draws (`client::world::barrier`).
+    Barrier,
 }
 
 impl BlockId {

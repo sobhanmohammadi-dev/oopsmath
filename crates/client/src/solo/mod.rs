@@ -16,6 +16,7 @@ pub mod modules;
 mod network;
 pub mod perf;
 mod photos;
+pub mod rules;
 mod shutdown;
 mod spells;
 pub(crate) mod testing;

@@ -581,8 +581,8 @@ fn swing_of(
     stepped: Option<Swing>,
     recharges: &mut Recharges,
 ) -> Option<Swung> {
-    // a spectator strikes nothing
-    if player.game_mode.is_spectator() {
+    // a spectator and a practice player strike nothing
+    if !player.game_mode.may_attack() {
         return None;
     }
     if player.combat == CombatStyle::Crossed {

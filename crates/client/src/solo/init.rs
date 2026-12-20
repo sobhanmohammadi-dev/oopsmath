@@ -782,6 +782,7 @@ fn load_world(
         mod_mob_uses: Vec::new(),
         mod_cooldowns: HashMap::new(),
         mod_ticks: Vec::new(),
+        rules: Default::default(),
         mod_events: Default::default(),
         squeezes: Vec::new(),
         realtime: 0,
@@ -800,9 +801,12 @@ fn load_world(
         manifest: world_data.manifest,
     };
     cleanup_all_players_from_world(&mut world_map);
+    // The block interactions of practice mode read the access marks from the chunk map
+    *world_map.chunks.access_mut() = world_map.places.access.clone();
     let world_builder = world_name == shared::world::meta::WORLD_BUILDER_WORLD;
     if world_builder && !ephemeral {
-        // The one block under the player's feet: the empty Void world has no ground.
+        // The one block under the player's feet: the empty Void world has no ground. A world
+        // loaded into the builder keeps its own blocks around the spawn.
         use shared::world::{global_block_to_chunk_pos, BlockData, BlockDirection, BlockId};
         let pos = IVec3::new(0, crate::solo::world::generation::VOID_SPAWN_HEIGHT, 0);
         let chunk_pos = global_block_to_chunk_pos(&pos);
@@ -810,11 +814,11 @@ fn load_world(
             world_map
                 .chunks
                 .insert_chunk(chunk_pos, shared::world::Chunk::new());
+            world_map
+                .chunks
+                .set_block(pos, BlockData::new(BlockId::Stone, BlockDirection::Front));
+            world_map.dirty_chunks.insert(chunk_pos);
         }
-        world_map
-            .chunks
-            .set_block(pos, BlockData::new(BlockId::Stone, BlockDirection::Front));
-        world_map.dirty_chunks.insert(chunk_pos);
     }
     if !ephemeral {
         crate::solo::vehicles::save::load_vehicles(

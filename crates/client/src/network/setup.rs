@@ -161,15 +161,29 @@ fn start_world_builder(
     mut game: ResMut<NextState<GameState>>,
     mut menu: ResMut<NextState<crate::menus::MenuState>>,
 ) {
-    if *started || !builder.is_some_and(|builder| builder.0) {
+    let Some(builder) = builder.filter(|builder| builder.0.is_some()) else {
         return;
-    }
+    };
     if !matches!(*game, NextState::Unchanged) {
         return;
     }
     *started = true;
     let saves = paths.game_folder_path.join(crate::constants::SAVE_PATH);
-    if let Err(err) = crate::solo::world::template::reset_world_builder(&saves) {
+    let source = builder.0.as_deref().unwrap_or("").trim().to_string();
+    let prepared = if source.is_empty() {
+        crate::solo::world::template::reset_world_builder(&saves)
+    } else {
+        let path = std::path::PathBuf::from(&source);
+        let path = if path.is_absolute() {
+            path
+        } else {
+            std::env::current_dir()
+                .map(|folder| folder.join(&path))
+                .unwrap_or(path)
+        };
+        crate::solo::world::template::reset_world_builder_from(&saves, &path)
+    };
+    if let Err(err) = prepared {
         error!("Could not prepare the world builder world: {err}");
         return;
     }

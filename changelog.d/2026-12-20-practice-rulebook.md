@@ -1,0 +1,6 @@
+---
+kind: feature
+area: world
+protocol: true
+---
+`--world-builder world.ron` loads that world or template into the Creative world builder, and an exported `world-builder.ron` now carries the names of the content of its blocks, so a loaded template shows its dummies and blocks as themselves instead of the `Debug` block with the letters F, L, T; the export also carries the dummies with their skins, animations and texts, the Break Access and Put Access marks, the barrier blocks, the signs and the rules. A world created from a template is played in the new Practice mode: no hearts, no hunger and no attacks on creatures; the new Break Access Tool and Put Access Tool mark with a right click the blocks that may be broken and the blocks on which blocks may be put, and the marks show as boxes while the tool is held. The new Rulebook opens with a right click and edits rules written in Rasa, the small rule language: a rule can destroy or put blocks in a range, spawn a dummy with its skin, animation and text, spawn a creature, give an item, and show a small hint or a large panel with texts in each language, with a scrollable text and a button, with a text to type and check, or with a chooser of all the blocks. The new Barrier block is invisible and stops players and creatures; it shows only while you hold a barrier block.

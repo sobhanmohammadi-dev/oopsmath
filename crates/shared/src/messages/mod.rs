@@ -78,6 +78,15 @@ pub enum ClientToServerMessage {
         animation: crate::world::DummyAnimation,
         texts: std::collections::BTreeMap<String, String>,
     },
+    /// The player saved this list of rules in the rulebook editor.
+    SaveRules {
+        rules: Vec<crate::world::Rule>,
+    },
+    /// The player answered the rule panel `panel`: a button, a text or a block it chose.
+    RespondRulePanel {
+        panel: u64,
+        response: crate::world::RulePanelResponse,
+    },
 }
 
 /// The envelope of the messages of a feature module, in both directions: new features send
@@ -455,6 +464,18 @@ pub enum ServerToClientMessage {
     OpenDummy {
         at: IVec3,
         dummy: crate::world::DummyData,
+    },
+    /// The rulebook of the world, which the client opens in its editor.
+    OpenRules {
+        rules: Vec<crate::world::Rule>,
+    },
+    /// A rule opened a panel for the players, with its texts in each language.
+    ShowRulePanel {
+        panel: crate::world::RulePanelSpec,
+    },
+    /// The panel `panel` was answered or is gone: the clients close it.
+    CloseRulePanel {
+        panel: u64,
     },
 }
 
@@ -1193,6 +1214,14 @@ mod tests {
                 },
                 17,
             ),
+            (ClientToServerMessage::SaveRules { rules: vec![] }, 18),
+            (
+                ClientToServerMessage::RespondRulePanel {
+                    panel: 0,
+                    response: crate::world::RulePanelResponse::Continue,
+                },
+                19,
+            ),
         ] {
             assert_eq!(variant_index(&message), expected, "{ENCODING_WARNING}");
         }
@@ -1619,6 +1648,20 @@ mod tests {
                 },
                 96,
             ),
+            (ServerToClientMessage::OpenRules { rules: vec![] }, 97),
+            (
+                ServerToClientMessage::ShowRulePanel {
+                    panel: crate::world::RulePanelSpec {
+                        id: 0,
+                        kind: crate::world::RulePanelKind::Small {
+                            texts: Default::default(),
+                            seconds: 5.0,
+                        },
+                    },
+                },
+                98,
+            ),
+            (ServerToClientMessage::CloseRulePanel { panel: 0 }, 99),
         ] {
             assert_eq!(variant_index(&message), expected, "{ENCODING_WARNING}");
         }

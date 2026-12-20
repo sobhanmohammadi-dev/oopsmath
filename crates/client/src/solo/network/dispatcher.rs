@@ -1038,6 +1038,12 @@ fn handle_client_messages_system(
                         },
                     );
                 }
+                ClientToServerMessage::SaveRules { rules } => {
+                    crate::solo::rules::save_rules(&mut world_map, client_id, rules);
+                }
+                ClientToServerMessage::RespondRulePanel { panel, response } => {
+                    world_map.rules.respond(panel, response, &mut server);
+                }
             }
         }
     }
@@ -1111,6 +1117,8 @@ fn message_kind(message: &ClientToServerMessage) -> &'static str {
         ClientToServerMessage::Feature(_) => "Feature",
         ClientToServerMessage::AskNames(_) => "AskNames",
         ClientToServerMessage::SaveDummy { .. } => "SaveDummy",
+        ClientToServerMessage::SaveRules { .. } => "SaveRules",
+        ClientToServerMessage::RespondRulePanel { .. } => "RespondRulePanel",
     }
 }
 

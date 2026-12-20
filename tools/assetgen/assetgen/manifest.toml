@@ -1731,3 +1731,13 @@ outputs = [
     "assets/graphics/base_textures/items/Dummy.png",
     "assets/graphics/dummy/animations.ron",
 ]
+
+[targets.practice]
+kind = "texture"
+outputs = [
+    "assets/graphics/base_textures/blocks/Barrier.png",
+    "assets/graphics/base_textures/items/Barrier.png",
+    "assets/graphics/base_textures/items/BreakAccessTool.png",
+    "assets/graphics/base_textures/items/PutAccessTool.png",
+    "assets/graphics/base_textures/items/Rulebook.png",
+]

@@ -58,7 +58,8 @@ Useful recipes:
 
 ```sh
 just play                    # release speed with fast rebuild
-just play --world-builder    # open the world builder in a fresh Creative Void world
+just play --world-builder              # open the world builder in a fresh Creative Void world
+just play --world-builder world.ron    # load a saved world or template into the world builder
 just play-release            # full release build, slow to rebuild
 just client                  # debug build with debug logs
 just client 2                # second client with its own game folder and name
