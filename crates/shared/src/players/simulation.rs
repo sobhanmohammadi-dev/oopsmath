@@ -37,6 +37,8 @@ pub struct ActionsOutcome {
     pub smelted: Vec<(ItemId, u32)>,
     /// The signs the player reads, and the bedrolls it lies on.
     pub signs: Vec<IVec3>,
+    /// The dummy blocks the player clicked, whose panel the server opens.
+    pub dummies: Vec<IVec3>,
     pub bedrolls: Vec<IVec3>,
     /// The beds aboard a vehicle it lies on, with the vehicle.
     pub berths: Vec<(crate::vehicles::VehicleId, IVec3)>,
@@ -235,6 +237,7 @@ impl ActionsStarted {
                 .chain(inventory.iter().flat_map(|o| o.dropped.iter().copied()))
                 .collect(),
             signs: interactions.signs,
+            dummies: interactions.dummies,
             bedrolls: interactions.bedrolls,
             berths: interactions.berths,
             frames: interactions.frames,

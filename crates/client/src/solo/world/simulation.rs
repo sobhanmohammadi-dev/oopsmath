@@ -1024,6 +1024,8 @@ pub fn handle_player_inputs_system(
         let home = &mut world_map.home;
         home.read
             .extend(outcome.signs.iter().map(|&pos| (ev.client_id, pos)));
+        home.dummies
+            .extend(outcome.dummies.iter().map(|&pos| (ev.client_id, pos)));
         home.slept
             .extend(outcome.bedrolls.iter().map(|&pos| (ev.client_id, pos)));
         home.berths

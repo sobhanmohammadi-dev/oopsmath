@@ -25,6 +25,7 @@ use crate::portal::shot::ShotFired;
 use crate::ui::credits::CreditsDue;
 use crate::ui::hud::action_bar::ModActionBar;
 use crate::ui::hud::boss::{ModBossBar, NearBoss};
+use crate::ui::hud::dummy::DummyToOpen;
 use crate::ui::hud::hotbar::Hotbar;
 use crate::ui::hud::minimap::cartography::Cartography;
 use crate::ui::hud::progress::Earn;
@@ -562,6 +563,9 @@ pub fn update_world_from_network(
             }
             ServerToClientMessage::EditSign { at, lines } => {
                 commands.insert_resource(SignToEdit(Some((at, lines))));
+            }
+            ServerToClientMessage::OpenDummy { at, dummy } => {
+                commands.insert_resource(DummyToOpen(Some((at, dummy))));
             }
             ServerToClientMessage::Waypoints(view) => {
                 commands.queue(move |world: &mut World| {

@@ -1,0 +1,1 @@
+The configurable dummy block: `ClientToServerMessage::SaveDummy` sends its skin, animation and texts by language when saved, and `ServerToClientMessage::OpenDummy` opens its panel with what it is; `Decorations::dummies` carries every dummy of the world to the clients. `AskNames` is now also pinned where it already sat on the wire.

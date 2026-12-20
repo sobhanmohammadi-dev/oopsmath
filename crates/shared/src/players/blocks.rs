@@ -229,6 +229,8 @@ pub struct BlockInteractions {
     pub dropped: Vec<ItemStack>,
     /// The signs a player reads, and the bedrolls it lies on or the respawn beacons it uses.
     pub signs: Vec<IVec3>,
+    /// The dummy blocks a player clicked, whose panel the server opens.
+    pub dummies: Vec<IVec3>,
     pub bedrolls: Vec<IVec3>,
     /// The beds aboard a vehicle it lies on, with the vehicle.
     pub berths: Vec<(crate::vehicles::VehicleId, IVec3)>,
@@ -272,6 +274,7 @@ impl BlockInteractions {
         }
         let lists = [
             &mut self.signs,
+            &mut self.dummies,
             &mut self.bedrolls,
             &mut self.frames,
             &mut self.photo_frames,
@@ -354,7 +357,8 @@ pub fn simulate_player_block_interactions(
     let mut dropped = Vec::new();
     let mut placed = Vec::new();
     let mut placed_at = Vec::new();
-    let (mut signs, mut bedrolls, mut fertilized) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut signs, mut dummies, mut bedrolls, mut fertilized) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let (mut frames, mut drawn_maps) = (Vec::new(), Vec::new());
     let mut photo_frames = Vec::new();
     let (mut displays, mut banners) = (Vec::new(), Vec::new());
@@ -422,6 +426,7 @@ pub fn simulate_player_block_interactions(
                     action,
                     &mut dropped,
                     &mut signs,
+                    &mut dummies,
                     &mut bedrolls,
                     &mut frames,
                     &mut photo_frames,
@@ -619,6 +624,7 @@ pub fn simulate_player_block_interactions(
         spawned,
         dropped,
         signs,
+        dummies,
         bedrolls,
         berths: Vec::new(),
         frames,
@@ -1387,6 +1393,7 @@ fn use_block(
     action: &PlayerFrameInput,
     dropped: &mut Vec<ItemStack>,
     signs: &mut Vec<IVec3>,
+    dummies: &mut Vec<IVec3>,
     bedrolls: &mut Vec<IVec3>,
     frames: &mut Vec<IVec3>,
     photo_frames: &mut Vec<IVec3>,
@@ -1452,6 +1459,7 @@ fn use_block(
     }
     match (block.id, held) {
         (BlockId::Sign, _) => signs.push(pos),
+        (BlockId::Dummy, _) => dummies.push(pos),
         (id, _) if id.is_bedroll() => bedrolls.push(pos),
         // a respawn beacon sets the respawn point as a bed does (`server::world::home`)
         (BlockId::RespawnBeacon, _) => bedrolls.push(pos),

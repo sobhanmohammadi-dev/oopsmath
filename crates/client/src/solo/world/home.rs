@@ -59,6 +59,9 @@ pub struct Places {
     /// The patterns of each banner that has some (`decor`).
     #[serde(default)]
     pub banners: HashMap<IVec3, shared::world::BannerPatterns>,
+    /// What each dummy is (`world::dummy`).
+    #[serde(default)]
+    pub dummies: HashMap<IVec3, shared::world::DummyData>,
 }
 
 impl Places {
@@ -98,6 +101,8 @@ impl Places {
 #[derive(Default, Debug)]
 pub struct HomeEvents {
     pub read: Vec<(PlayerId, IVec3)>,
+    /// The dummy blocks clicked, whose panel the server opens.
+    pub dummies: Vec<(PlayerId, IVec3)>,
     pub slept: Vec<(PlayerId, IVec3)>,
     /// The beds aboard the vehicles clicked: one sleeps there, but does not come back there.
     pub berths: Vec<(PlayerId, VehicleId, IVec3)>,
@@ -338,6 +343,47 @@ pub fn write_sign_lines(
     set_sign(world_map, at, &lines);
 }
 
+/// Saves the configuration of the dummy at `at` sent by the player `id`: it must still be a
+/// dummy within reach and not locked yet. The texts are cleaned (`DummyData::sanitized`) and the
+/// dummy is locked, so that further clicks only show it.
+pub fn save_dummy(
+    world_map: &mut ServerWorldMap,
+    id: PlayerId,
+    at: IVec3,
+    data: shared::world::DummyData,
+) {
+    let Some(player) = world_map.players.get(&id) else {
+        return;
+    };
+    let reach = shared::players::blocks::INTERACTION_DISTANCE + 2.0;
+    let is_dummy = world_map.chunks.get_block(at).map(|b| b.id) == Some(BlockId::Dummy);
+    if !is_dummy
+        || world_map
+            .chunks
+            .globes()
+            .distance(player.position, at.as_vec3() + 0.5)
+            > reach
+    {
+        return;
+    }
+    if world_map
+        .places
+        .dummies
+        .get(&at)
+        .is_some_and(|dummy| dummy.locked)
+    {
+        return;
+    }
+    let data = shared::world::DummyData {
+        locked: true,
+        ..data
+    }
+    .sanitized();
+    world_map.places.dummies.insert(at, data);
+    world_map.places.save(world_map.saved.as_deref());
+    world_map.home.decorations_changed = true;
+}
+
 /// Writes `lines` on the sign at `at`, whoever does, as `write_sign_lines` keeps them.
 pub fn set_sign(world_map: &mut ServerWorldMap, at: IVec3, lines: &[String; SIGN_LINES]) {
     let text = sign_text(lines);
@@ -416,6 +462,28 @@ pub fn home_system(
         let text = world_map.places.signs.get(&at).cloned().unwrap_or_default();
         let lines = sign_lines(&text);
         server.send_game_message(id, ServerToClientMessage::EditSign { at, lines });
+    }
+    // A dummy clicked opens its panel, with what it is; a new one starts with the player's
+    // skin, unlocked, and once locked the client shows it read-only
+    for (id, at) in std::mem::take(&mut world_map.home.dummies) {
+        let is_dummy = world_map.chunks.get_block(at).map(|b| b.id) == Some(BlockId::Dummy);
+        if !is_dummy {
+            continue;
+        }
+        let dummy = world_map
+            .places
+            .dummies
+            .get(&at)
+            .cloned()
+            .unwrap_or_else(|| shared::world::DummyData {
+                skin: world_map
+                    .players
+                    .get(&id)
+                    .map(|player| player.skin.clone().validated())
+                    .unwrap_or_default(),
+                ..Default::default()
+            });
+        server.send_game_message(id, ServerToClientMessage::OpenDummy { at, dummy });
     }
     let storm = weather
         .as_ref()
@@ -523,12 +591,16 @@ pub fn home_system(
         }
     }
     // A sign broken since, and another put in its place, starts empty; the players are told,
-    // so that no text is left where it was
+    // so that no text is left where it was. A dummy broken takes its configuration with it.
     let chunks = &world_map.chunks;
     let mut erased = false;
     for pos in chunks.changed_blocks() {
-        if chunks.get_block(pos).map(|b| b.id) != Some(BlockId::Sign) {
+        let id = chunks.get_block(pos).map(|b| b.id);
+        if id != Some(BlockId::Sign) {
             erased |= world_map.places.signs.remove(&pos).is_some();
+        }
+        if id != Some(BlockId::Dummy) {
+            erased |= world_map.places.dummies.remove(&pos).is_some();
         }
     }
     if erased {

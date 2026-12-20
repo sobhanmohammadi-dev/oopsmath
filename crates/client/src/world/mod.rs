@@ -21,6 +21,7 @@ pub mod crystals;
 pub mod data;
 pub mod decor;
 pub mod disasters;
+pub mod dummy;
 pub mod flock;
 pub mod lightning;
 pub mod movers;
@@ -104,7 +105,7 @@ pub fn world_plugin(app: &mut App) {
             lightning::lightning_plugin,
             celestial::celestial_material_plugin,
             decor::decor_plugin,
-            sign_text::sign_text_plugin,
+            (dummy::dummy_plugin, sign_text::sign_text_plugin),
             chest_lids::chest_lids_plugin,
             rc_perf::surface_modes::surface_modes_plugin,
             flock::flock_plugin,

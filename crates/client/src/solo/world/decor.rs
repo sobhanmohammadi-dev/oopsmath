@@ -202,6 +202,11 @@ pub fn decorations_of(places: &Places) -> Decorations {
             .iter()
             .map(|(&at, text)| (at, sign_lines(text)))
             .collect(),
+        dummies: places
+            .dummies
+            .iter()
+            .map(|(&at, dummy)| (at, dummy.clone()))
+            .collect(),
     }
 }
 

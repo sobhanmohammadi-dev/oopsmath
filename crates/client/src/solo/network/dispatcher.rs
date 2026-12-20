@@ -1020,6 +1020,24 @@ fn handle_client_messages_system(
                         &game_folder_paths,
                     );
                 }
+                ClientToServerMessage::SaveDummy {
+                    at,
+                    skin,
+                    animation,
+                    texts,
+                } => {
+                    crate::solo::world::home::save_dummy(
+                        &mut world_map,
+                        client_id,
+                        at,
+                        shared::world::DummyData {
+                            skin,
+                            animation,
+                            texts,
+                            locked: false,
+                        },
+                    );
+                }
             }
         }
     }
@@ -1092,6 +1110,7 @@ fn message_kind(message: &ClientToServerMessage) -> &'static str {
         ClientToServerMessage::ResendChunks(_) => "ResendChunks",
         ClientToServerMessage::Feature(_) => "Feature",
         ClientToServerMessage::AskNames(_) => "AskNames",
+        ClientToServerMessage::SaveDummy { .. } => "SaveDummy",
     }
 }
 

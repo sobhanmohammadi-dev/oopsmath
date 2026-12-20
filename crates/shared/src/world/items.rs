@@ -855,6 +855,7 @@ LocomotiveCrate,
 CoachCrate,
 SleepingCarCrate,
 FreightCarCrate,
+Dummy,
 }
 
 impl ItemId {

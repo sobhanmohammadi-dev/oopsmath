@@ -782,6 +782,8 @@ engine_blocks! {
     CoachCrate,
     SleepingCarCrate,
     FreightCarCrate,
+    /// A configurable figure with a chosen skin, an animation and a text board (`world::dummy`).
+    Dummy,
 }
 
 impl BlockId {

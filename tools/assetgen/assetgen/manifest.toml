@@ -1723,3 +1723,11 @@ outputs = [
     "assets/graphics/base_textures/blocks/MaplePlanks.png",
     "assets/graphics/base_textures/blocks/MapleSapling.png",
 ]
+
+[targets.dummy]
+kind = "texture"
+outputs = [
+    "assets/graphics/base_textures/blocks/Dummy.png",
+    "assets/graphics/base_textures/items/Dummy.png",
+    "assets/graphics/dummy/animations.ron",
+]

@@ -327,6 +327,7 @@ pub fn interact_on_grid(
     }
     // What names cells of the world for the server to act on does not hold for a grid's
     interactions.signs.clear();
+    interactions.dummies.clear();
     let grid = &vehicle.grid;
     let is_bed = |at: &IVec3| grid.get_block(*at).is_some_and(|b| b.id.is_bedroll());
     interactions.berths = std::mem::take(&mut interactions.bedrolls)

@@ -978,6 +978,9 @@ pub struct Decorations {
     /// The lines of each sign written, as its editor shows them, which the clients draw on its
     /// face.
     pub signs: Vec<(IVec3, [String; crate::messages::SIGN_LINES])>,
+    /// What each dummy is: its skin, animation, texts and whether it is locked.
+    #[serde(default)]
+    pub dummies: Vec<(IVec3, crate::world::DummyData)>,
 }
 
 /// The blocks added with the furniture, as a pattern: for the matches over every block.

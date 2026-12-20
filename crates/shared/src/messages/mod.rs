@@ -69,6 +69,15 @@ pub enum ClientToServerMessage {
     /// The chat completes a command that takes a name of this list: the server answers a player
     /// who may run the command with `ServerToClientMessage::Names`.
     AskNames(crate::commands::NameList),
+    /// The player saved the configuration of the dummy at `at` in the panel `OpenDummy` opened:
+    /// its skin, animation and texts by language code. The server cleans the texts and locks the
+    /// dummy, so that it cannot be changed again.
+    SaveDummy {
+        at: IVec3,
+        skin: crate::players::skin::PlayerSkin,
+        animation: crate::world::DummyAnimation,
+        texts: std::collections::BTreeMap<String, String>,
+    },
 }
 
 /// The envelope of the messages of a feature module, in both directions: new features send
@@ -440,6 +449,12 @@ pub enum ServerToClientMessage {
     PortalFarOutcome {
         color: PortalColor,
         refused: Option<crate::world::portal_far::FarRefusal>,
+    },
+    /// The player clicked the dummy at `at`: the client opens its panel, editable unless `dummy`
+    /// is already locked, in which case it only shows it.
+    OpenDummy {
+        at: IVec3,
+        dummy: crate::world::DummyData,
     },
 }
 
@@ -1165,6 +1180,19 @@ mod tests {
                 }),
                 15,
             ),
+            (
+                ClientToServerMessage::AskNames(crate::commands::NameList::Sounds),
+                16,
+            ),
+            (
+                ClientToServerMessage::SaveDummy {
+                    at: IVec3::ZERO,
+                    skin: Default::default(),
+                    animation: crate::world::DummyAnimation::Idle,
+                    texts: Default::default(),
+                },
+                17,
+            ),
         ] {
             assert_eq!(variant_index(&message), expected, "{ENCODING_WARNING}");
         }
@@ -1583,6 +1611,13 @@ mod tests {
                     refused: None,
                 },
                 95,
+            ),
+            (
+                ServerToClientMessage::OpenDummy {
+                    at: IVec3::ZERO,
+                    dummy: Default::default(),
+                },
+                96,
             ),
         ] {
             assert_eq!(variant_index(&message), expected, "{ENCODING_WARNING}");

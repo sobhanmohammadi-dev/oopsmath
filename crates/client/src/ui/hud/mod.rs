@@ -50,6 +50,7 @@ pub mod item_browser;
 pub mod jetpack_fuel;
 // Space living: the bottle of the space suit
 pub mod bottle;
+pub mod dummy;
 pub mod minimap;
 pub mod mount;
 pub mod progress;
@@ -452,6 +453,7 @@ pub fn hud_plugin(app: &mut App) {
     item_browser::item_browser_plugin(app);
     codex::codex_plugin(app);
     sign::sign_plugin(app);
+    dummy::dummy_plugin(app);
 }
 
 /// Whether the pointer can point at the UI: not while the player plays, the cursor locked and
