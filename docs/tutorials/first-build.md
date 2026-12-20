@@ -1,14 +1,10 @@
 # Build the game
 
-This tutorial takes you from a fresh machine to the game running from its sources, then shows the
-few commands that keep the next builds short. It takes a while the first time: Bevy and the other
-dependencies are compiled once, from 15 minutes on a fast machine to more than an hour on a
-small one. Every build after that recompiles only what changed.
+This tutorial takes you from a fresh machine to the game running from source, then shows how to
+keep later builds short. The first build compiles Bevy and the other dependencies, so it takes a
+while; later builds recompile only what changed.
 
 ## Install git and just
-
-The one step that differs between systems: [just](https://github.com/casey/just) runs the commands
-of this repository, and installs the rest.
 
 | System | Command |
 |---|---|
@@ -18,41 +14,35 @@ of this repository, and installs the rest.
 | macOS | `brew install git just` |
 | Windows 10 and 11 | `winget install Git.Git`, `winget install Casey.Just`, then open a new terminal |
 
-On Windows, keep the folder the installer of Git proposes (`C:\Program Files\Git`): the recipes run
+On Windows, keep the folder the Git installer proposes (`C:\Program Files\Git`): the recipes run
 in the `sh` it brings.
 
-Without a package of just (Ubuntu 22.04, a Mac without Homebrew), install git alone: below, `sh
-tools/dev/install.sh` takes the place of `just install`, and installs just too.
+Without a package of just, install git alone: `sh tools/dev/install.sh` replaces `just install`
+and installs just too.
 
-## Get the sources and the tools
+## Get the sources and tools
 
 ```sh
-git clone https://github.com/rustcraft-dev/rustcraft
-cd rustcraft
+git clone https://github.com/sobhanmohammadi-dev/oopsmath
+cd oopsmath
 just install
 ```
 
-`just install` (`tools/dev/install.sh`) installs all that the game needs to build and run:
+`just install` (`tools/dev/install.sh`) installs what the game needs to build and run:
 
-- the system packages, with pacman, apt or dnf: it shows the command, and `sudo` asks your password.
-  On macOS, Apple's Command Line Tools: click Install in the window that opens. On Windows,
-  Microsoft's C++ Build Tools (several GB): accept the administrator window;
-- [rustup](https://rustup.rs), and the nightly toolchain that `rust-toolchain.toml` pins, with the
+- system packages through pacman, apt or dnf, or Apple's Command Line Tools on macOS, or
+  Microsoft's C++ Build Tools on Windows;
+- [rustup](https://rustup.rs) and the toolchain pinned by `rust-toolchain.toml`, including the
   Cranelift backend.
 
-Run it again at any time: it installs only what is missing. The toolchain and the first build take
-about 13 GB.
+Run it again at any time; it installs only what is missing. It does not install a GPU driver:
+the game needs a Vulkan-capable GPU driver.
 
-It does not install the driver of an NVIDIA card, which goes with the system: it warns when no card
-has a Vulkan driver. Nor does it know the other distributions, the read-only ones (Silverblue,
-Bazzite: run it in a `toolbox` or a `distrobox`) and Windows on ARM.
+### cargo-gc (recommended)
 
-### cargo-gc (recommended to develop)
-
-Without it, `target/` keeps every build it ever made (older `Cargo.lock`s, toolchains, flags) and
-grows by tens of GiB a month. With [cargo-gc](https://github.com/leostera/cargo-gc) installed
-(`cargo install cargo-gc --locked`), the recipes of the `Justfile` and the scripts remove the builds
-no recent command used (`tools/dev/cargo.sh`).
+[cargo-gc](https://github.com/leostera/cargo-gc)
+(`cargo install cargo-gc --locked`) removes stale builds from `target/`. The repository scripts
+use it through `tools/dev/cargo.sh` when it is installed.
 
 ## Play
 
@@ -60,51 +50,48 @@ no recent command used (`tools/dev/cargo.sh`).
 just play
 ```
 
-`just play` builds the game in the `play` profile, at release speed but quick to rebuild, and
-starts it with a game folder of its own in `.run/`, so your
-installed game and its worlds are left alone. The first run is the long one; after an edit of
-the code, the next `just play` takes seconds to a minute.
+`just play` builds the game in the `play` profile and starts it with the game folder
+`.run/client-1` and the repository's `assets/` folder. The first run is the long one; after an
+edit, the next `just play` is much faster.
 
-The commands are recipes of [just](https://github.com/casey/just); `just --list` lists them all.
+Useful recipes:
 
 ```sh
-just play                    # the client at release speed, quick to rebuild: to play and test
-just play-release            # the client as released, for the best frame rate: slow to rebuild
-
-just client                  # the client in debug, with the debug logs of the game
-just client 2                # a second client, with its own game folder and name
-
-just profile=play client 2   # `client` in another profile: play or release
+just play                    # release speed with fast rebuild
+just play --world-builder    # open the world builder in a fresh Creative Void world
+just play-release            # full release build, slow to rebuild
+just client                  # debug build with debug logs
+just client 2                # second client with its own game folder and name
 ```
 
 ## Build a release folder
 
 ```sh
 just generate-release-folder         # release/: bin/rustcraft and data/
-./release/bin/rustcraft              # the client
+./release/bin/rustcraft
 ```
 
-The folder is laid out as the archives of a release are: `data/` beside `bin/`.
+The folder is laid out as a release: `data/` beside `bin/`.
 
-In a running game, `/reload` reads the content files again.
+In a running game, `/reload` reads content files again.
 
-## Keep the builds short
+## World templates
 
-- **Change data, not code, when you can.** Blocks, items, recipes and mobs are `.ron` files in
-  `assets/content/`, and the texts are in `assets/lang/`: editing them rebuilds nothing.
-  `just check-content` checks the content in a second, and `/reload` loads it into a running
-  game ([Add a block](../how-to/add-a-block.md)).
-- **Check, do not build, while you write.** `cargo check -p client` (or `-p shared`)
-  on the crate you edit is 3 to 4 times cheaper than a build.
-- **Test what you changed.** `cargo test -p client --lib -- <filter>`,
-  `cargo test -p shared --lib <filter>` build only what they need; `just test-fast`
-  runs everything but the end-to-end tests ([Run the tests](../how-to/run-the-tests.md)).
-- **Hot patching.** `just hot` patches the running client at each save of a `.rs` file, with
-  no restart ([Hot-patch the client](../how-to/hot-reload.md)).
-- **Leave the toolchain alone.** The nightly toolchain, the Cranelift backend for our crates,
-  `mold` and the features unified over the workspace are what make the rebuilds short: changing
-  `.cargo/config.toml`, the profiles of `Cargo.toml` or the features rebuilds every dependency.
-  Never `cargo clean`.
-- **Install cargo-gc** (above), or `target/` grows by tens of GiB a month.
+Start the world builder, build the world, and press `Ctrl+S`. The game writes
+`world-builder.ron` into the game folder. Copy it to `assets/content/world-builder.ron` (or
+`assets/content/world.ron`, or under `assets/content/rustcraft/`) and create a new world in the
+game to start from it. See [Saves and settings](../play/saves.md#world-templates).
 
-What each kind of change rebuilds, in detail, is in "Builds" of [AGENTS.md](../../AGENTS.md#builds).
+## Keep builds short
+
+- **Change data when you can.** Blocks, items, recipes and mobs are `.ron` files in
+  `assets/content/`, and texts are in `assets/lang/`. Editing them rebuilds nothing. Run
+  `just check-content` and `/reload` in a running game.
+- **Check, do not build.** `cargo check -p client` or `-p shared` is cheaper than a full build.
+- **Test what you changed.** `cargo test -p client --lib -- <filter>` and
+  `cargo test -p shared --lib <filter>` build only what they need.
+- **Hot patching.** `just hot` patches the running client when a `.rs` file is saved.
+- **Leave the toolchain alone.** Changing `.cargo/config.toml`, profiles or features rebuilds
+  every dependency. Never `cargo clean`.
+
+What each kind of change rebuilds is in "Builds" of [AGENTS.md](../../AGENTS.md#builds).
