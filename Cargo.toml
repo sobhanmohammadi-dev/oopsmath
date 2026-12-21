@@ -3,6 +3,7 @@ resolver = "2"
 exclude = ["apps/hub", "assets/content", "games", "vendor"]
 members = [
     "crates/rasa",
+    "crates/world-mcp",
     "crates/shared",
     "crates/client",
     "crates/protocol",

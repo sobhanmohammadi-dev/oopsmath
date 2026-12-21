@@ -1,7 +1,8 @@
 # rustcraft — single-player fork
 
-A single-player voxel sandbox with a world builder, static world templates, practice worlds and
-a rulebook written in the small Rasa language.
+A single-player voxel sandbox and math game: Sets City and its missions about sets, a world
+builder, static world templates, practice worlds and a rulebook written in the small Rasa
+language.
 This fork is maintained at [sobhanmohammadi-dev/oopsmath](https://github.com/sobhanmohammadi-dev/oopsmath)
 from the open-source rustcraft codebase. It is built in Rust with
 [Bevy](https://bevy.org).
@@ -68,6 +69,7 @@ The current lookup order and behavior are in
 - [Saves and settings](./docs/play/saves.md)
 - [Command-line options](./docs/play/command-line.md)
 - [Rasa, the rulebook language](./docs/reference/rasa.md)
+- [World MCP and AI tools](./docs/reference/world-mcp.md)
 - [Add a block](./docs/how-to/add-a-block.md)
 - [Build the game](./docs/tutorials/first-build.md)
 - [ARCHITECTURE.md](./ARCHITECTURE.md): the code map

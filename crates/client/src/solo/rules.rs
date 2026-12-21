@@ -380,6 +380,60 @@ impl RuleHost<'_> {
 impl Host for RuleHost<'_> {
     fn query(&mut self, site: u64, name: &str, args: &[Value]) -> Result<Value, String> {
         match name {
+            "blocks.count" => {
+                let (from, to, wanted) = match args {
+                    [from, to, wanted] => (ivec_of(from)?, ivec_of(to)?, text_of(wanted)?),
+                    [ax, ay, az, bx, by, bz, wanted] => (
+                        IVec3::new(integer_of(ax)?, integer_of(ay)?, integer_of(az)?),
+                        IVec3::new(integer_of(bx)?, integer_of(by)?, integer_of(bz)?),
+                        text_of(wanted)?,
+                    ),
+                    _ => {
+                        return Err(
+                            "blocks.count needs two cells and a block name ([from], [to], name or x1, y1, z1, x2, y2, z2, name)"
+                                .into(),
+                        )
+                    }
+                };
+                let min = from.min(to);
+                let max = from.max(to);
+                let side = |a: i32, b: i32| (a - b).abs() as i64 + 1;
+                if [side(min.x, max.x), side(min.y, max.y), side(min.z, max.z)]
+                    .into_iter()
+                    .any(|side| side > MAX_DESTROY_SIDE as i64)
+                {
+                    return Err(format!(
+                        "blocks.count takes a range of at most {MAX_DESTROY_SIDE} blocks on each side"
+                    ));
+                }
+                let wanted = wanted.trim().to_ascii_lowercase();
+                let any = wanted.is_empty() || wanted == "any" || wanted == "*";
+                let kind = if any {
+                    None
+                } else {
+                    Some(
+                        BlockId::from_name(&wanted)
+                            .ok_or_else(|| format!("unknown block {wanted:?}"))?,
+                    )
+                };
+                let mut count = 0usize;
+                for x in min.x..=max.x {
+                    for y in min.y..=max.y {
+                        for z in min.z..=max.z {
+                            let pos = IVec3::new(x, y, z);
+                            let block = self.world_map.chunks.get_block(pos).map(|b| b.id);
+                            let hit = match kind {
+                                Some(id) => block == Some(id),
+                                None => block.is_some(),
+                            };
+                            if hit {
+                                count += 1;
+                            }
+                        }
+                    }
+                }
+                Ok(Value::Number(count as f64))
+            }
             "block.getid" => {
                 let pos = coords_of(args)?;
                 let block = self

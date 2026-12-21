@@ -1,0 +1,5387 @@
+{
+  "name": "Sets City",
+  "boxes": [
+    {
+      "from": [
+        -26,
+        64,
+        -26
+      ],
+      "to": [
+        26,
+        64,
+        26
+      ],
+      "block": "grass"
+    },
+    {
+      "from": [
+        -5,
+        64,
+        -5
+      ],
+      "to": [
+        5,
+        64,
+        5
+      ],
+      "block": "stone"
+    },
+    {
+      "from": [
+        -1,
+        64,
+        -26
+      ],
+      "to": [
+        1,
+        64,
+        26
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        -26,
+        64,
+        -1
+      ],
+      "to": [
+        26,
+        64,
+        1
+      ],
+      "block": "stone"
+    },
+    {
+      "from": [
+        -26,
+        65,
+        -26
+      ],
+      "to": [
+        26,
+        66,
+        -26
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        -26,
+        65,
+        26
+      ],
+      "to": [
+        26,
+        66,
+        26
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        -26,
+        65,
+        -25
+      ],
+      "to": [
+        -26,
+        66,
+        25
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        26,
+        65,
+        -25
+      ],
+      "to": [
+        26,
+        66,
+        25
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        -17,
+        64,
+        -10
+      ],
+      "to": [
+        -10,
+        64,
+        -2
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        -17,
+        69,
+        -10
+      ],
+      "to": [
+        -10,
+        69,
+        -2
+      ],
+      "block": "oak_planks"
+    },
+    {
+      "from": [
+        -16,
+        65,
+        -8
+      ],
+      "to": [
+        -14,
+        65,
+        -7
+      ],
+      "block": "oak_planks"
+    },
+    {
+      "from": [
+        -16,
+        65,
+        -5
+      ],
+      "to": [
+        -14,
+        65,
+        -4
+      ],
+      "block": "stone"
+    },
+    {
+      "from": [
+        9,
+        64,
+        -12
+      ],
+      "to": [
+        17,
+        64,
+        -4
+      ],
+      "block": "hewn_stone"
+    },
+    {
+      "from": [
+        9,
+        69,
+        -12
+      ],
+      "to": [
+        17,
+        69,
+        -4
+      ],
+      "block": "oak_planks"
+    },
+    {
+      "from": [
+        9,
+        64,
+        4
+      ],
+      "to": [
+        17,
+        64,
+        12
+      ],
+      "block": "hewn_stone"
+    },
+    {
+      "from": [
+        9,
+        69,
+        4
+      ],
+      "to": [
+        17,
+        69,
+        12
+      ],
+      "block": "stone"
+    },
+    {
+      "from": [
+        -25,
+        64,
+        -21
+      ],
+      "to": [
+        -20,
+        64,
+        -16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        -25,
+        68,
+        -21
+      ],
+      "to": [
+        -20,
+        68,
+        -16
+      ],
+      "block": "oak_planks"
+    },
+    {
+      "from": [
+        -25,
+        64,
+        16
+      ],
+      "to": [
+        -20,
+        64,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        -25,
+        68,
+        16
+      ],
+      "to": [
+        -20,
+        68,
+        21
+      ],
+      "block": "oak_planks"
+    },
+    {
+      "from": [
+        20,
+        64,
+        -22
+      ],
+      "to": [
+        25,
+        64,
+        -17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        20,
+        68,
+        -22
+      ],
+      "to": [
+        25,
+        68,
+        -17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        20,
+        64,
+        17
+      ],
+      "to": [
+        25,
+        64,
+        22
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "from": [
+        20,
+        68,
+        17
+      ],
+      "to": [
+        25,
+        68,
+        22
+      ],
+      "block": "oak_planks"
+    }
+  ],
+  "blocks": [
+    {
+      "at": [
+        -17,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -17,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -16,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -15,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -14,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -13,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -12,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -11,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        65,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        66,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        65,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        66,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        65,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        66,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        65,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        66,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -3
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        65,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        66,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        67,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -10,
+        68,
+        -2
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        66,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        66,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        66,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        66,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        10,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        11,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        12,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        13,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        14,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        15,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        16,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -12
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -11
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -10
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -9
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -8
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -7
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -6
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        65,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        66,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        67,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        17,
+        68,
+        -4
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        9,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        65,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        66,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        65,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        66,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        7
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        7
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        8
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        8
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        65,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        66,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        65,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        66,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        65,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        66,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        9,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        10,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        11,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        12,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        13,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        14,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        15,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        16,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        4
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        5
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        6
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        7
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        7
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        7
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        7
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        8
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        8
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        8
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        8
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        9
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        10
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        11
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        65,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        66,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        67,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        17,
+        68,
+        12
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -24,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -24,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -24,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -24,
+        65,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -24,
+        66,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -24,
+        67,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -23,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -23,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -23,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -23,
+        65,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -23,
+        66,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -23,
+        67,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -22,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -22,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -22,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -22,
+        65,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -22,
+        66,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -22,
+        67,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -21,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -21,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -21,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -21,
+        65,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -21,
+        66,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -21,
+        67,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        -16
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        18
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        18
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        18
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        19
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        19
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        19
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        20
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        20
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        20
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        65,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        66,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -25,
+        67,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -24,
+        65,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -24,
+        66,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -24,
+        67,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -24,
+        65,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -24,
+        66,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -24,
+        67,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -23,
+        65,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -23,
+        66,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -23,
+        67,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -23,
+        65,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -23,
+        66,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -23,
+        67,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -22,
+        65,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -22,
+        66,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -22,
+        67,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -22,
+        65,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -22,
+        66,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -22,
+        67,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -21,
+        65,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -21,
+        66,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -21,
+        67,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -21,
+        65,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -21,
+        66,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -21,
+        67,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        16
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        17
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        18
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        19
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        20
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        20
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        20
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        65,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        66,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        -20,
+        67,
+        21
+      ],
+      "block": "cobblestone"
+    },
+    {
+      "at": [
+        20,
+        65,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        66,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        67,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        67,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        67,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        65,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        66,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        67,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        21,
+        65,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        21,
+        66,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        21,
+        67,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        21,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        21,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        21,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        22,
+        65,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        22,
+        66,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        22,
+        67,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        22,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        22,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        22,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        23,
+        65,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        23,
+        66,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        23,
+        67,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        23,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        23,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        23,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        24,
+        65,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        24,
+        66,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        24,
+        67,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        24,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        24,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        24,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        65,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        66,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        67,
+        -22
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        65,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        66,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        67,
+        -21
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        65,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        66,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        67,
+        -20
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        65,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        66,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        67,
+        -19
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        65,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        66,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        67,
+        -18
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        65,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        66,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        25,
+        67,
+        -17
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        20,
+        65,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        66,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        67,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        65,
+        18
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        66,
+        18
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        67,
+        18
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        67,
+        19
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        67,
+        20
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        65,
+        21
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        66,
+        21
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        67,
+        21
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        65,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        66,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        20,
+        67,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        21,
+        65,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        21,
+        66,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        21,
+        67,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        21,
+        65,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        21,
+        66,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        21,
+        67,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        22,
+        65,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        22,
+        66,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        22,
+        67,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        22,
+        65,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        22,
+        66,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        22,
+        67,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        23,
+        65,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        23,
+        66,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        23,
+        67,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        23,
+        65,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        23,
+        66,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        23,
+        67,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        24,
+        65,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        24,
+        66,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        24,
+        67,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        24,
+        65,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        24,
+        66,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        24,
+        67,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        65,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        66,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        67,
+        17
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        65,
+        18
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        66,
+        18
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        67,
+        18
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        65,
+        19
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        66,
+        19
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        67,
+        19
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        65,
+        20
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        66,
+        20
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        67,
+        20
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        65,
+        21
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        66,
+        21
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        67,
+        21
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        65,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        66,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        25,
+        67,
+        22
+      ],
+      "block": "stone"
+    },
+    {
+      "at": [
+        -5,
+        65,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -5,
+        66,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -5,
+        67,
+        -5
+      ],
+      "block": "lantern"
+    },
+    {
+      "at": [
+        5,
+        65,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        5,
+        66,
+        -5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        5,
+        67,
+        -5
+      ],
+      "block": "lantern"
+    },
+    {
+      "at": [
+        -5,
+        65,
+        5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -5,
+        66,
+        5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        -5,
+        67,
+        5
+      ],
+      "block": "lantern"
+    },
+    {
+      "at": [
+        5,
+        65,
+        5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        5,
+        66,
+        5
+      ],
+      "block": "oak_log"
+    },
+    {
+      "at": [
+        5,
+        67,
+        5
+      ],
+      "block": "lantern"
+    }
+  ],
+  "dummies": [
+    {
+      "at": [
+        -3,
+        65,
+        -4
+      ],
+      "skin": "Scholar",
+      "animation": "wave",
+      "texts": {
+        "en": "Welcome to Sets City! Sets collect things that share a property. Today: wood and stone.",
+        "fr": "Bienvenue a Sets City ! Un ensemble reunit ce qui partage une propriete. Aujourd'hui : le bois et la pierre.",
+        "pt": "Bem-vindo a Sets City! Um conjunto reune o que tem uma propriedade em comum. Hoje: madeira e pedra."
+      }
+    },
+    {
+      "at": [
+        -9,
+        65,
+        -6
+      ],
+      "skin": "Miner",
+      "animation": "point",
+      "texts": {
+        "en": "Mission 1: break the 6 oak planks and 6 stone blocks here. Put the wood in Garage A and the stone in Garage B.",
+        "fr": "Mission 1 : casse les 6 planches en chene et les 6 blocs de pierre ici. Mets le bois dans le Garage A et la pierre dans le Garage B.",
+        "pt": "Missao 1: quebre as 6 tabuas de carvalho e os 6 blocos de pedra aqui. Ponha a madeira na Garagem A e a pedra na Garagem B."
+      }
+    },
+    {
+      "at": [
+        8,
+        65,
+        -11
+      ],
+      "skin": "Smith",
+      "animation": "point",
+      "texts": {
+        "en": "Garage A: the set of WOOD. Put the oak planks on the green slots.",
+        "fr": "Garage A : l'ensemble BOIS. Pose les planches en chene sur les emplacements verts.",
+        "pt": "Garagem A: o conjunto MADEIRA. Coloque as tabuas de carvalho nos lugares verdes."
+      }
+    },
+    {
+      "at": [
+        8,
+        65,
+        11
+      ],
+      "skin": "Guard",
+      "animation": "point",
+      "texts": {
+        "en": "Garage B: the set of STONE. Put the cobblestone on the green slots.",
+        "fr": "Garage B : l'ensemble PIERRE. Pose les blocs de pierre sur les emplacements verts.",
+        "pt": "Garagem B: o conjunto PEDRA. Coloque os blocos de pedra nos lugares verdes."
+      }
+    }
+  ],
+  "breakable": [
+    [
+      -16,
+      65,
+      -8
+    ],
+    [
+      -16,
+      65,
+      -7
+    ],
+    [
+      -16,
+      65,
+      -5
+    ],
+    [
+      -16,
+      65,
+      -4
+    ],
+    [
+      -15,
+      65,
+      -8
+    ],
+    [
+      -15,
+      65,
+      -7
+    ],
+    [
+      -15,
+      65,
+      -5
+    ],
+    [
+      -15,
+      65,
+      -4
+    ],
+    [
+      -14,
+      65,
+      -8
+    ],
+    [
+      -14,
+      65,
+      -7
+    ],
+    [
+      -14,
+      65,
+      -5
+    ],
+    [
+      -14,
+      65,
+      -4
+    ],
+    [
+      11,
+      65,
+      -10
+    ],
+    [
+      11,
+      65,
+      -9
+    ],
+    [
+      11,
+      65,
+      8
+    ],
+    [
+      11,
+      65,
+      9
+    ],
+    [
+      12,
+      65,
+      -10
+    ],
+    [
+      12,
+      65,
+      -9
+    ],
+    [
+      12,
+      65,
+      8
+    ],
+    [
+      12,
+      65,
+      9
+    ],
+    [
+      13,
+      65,
+      -10
+    ],
+    [
+      13,
+      65,
+      -9
+    ],
+    [
+      13,
+      65,
+      8
+    ],
+    [
+      13,
+      65,
+      9
+    ]
+  ],
+  "placeable": [
+    [
+      11,
+      64,
+      -10
+    ],
+    [
+      11,
+      64,
+      -9
+    ],
+    [
+      11,
+      64,
+      8
+    ],
+    [
+      11,
+      64,
+      9
+    ],
+    [
+      12,
+      64,
+      -10
+    ],
+    [
+      12,
+      64,
+      -9
+    ],
+    [
+      12,
+      64,
+      8
+    ],
+    [
+      12,
+      64,
+      9
+    ],
+    [
+      13,
+      64,
+      -10
+    ],
+    [
+      13,
+      64,
+      -9
+    ],
+    [
+      13,
+      64,
+      8
+    ],
+    [
+      13,
+      64,
+      9
+    ]
+  ],
+  "rules": [
+    {
+      "id": "sets-city-mission-1-brief",
+      "name": "Mission 1: Sorting the Storage",
+      "source": "if player.count() > 0: panel.big({en: \"Sets City - Mission 1: Sorting the Storage\", fr: \"Sets City - Mission 1 : Ranger le stock\", pt: \"Sets City - Missao 1: Organizar o estoque\"}, {en: \"Storage holds two sets of blocks:\\n- 6 oak planks (wood)\\n- 6 stone blocks\\n\\nPut every wood block in Garage A and every stone block in Garage B.\\n\\nBreak a block in storage to pick it up. Then right-click the floor of a green slot in the right garage to place it. Wrong blocks can be broken again.\\n\\nA wooden pickaxe is in your inventory to mine the stone.\", fr: \"Le stock contient deux ensembles de blocs :\\n- 6 planches en chene (bois)\\n- 6 blocs de pierre\\n\\nMets tout le bois dans le Garage A et toute la pierre dans le Garage B.\\n\\nCasse un bloc dans le stock pour le ramasser. Puis fais un clic droit sur le sol d'un emplacement vert du bon garage pour le poser. Un mauvais bloc peut etre casse a nouveau.\\n\\nUne pioche en bois est dans ton inventaire pour miner la pierre.\", pt: \"O estoque tem dois conjuntos de blocos:\\n- 6 tabuas de carvalho (madeira)\\n- 6 blocos de pedra\\n\\nPonha toda a madeira na Garagem A e toda a pedra na Garagem B.\\n\\nQuebre um bloco no estoque para pega-lo. Depois clique com o botao direito no chao de um lugar verde da garagem certa para colocar. Blocos errados podem ser quebrados de novo.\\n\\nUma picareta de madeira esta no seu inventario para minerar a pedra.\"}, {en: \"Start\", fr: \"Commencer\", pt: \"Comecar\"}); player.give(\"wooden_pickaxe\", 1); panel.small({en: \"Mission 1: wood in Garage A, stone in Garage B.\", fr: \"Mission 1 : le bois dans le Garage A, la pierre dans le Garage B.\", pt: \"Missao 1: madeira na Garagem A, pedra na Garagem B.\"}, 10)",
+      "enabled": true
+    },
+    {
+      "id": "sets-city-pickaxe",
+      "name": "Mission 1: give back the wooden pickaxe",
+      "source": "if player.count() > 0 and not player.holds(\"wooden_pickaxe\"): player.give(\"wooden_pickaxe\", 1)",
+      "enabled": true
+    },
+    {
+      "id": "sets-city-mission-1-wrong-set",
+      "name": "Mission 1: warning for a block in the wrong garage",
+      "source": "if blocks.count(10, 65, -11, 16, 65, -5, \"cobblestone\") > 0 or blocks.count(10, 65, 5, 16, 65, 11, \"oak_planks\") > 0: panel.small({en: \"Not in the right set! Stone goes to Garage B, wood goes to Garage A. Break the wrong block to try again.\", fr: \"Mauvais ensemble ! La pierre va au Garage B, le bois au Garage A. Casse le mauvais bloc pour reessayer.\", pt: \"Conjunto errado! Pedra vai para a Garagem B, madeira para a Garagem A. Quebre o bloco errado para tentar de novo.\"}, 6)",
+      "enabled": true
+    },
+    {
+      "id": "sets-city-mission-1-complete",
+      "name": "Mission 1: the sets are sorted",
+      "source": "if blocks.count(-16, 65, -8, -14, 65, -7, \"oak_planks\") == 0 and blocks.count(-16, 65, -5, -14, 65, -4, \"stone\") == 0 and blocks.count(10, 65, -11, 16, 65, -5, \"oak_planks\") == 6 and blocks.count(10, 65, -11, 16, 65, -5, \"cobblestone\") == 0 and blocks.count(10, 65, 5, 16, 65, 11, \"cobblestone\") == 6 and blocks.count(10, 65, 5, 16, 65, 11, \"oak_planks\") == 0: panel.big({en: \"Mission 1 complete!\", fr: \"Mission 1 terminee !\", pt: \"Missao 1 concluida!\"}, {en: \"Well done! Garage A holds the set of wood and Garage B holds the set of stone.\\n\\nA set is a collection of things that share a property. Here the property was the material: wood or stone.\\n\\nNext missions will ask more questions about sets.\", fr: \"Bravo ! Le Garage A contient l'ensemble du bois et le Garage B l'ensemble de la pierre.\\n\\nUn ensemble regroupe des objets qui partagent une propriete. Ici, la propriete etait la matiere : bois ou pierre.\\n\\nLes prochaines missions poseront d'autres questions sur les ensembles.\", pt: \"Muito bem! A Garagem A tem o conjunto da madeira e a Garagem B o conjunto da pedra.\\n\\nUm conjunto reune objetos que tem uma propriedade em comum. Aqui a propriedade era o material: madeira ou pedra.\\n\\nAs proximas missoes vao fazer mais perguntas sobre conjuntos.\"}, {en: \"Continue\", fr: \"Continuer\", pt: \"Continuar\"}); panel.small({en: \"Mission 1 complete: the sets are sorted!\", fr: \"Mission 1 terminee : les ensembles sont tries !\", pt: \"Missao 1 concluida: os conjuntos estao organizados!\"}, 8)",
+      "enabled": true
+    }
+  ]
+}

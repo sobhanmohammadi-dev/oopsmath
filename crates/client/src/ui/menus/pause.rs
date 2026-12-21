@@ -1,7 +1,6 @@
 //! The pause menu, over the game, which goes on beneath it: one panel named after the world or
 //! the server, with back to the game, the Journal, the settings and leaving, and for a world the
-//! state of its save. The friends and, in a world of the player's own, Claude are buttons of the
-//! top-right corner. Escape opens it during gameplay and closes it.
+//! state of its save. Escape opens it during gameplay and closes it.
 
 use crate::i18n::{tr, trf};
 use web_time::{Duration, Instant};
@@ -32,7 +31,6 @@ use crate::state::{GameSet, GameState, KeyMap};
 use crate::ui::assets::{load_font, FONT_PATH, MONO_FONT_PATH};
 use crate::ui::hud::boss::BossBarRoot;
 use crate::ui::hud::chat::fade_chat_messages_system;
-use crate::ui::hud::claude::button::{spawn_claude_button, ClaudeButton};
 use crate::ui::hud::item_browser::browser_takes_escape;
 use crate::ui::hud::minimap::MinimapRoot;
 use crate::ui::hud::reticle::show_reticle;
@@ -47,7 +45,6 @@ use crate::ui::menus::worlds::day_of;
 use crate::ui::quit::QuittingCard;
 use crate::ui::theme;
 use crate::ui::widgets::button::{button, set_label, ButtonVariant};
-use crate::ui::widgets::corner_button::spawn_corner;
 use crate::ui::widgets::focus::{keep_focus_inside, ArrowNav};
 use crate::ui::widgets::hints::{hint_bar_of, HintBar, HINT_BAR_HEIGHT};
 use crate::ui::widgets::text_field::{text_field_focused, TextFieldSystems};
@@ -62,8 +59,6 @@ pub const PAUSE_TITLE: &str = "pause.title";
 const BACK_HINT: &str = "Back to game";
 /// What the key of the Journal does, in the key hints.
 const JOURNAL_HINT: &str = "Journal";
-/// What the key of the threads of Claude does, in the key hints.
-const CLAUDE_HINT: &str = "Claude";
 
 /// The label of "Save now", and of "Save and quit to title", while the world is being saved; the
 /// state of the save meanwhile.
@@ -102,8 +97,7 @@ struct ClosePause;
 #[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PauseButton {
     BackToGame,
-    /// Opens the Journal on the tab seen last (`ui/menus/journal.rs`): the progress, the Codex,
-    /// the map and the rules of the world.
+    /// Opens the Journal on the world map (`ui/menus/journal.rs`).
     Journal,
     Settings,
     /// The button beside Save and quit, at the foot of the menu of a world.
@@ -250,16 +244,12 @@ pub fn pause_subtitle(mode: Option<GameMode>, day: Option<u64>) -> String {
     parts.join(" · ")
 }
 
-/// The key hints of the pause menu, as their keys and their action: Escape, then the keys of the
-/// Journal and of the threads of Claude, when the player has one for them.
-pub fn pause_hints<'a>(
-    journal_key: Option<&'a str>,
-    claude_key: Option<&'a str>,
-) -> Vec<(&'a str, &'static str)> {
+/// The key hints of the pause menu, as their keys and their action: Escape, then the key of the
+/// Journal, when the player has one for it.
+pub fn pause_hints<'a>(journal_key: Option<&'a str>) -> Vec<(&'a str, &'static str)> {
     [
         Some(("Esc", BACK_HINT)),
         journal_key.map(|key| (key, JOURNAL_HINT)),
-        claude_key.map(|key| (key, CLAUDE_HINT)),
     ]
     .into_iter()
     .flatten()
@@ -362,8 +352,8 @@ pub fn pause_plugin(app: &mut App) {
 }
 
 /// The overlays the game's HUD hides under: the pause menu, the in-game settings, the Journal
-/// (the progress, the Codex, the world map and the rules), the card shown while quitting, the
-/// death screen, the results of a round, the profile and the Workshop. An overlay over the game
+/// (the world map), the card shown while quitting, the death screen, the results of a round, the
+/// profile and the Workshop. An overlay over the game
 /// joins them here, so that the hotbar, the reticle and the chat lines all hide under it.
 pub type Overlays<'w, 's> = Query<
     'w,
@@ -457,9 +447,9 @@ struct SaveStateDot;
 #[derive(Component)]
 struct SaveStatePill;
 
-/// Spawns the pause menu of the session of `context`, the focus on Back to game: the panel, the
-/// key hints, the Friends and Claude buttons. In the waiting room of a mini-game, Ready and Back to
-/// lobby follow Back to game.
+/// Spawns the pause menu of the session of `context`, the focus on Back to game: the panel and
+/// the key hints. In the waiting room of a mini-game, Ready and Back to lobby follow Back to
+/// game.
 pub(crate) fn spawn_pause_menu(commands: &mut Commands, context: &PauseContext) {
     let assets = &context.assets;
     let origin = context.origin.as_deref();
@@ -620,20 +610,15 @@ pub(crate) fn spawn_pause_menu(commands: &mut Commands, context: &PauseContext) 
     if saves {
         spawn_save_row(commands, column, &font);
     }
-    let (journal_key, claude_key) = (
-        context.key(GameAction::OpenCodex),
-        context.key(GameAction::OpenThreads),
-    );
+    let journal_key = context.key(GameAction::OpenCodex);
     commands.spawn((
         hint_bar_of(
-            &pause_hints(journal_key.as_deref(), claude_key.as_deref()),
+            &pause_hints(journal_key.as_deref()),
             font.clone(),
             assets.load(MONO_FONT_PATH),
         ),
         ChildOf(root),
     ));
-    let corner = spawn_corner(commands, root);
-    spawn_claude_button(commands, corner, font.clone());
     keep_focus_inside(commands, root, first);
 }
 
@@ -872,11 +857,9 @@ fn watch_save_now(
 }
 
 /// While the game is left for the title, the pause menu waits: every button is disabled, the
-/// Friends and Claude ones too, the leaving one reads "Saving...", and its hints, which no key follows any
-/// more, are hidden.
+/// leaving one reads "Saving...", and its hints, which no key follows any more, are hidden.
 fn show_leaving(
     buttons: Query<(Entity, &PauseButton), Without<InteractionDisabled>>,
-    corner: Query<Entity, (Or<(With<ClaudeButton>,)>, Without<InteractionDisabled>)>,
     menus: Query<&Children, With<PauseMenu>>,
     mut hints: Query<&mut Visibility, With<HintBar>>,
     mut commands: Commands,
@@ -886,11 +869,6 @@ fn show_leaving(
         button.insert(InteractionDisabled);
         if action == PauseButton::SaveAndQuit {
             button.queue(set_label(tr(SAVING)));
-        }
-    }
-    if !menus.is_empty() {
-        for button in &corner {
-            commands.entity(button).insert(InteractionDisabled);
         }
     }
     for children in &menus {

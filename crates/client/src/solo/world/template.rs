@@ -20,8 +20,9 @@ use shared::NEW_WORLD_TIME;
 use super::chunk_files::{write_chunk, CHUNKS_DIR};
 use super::format::{WorldData, WORLD_BUILDER_EXPORT_FILE, WORLD_BUILDER_WORLD};
 
-/// The `.ron` names a static world template may have in the assets or their content folder.
-const TEMPLATE_NAMES: [&str; 2] = ["world.ron", "world-builder.ron"];
+/// The names a static world template may have in the assets or their content folder: a world
+/// plan in JSON (`docs/reference/world-mcp.md`), or an export of the world builder in RON.
+const TEMPLATE_NAMES: [&str; 3] = ["world.plan.json", "world.ron", "world-builder.ron"];
 
 /// The folders of the assets where a template is looked for, in order.
 fn template_places(assets: &Path) -> [PathBuf; 3] {
@@ -40,10 +41,15 @@ pub fn find_template(assets: &Path) -> Option<PathBuf> {
         .find(|path| path.is_file())
 }
 
-/// Parses a template: the single-file `WorldData` the builder writes, or a current `WorldMeta`,
-/// completed with the names of the content so that the numbers of its blocks, items and mobs
-/// are read as those of this game (`normalize_template`).
+/// Parses a template: a world plan in JSON (text starting with `{`), or the single-file
+/// `WorldData` the builder writes or a current `WorldMeta`, completed with the names of the
+/// content so that the numbers of its blocks, items and mobs are read as those of this game
+/// (`normalize_template`).
 fn parse_template(contents: &str) -> Result<WorldData, String> {
+    if contents.trim_start().starts_with('{') {
+        let plan = shared::world::WorldPlan::from_json(contents)?;
+        return world_from_plan(&plan);
+    }
     let world = if let Ok(world) = ron::from_str::<WorldData>(contents) {
         world
     } else {
@@ -52,6 +58,28 @@ fn parse_template(contents: &str) -> Result<WorldData, String> {
             .map_err(|err| format!("not a world template ({err})"))?
     };
     Ok(normalize_template(world))
+}
+
+/// Compiles a world plan into a `WorldData`: its chunks, dummies, access marks and rules, in a
+/// Void world with the names of the current content so that the export carries them.
+fn world_from_plan(plan: &shared::world::WorldPlan) -> Result<WorldData, String> {
+    let planned = shared::world::compile_plan(plan)?;
+    let mut meta = builder_meta();
+    meta.name = plan.name.trim().to_string();
+    if meta.name.is_empty() {
+        meta.name = "World".to_string();
+    }
+    meta.game_mode = GameMode::Creative;
+    let content = shared::content::content();
+    meta.block_names = Some(content.block_names.clone());
+    meta.item_names = Some(content.item_names.clone());
+    meta.mob_names = Some(content.mob_names.clone());
+    let mut world = WorldData::from(meta);
+    world.map = planned.map;
+    world.places.dummies = planned.dummies;
+    world.places.access = planned.access;
+    world.places.rules = planned.rules;
+    Ok(world)
 }
 
 /// Completes a template read from a file: an export made before templates carried the names of
@@ -317,6 +345,23 @@ mod tests {
 
         assert!(create_world_from_template(&saves, "Nouveau", &assets).unwrap());
         assert_eq!(read_meta(&saves.join("Nouveau")).name, "Nouveau");
+    }
+
+    #[test]
+    fn the_sets_city_plan_compiles_with_known_blocks_and_parsing_rules() {
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/content/world.plan.json");
+        let contents = fs::read_to_string(path).unwrap();
+        let world = parse_template(&contents).unwrap();
+        assert!(!world.map.is_empty());
+        assert!(!world.places.dummies.is_empty());
+        assert!(!world.places.access.is_empty());
+        assert!(!world.places.rules.is_empty());
+        for rule in &world.places.rules {
+            shared::world::parse(&rule.source)
+                .unwrap_or_else(|err| panic!("rule {} does not parse: {err}", rule.id));
+        }
+        assert_eq!(world.game_mode, GameMode::Creative);
     }
 
     #[test]

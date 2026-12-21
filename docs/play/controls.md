@@ -1,7 +1,7 @@
 # Controls
 
-The controls are documented in the game's Codex (F1, then Controls) and in the guide file
-`assets/codex/guides/controls.en.md`.
+The controls are listed in the guide file `assets/codex/guides/controls.en.md`. `F1` opens the
+Journal on the world map.
 
 Every key except Esc can be changed in Settings > Controls.
 

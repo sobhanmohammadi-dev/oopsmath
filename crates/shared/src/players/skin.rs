@@ -43,6 +43,11 @@ impl std::fmt::Debug for PlayerSkin {
 }
 
 impl PlayerSkin {
+    /// The name of the default skin, `Wanderer`.
+    pub fn default_skin_name() -> &'static str {
+        BUILT_IN_SKINS[0]
+    }
+
     /// The skin a server keeps for a player who asked for this one: the same, unless it names
     /// no skin of the game or its pixels are not those of a 64x64 image, which give the
     /// default skin.

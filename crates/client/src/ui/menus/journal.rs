@@ -1,6 +1,4 @@
-//! The Journal: what the player knows of the world, in one screen over the game. Its tabs are the
-//! progress (`progress.rs`), the Codex (`ui/hud/codex`), the world map (`ui/hud/minimap`) and the
-//! rules of the world (`rules.rs`): each of them draws its own content in the frame of the Journal.
+//! The Journal: the world map (`ui/hud/minimap`), in one screen over the game.
 //!
 //! Its key (`GameAction::OpenCodex`, F1) opens it during gameplay on the tab seen last, and closes
 //! it; the key of the map opens it on the map. Escape closes it, back to where it was opened from:
@@ -21,14 +19,12 @@ use crate::input::data::GameAction;
 use crate::input::keyboard::is_action_just_pressed;
 use crate::state::{GameSet, GameState, KeyMap};
 use crate::ui::assets::{FONT_PATH, MONO_FONT_PATH};
-use crate::ui::hud::codex::{spawn_codex, CodexState, CODEX_TITLE};
 use crate::ui::hud::minimap::world_map::{
     spawn_world_map, WorldMap, WORLD_MAP_HINTS, WORLD_MAP_TITLE,
 };
 use crate::ui::hud::{InventoryRoot, UIMode, UiDialog};
 use crate::ui::menus::modal_open;
 use crate::ui::menus::pause::PauseMenu;
-use crate::ui::menus::progress::{spawn_progress, PROGRESS_TITLE};
 use crate::ui::theme;
 use crate::ui::widgets::button::{button, ButtonVariant};
 use crate::ui::widgets::focus::keep_focus_inside;
@@ -43,66 +39,20 @@ pub const JOURNAL_TITLE: &str = "journal.title";
 const PANEL_WIDTH: f32 = 1160.0;
 const PANEL_HEIGHT: f32 = 760.0;
 
-const PROGRESS_HINTS: [Hint; 4] = [
-    Hint {
-        keys: "Tab",
-        action: "Move",
-    },
-    Hint {
-        keys: "←→",
-        action: "Tabs",
-    },
-    Hint {
-        keys: "↑↓",
-        action: "Scroll",
-    },
-    Hint {
-        keys: "Esc",
-        action: "Back",
-    },
-];
-
-const CODEX_HINTS: [Hint; 5] = [
-    Hint {
-        keys: "Tab",
-        action: "Move",
-    },
-    Hint {
-        keys: "↑↓",
-        action: "Choose",
-    },
-    Hint {
-        keys: "Click",
-        action: "Follow a link",
-    },
-    Hint {
-        keys: "Bksp",
-        action: "Back",
-    },
-    Hint {
-        keys: "Esc",
-        action: "Close",
-    },
-];
-
 /// A tab of the Journal.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum JournalTab {
-    Progress,
     #[default]
-    Codex,
     Map,
 }
 
 impl JournalTab {
     /// The tabs, in the order of the bar.
-    pub const ALL: [JournalTab; 3] = [JournalTab::Progress, JournalTab::Codex, JournalTab::Map];
+    pub const ALL: [JournalTab; 1] = [JournalTab::Map];
 
     /// The key of its label in the language files.
     pub fn key(self) -> &'static str {
         match self {
-            JournalTab::Progress => PROGRESS_TITLE,
-            JournalTab::Codex => CODEX_TITLE,
             JournalTab::Map => WORLD_MAP_TITLE,
         }
     }
@@ -118,8 +68,6 @@ impl JournalTab {
 
     fn hints(self) -> &'static [Hint] {
         match self {
-            JournalTab::Progress => &PROGRESS_HINTS,
-            JournalTab::Codex => &CODEX_HINTS,
             JournalTab::Map => &WORLD_MAP_HINTS,
         }
     }
@@ -352,7 +300,6 @@ fn show_journal_tab(
     tabs: Query<(Entity, &TabButton, &ChildOf)>,
     hint_bars: Query<(Entity, &ChildOf), With<HintBar>>,
     mut state: ResMut<JournalState>,
-    codex: Res<CodexState>,
     mut map: Option<ResMut<WorldMap>>,
     assets: Res<AssetServer>,
     mut commands: Commands,
@@ -384,11 +331,6 @@ fn show_journal_tab(
         ChildOf(*root),
     ));
     body.focus = match tab {
-        JournalTab::Progress => {
-            spawn_progress(&mut commands, &assets, panel);
-            None
-        }
-        JournalTab::Codex => Some(spawn_codex(&mut commands, &assets, &codex, panel)),
         JournalTab::Map => {
             if let Some(map) = map.as_deref_mut() {
                 // centred on the player each time it shows

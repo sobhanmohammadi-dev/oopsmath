@@ -105,7 +105,7 @@ struct Args {
     /// Launches directly in the Creative world builder: an empty world with a single block
     /// under the player, or the world or template in WORLD loaded into the builder
     /// (`--world-builder world.ron`). Press Ctrl+S to save it as world-builder.ron.
-    #[arg(long, num_args = 0..=1, default_missing_value = "", value_name = "WORLD", help = "Launch in the Creative world builder, optionally loading a world or template RON")]
+    #[arg(long, num_args = 0..=1, default_missing_value = "", value_name = "WORLD", help = "Launch in the Creative world builder, optionally loading a world, template RON or world plan JSON")]
     world_builder: Option<String>,
 }
 

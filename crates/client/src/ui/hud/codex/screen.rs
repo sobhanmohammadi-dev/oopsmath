@@ -18,7 +18,6 @@ use crate::i18n::{tr, trf};
 use crate::ui::assets::FONT_PATH;
 use crate::ui::hud::progress::PlayerProgress;
 use crate::ui::hud::UIMode;
-use crate::ui::menus::journal::{JournalTab, OpenJournal};
 use crate::ui::theme;
 use crate::ui::widgets::button::{button, ButtonVariant};
 use crate::ui::widgets::list::{
@@ -80,11 +79,6 @@ impl Command for OpenCodex {
         if let Some(page) = self.page {
             world.resource_mut::<CodexState>().open(page);
         }
-        OpenJournal {
-            tab: Some(JournalTab::Codex),
-            opener: self.opener,
-        }
-        .apply(world);
     }
 }
 

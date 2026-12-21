@@ -28,10 +28,11 @@ You can make every new world start from a static template built in the world bui
    ```sh
    just play --world-builder
    ```
-   The game opens a fresh, empty Void world in Creative mode. To load an existing world or
-   template back into the builder, give its file after the option:
+   The game opens a fresh, empty Void world in Creative mode. To load an existing world,
+   template or world plan back into the builder, give its file after the option:
    ```sh
    just play --world-builder world.ron
+   just play --world-builder world.plan.json
    ```
    A relative path is read from the folder the game was started in. The world opens in Creative
    with its blocks, dummies, access marks, barriers, signs and rules, ready to change and export
@@ -40,12 +41,19 @@ You can make every new world start from a static template built in the world bui
    It holds everything the world has: the chunks, the names of the content of their blocks and
    items, the dummies with their skins, animations and texts, the Break Access and Put Access
    marks, the rulebook, the signs and the other places.
-3. Copy `world-builder.ron` into the assets folder at one of these paths. The game checks them
-   in this order and uses the first file it finds:
+3. Copy `world-builder.ron` into the assets folder at one of these paths, or write a world
+   plan JSON (`world.plan.json`, see [World MCP and AI tools](../reference/world-mcp.md)). The
+   game checks the folders `assets/content/`, `assets/content/rustcraft/` and `assets/` in
+   that order, and in each folder looks for `world.plan.json`, then `world.ron`, then
+   `world-builder.ron`, and uses the first file it finds. The game's own first map,
+   **Sets City** (`assets/content/world.plan.json`), is the default template:
+   - `assets/content/world.plan.json`
    - `assets/content/world.ron`
    - `assets/content/world-builder.ron`
+   - `assets/content/rustcraft/world.plan.json`
    - `assets/content/rustcraft/world.ron`
    - `assets/content/rustcraft/world-builder.ron`
+   - `assets/world.plan.json`
    - `assets/world.ron`
    - `assets/world-builder.ron`
 
@@ -57,12 +65,21 @@ You can make every new world start from a static template built in the world bui
    marked with the Break Access Tool break and only those marked with the Put Access Tool take
    a new block. The world builder itself stays Creative.
 
-Both the single-file `WorldData` exported by the world builder and a `world.ron` `WorldMeta`
-template can be read. A template exported before templates carried `block_names` is completed
+Both the single-file `WorldData` exported by the world builder, a `world.ron` `WorldMeta`
+template and a world plan JSON can be read. A template exported before templates carried `block_names` is completed
 with the names of the current content, so its blocks no longer load as the `Debug` block (the
 block of the letters F, L, T); export it again to keep the names in the file. If a template
 file is found but cannot be parsed, the game reports an error and does not create the world.
 Without a template file, new worlds use the normal generated world.
+
+## The first map: Sets City
+
+The default template is a small city in Practice mode with a mission written in Rasa. Storage
+holds 6 oak planks and 6 stone blocks; the mission asks you to sort the blocks into sets: put
+the wood in Garage A and the stone in Garage B. Dummies and large panels tell the mission,
+small panels warn when a block is in the wrong garage, and a large panel explains sets when
+the two garages hold the right blocks. You receive a wooden pickaxe at the start. The rules
+are in [Rasa](../reference/rasa.md#sets-city-sorting-blocks-into-sets).
 
 ## Practice mode
 

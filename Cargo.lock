@@ -6588,6 +6588,7 @@ dependencies = [
  "ron 0.6.6",
  "rustcraft-protocol",
  "serde",
+ "serde_json",
  "socket2",
  "tempfile",
  "toml",
@@ -8471,6 +8472,16 @@ dependencies = [
  "wayland-client",
  "wayland-protocols",
  "wayland-protocols-wlr",
+]
+
+[[package]]
+name = "world-mcp"
+version = "0.0.0"
+dependencies = [
+ "rasa",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

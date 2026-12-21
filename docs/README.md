@@ -30,6 +30,8 @@ to do.
 
 - [ARCHITECTURE.md](../ARCHITECTURE.md): the map of the code
 - [The content format](./reference/content-format.md): fields of blocks, items, recipes and mobs
+- [Rasa, the rulebook language](./reference/rasa.md): syntax, queries, actions, panels and Sets City
+- [World MCP and AI tools](./reference/world-mcp.md): world plans, the `world-mcp` server and tools
 - [The network protocol](./reference/protocol.md), generated from `crates/protocol/changes/`
 - [Where the assets come from](./ASSETS.md)
 - [The changelog fragments](../changelog.d/README.md) and

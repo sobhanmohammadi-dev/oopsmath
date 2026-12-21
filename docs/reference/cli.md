@@ -19,4 +19,4 @@ mode). Under `cargo run`, the options go after `--`:
 | `-a`, `--assets-folder-path <ASSETS_FOLDER_PATH>` |  | Allows overriding of the asset folder path, defaults to the data folder shipped with the game. |
 | `-p`, `--player-name <PLAYER_NAME>` |  | Player name for this run. |
 | `--touch` |  | Plays with the fingers whatever is used: the touch controls show at once and stay, even after a key or a click. |
-| `--world-builder [<WORLD>]` |  | Launch in the Creative world builder, optionally loading a world or template RON. |
+| `--world-builder [<WORLD>]` |  | Launch in the Creative world builder, optionally loading a world, template RON or world plan JSON. |

@@ -32,9 +32,14 @@ mode, the world builder, static world templates and a rulebook written in Rasa.
 - Accessories, spells, electricity, vehicles, rails, trains and rockets.
 - Building tools in Creative, including `/fill`, `/copy`, `/paste` and blueprints.
 - The world builder and static world templates: build in an empty Creative Void world (or load
-  a world back with `--world-builder world.ron`), press `Ctrl+S` to export `world-builder.ron`
-  with the blocks, dummies, access marks and rules, then place that file in the assets folder so
-  new worlds start from it in Practice mode.
+  a world or plan back with `--world-builder world.ron` or `--world-builder world.plan.json`),
+  press `Ctrl+S` to export `world-builder.ron` with the blocks, dummies, access marks and
+  rules, then place that file in the assets folder so new worlds start from it in Practice mode.
+- A world plan JSON and the `world-mcp` MCP server and command-line tool for building worlds
+  with an AI ([World MCP and AI tools](../reference/world-mcp.md)).
+- The first map of the math game, **Sets City**: a city with missions written in Rasa. The
+  first mission asks you to sort blocks into sets: put the wood in Garage A and the stone in
+  Garage B.
 - A configurable dummy block: a figure with a skin, an animation and a text in each language.
 - The Rulebook and Rasa: rules that destroy or put blocks, spawn dummies and creatures, give
   items, and show small hints or large panels with text, a scrollable page, an answer to type or
@@ -45,5 +50,5 @@ mode, the world builder, static world templates and a rulebook written in Rasa.
 
 - Keys you can change in Settings, touch controls, skins to choose or import, a world map and a
   minimap, sounds and music.
-- The Codex (F1), the in-game guide to the game's features.
-- Claude integration for building and playing beside you in a world ([Claude](./claude.md)).
+- The Journal: the world map. Claude integration for building and playing beside you in a
+  world ([Claude](./claude.md)).

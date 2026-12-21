@@ -15,6 +15,7 @@ bevy_log.workspace = true
 bevy_ecs.workspace = true
 log = { workspace = true, features = ["max_level_debug", "release_max_level_warn"] }
 serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
 bevy = { workspace = true, features = ["serialize"] }
 rand.workspace = true
 bevy_renet.workspace = true

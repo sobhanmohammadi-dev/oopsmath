@@ -7,7 +7,6 @@ controls when you ask. It works when Claude Code is installed and signed in on y
 
 - Type `/claude <message>` in chat, or press the key that talks to Claude (`.` by default):
   it opens Claude's drawer on the right, over the game, ready for text.
-- The Claude button in the pause menu opens the same drawer.
 - What you ask for is placed from where you stood and looked as you wrote it.
 - `/claude` alone, F12, or the badge at the top right shows the threads: what each agent does,
   its plan, its pictures and what it cost, plus a field to write to it or stop it.

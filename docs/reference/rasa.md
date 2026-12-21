@@ -111,6 +111,7 @@ A query asks something about the world. It never changes the world.
 |------|--------|--------------|
 | `block.getid(x, y, z)` | text | The content name of the block at the cell, such as `"grass"` or `"oak_log"`. An empty cell or a cell whose chunk is not loaded is `"air"`. |
 | `block.is(x, y, z, "grass")` | boolean | Whether the block at the cell has this content name (case does not matter). |
+| `blocks.count(x1, y1, z1, x2, y2, z2, "oak_planks")` | number | How many blocks of that content name are in the inclusive box, counting both corners. `blocks.count([x1, y1, z1], [x2, y2, z2], "stone")` works too. The name `"any"`, `"*"` or `""` counts every block that is not air; `"air"` counts no block. A side of the box is at most 64 blocks. This is how a mission checks that the blocks of a set were moved: see [Sets City](#sets-city-sorting-blocks-into-sets). |
 | `time.tick()` | number | The tick of the server; the world runs at 20 ticks a second. |
 | `player.count()` | number | How many players are in the world. |
 | `player.holds("stone")` | boolean | Whether any player has the item in its inventory. `player.holds("stone", "Alex")` checks one player by name. |
@@ -211,6 +212,31 @@ Spawn a creature when the player carries a key:
 if player.holds("diamond", "Alex") and block.is(5, 64, 5, "stone"):
     mob.spawn("zombie", [5, 65, 5]); panel.small("Something wakes...", 4)
 ```
+
+## Sets City: sorting blocks into sets
+
+The first map of the math game, **Sets City** (`assets/content/world.plan.json`), is a city with a
+storage depot and two garages. Storage holds two sets of blocks, 6 oak planks and 6 stone
+blocks. Garage A is the set of wood and Garage B is the set of stone. The mission asks the
+player to move every block to its garage; the game gives a wooden pickaxe at the start, and
+the storage blocks and the garage slots are marked with the access marks of practice mode.
+Its rules show the mission with `panel.big`, a small hint with `panel.small`, and the dummy at
+the depot says the mission too. `blocks.count` checks the sets:
+
+```text
+if blocks.count(-16, 65, -8, -14, 65, -7, "oak_planks") == 0
+    and blocks.count(-16, 65, -5, -14, 65, -4, "stone") == 0
+    and blocks.count(10, 65, -11, 16, 65, -5, "oak_planks") == 6
+    and blocks.count(10, 65, -11, 16, 65, -5, "cobblestone") == 0
+    and blocks.count(10, 65, 5, 16, 65, 11, "cobblestone") == 6
+    and blocks.count(10, 65, 5, 16, 65, 11, "oak_planks") == 0:
+    panel.big("Mission 1 complete!", "Garage A holds the set of wood and Garage B the set of stone.", "Continue")
+```
+
+A wrong block in a garage shows a small warning panel, with a condition on
+`blocks.count(...) > 0`. A block put on a block marked with the Put Access Tool can be broken
+again even after the break mark of its cell was used up, so a wrong block is never stuck. Edit the map with the world plan tools
+([world-mcp.md](world-mcp.md)) or change `tools/worldgen/sets_city.py` and run it again.
 
 ## How the game runs Rasa
 

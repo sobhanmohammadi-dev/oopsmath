@@ -442,13 +442,19 @@ pub fn simulate_player_block_interactions(
             {
                 continue
             }
-            // Practice breaks only the blocks marked with the Break Access Tool.
+            // Practice breaks only the blocks marked with the Break Access Tool, or a block
+            // put on a block marked with the Put Access Tool (so a wrong block can be taken
+            // back even after the mark of its cell was used up).
             NetworkAction::LeftClick
                 if player.game_mode.is_practice()
                     && aimed_block(player, world_map, action, INTERACTION_DISTANCE, |target| {
                         target.position
                     })
-                    .is_ok_and(|target| !world_map.access().allows_break(target.position)) =>
+                    .is_ok_and(|target| {
+                        let at = target.position;
+                        !world_map.access().allows_break(at)
+                            && !world_map.access().allows_place(at - IVec3::Y)
+                    }) =>
             {
                 (
                     "break a block",

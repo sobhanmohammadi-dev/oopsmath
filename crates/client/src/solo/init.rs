@@ -803,6 +803,8 @@ fn load_world(
     cleanup_all_players_from_world(&mut world_map);
     // The block interactions of practice mode read the access marks from the chunk map
     *world_map.chunks.access_mut() = world_map.places.access.clone();
+    // The rules saved in places.ron start running again with the world
+    world_map.rules.set_rules(&world_map.places.rules);
     let world_builder = world_name == shared::world::meta::WORLD_BUILDER_WORLD;
     if world_builder && !ephemeral {
         // The one block under the player's feet: the empty Void world has no ground. A world
