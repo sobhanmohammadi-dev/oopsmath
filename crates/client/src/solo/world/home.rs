@@ -68,6 +68,10 @@ pub struct Places {
     /// The Rasa rules of the rulebook (`docs/reference/rasa.md`).
     #[serde(default)]
     pub rules: Vec<shared::world::Rule>,
+    /// The checkpoint of the rulebook: the rules that already fired and stay true, so a
+    /// player who comes back does not see their panels or get their gifts again.
+    #[serde(default)]
+    pub rule_state: HashMap<String, bool>,
 }
 
 impl Places {
@@ -612,9 +616,10 @@ pub fn home_system(
     }
     // A sign broken since, and another put in its place, starts empty; the players are told,
     // so that no text is left where it was. A dummy broken takes its configuration with it.
+    // The access marks stay with their cells: a mission can break a block and put another
+    // one back in the same cell. Only the access tools change them.
     let chunks = &world_map.chunks;
     let mut erased = false;
-    let mut access_erased = false;
     for pos in chunks.changed_blocks() {
         let id = chunks.get_block(pos).map(|b| b.id);
         if id != Some(BlockId::Sign) {
@@ -623,14 +628,6 @@ pub fn home_system(
         if id != Some(BlockId::Dummy) {
             erased |= world_map.places.dummies.remove(&pos).is_some();
         }
-        // A broken block loses its break and put marks
-        if world_map.places.access.remove(pos) {
-            erased = true;
-            access_erased = true;
-        }
-    }
-    if access_erased {
-        *world_map.chunks.access_mut() = world_map.places.access.clone();
     }
     if erased {
         world_map.places.save(world_map.saved.as_deref());

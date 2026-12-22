@@ -1,6 +1,7 @@
 //! The New World screen (`MenuState::NewWorld`), opened by New world on the Singleplayer screen.
-//! The only field is the world name: every world is made with the same fixed seed and the
-//! default settings. Create World writes the world and plays it.
+//! It has the world name and an optional world plan file: with no plan it uses the default
+//! template and fixed seed, with a plan file it builds the world from that plan or template.
+//! Create World writes the world and plays it.
 
 use bevy::{
     input_focus::{
@@ -16,8 +17,8 @@ use shared::GameFolderPaths;
 use super::super::background::menu_background;
 use super::super::solo::dialogs::create_failure;
 use super::super::worlds::{
-    check_world_name, create_world_with_template, free_world_name, list_worlds,
-    MAX_WORLD_NAME_LENGTH,
+    check_world_name, create_world_with_plan, create_world_with_template, free_world_name,
+    list_worlds, MAX_WORLD_NAME_LENGTH,
 };
 use super::super::{modal_open, text, MenuState};
 use super::SelectedWorld;
@@ -33,6 +34,7 @@ use crate::ui::widgets::text_field::{
     set_text, spawn_text_field, text_field_focused, value_of, FieldError, TextField,
 };
 use crate::ui::widgets::toast::{show_toast, ToastKind};
+use std::path::PathBuf;
 
 /// The world being made, on the root of the screen.
 #[derive(Component)]
@@ -41,6 +43,8 @@ pub struct NewWorldDraft {
     others: Vec<String>,
     /// The input of the world name.
     name: Entity,
+    /// The input of the optional world plan file.
+    plan: Entity,
 }
 
 /// A field of the draft that Create World found wrong: from then on its error follows its value.
@@ -65,6 +69,10 @@ impl FollowedError {
 /// The input of the name field of a world dialog.
 #[derive(Component)]
 pub struct WorldNameInput;
+
+/// The input of the optional world plan file of the New World screen.
+#[derive(Component)]
+pub struct WorldPlanInput;
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(OnEnter(MenuState::NewWorld), new_world_setup)
@@ -157,6 +165,19 @@ fn new_world_setup(paths: Res<GameFolderPaths>, assets: Res<AssetServer>, mut co
         .entry::<EditableText>()
         .and_modify(move |mut text| set_text(&mut text, &free));
     commands.entity(name.root).insert(ChildOf(form));
+    let plan = spawn_text_field(
+        &mut commands,
+        &TextField {
+            label: tr("worlds.field.plan"),
+            placeholder: tr("worlds.field.plan_placeholder"),
+            max_characters: None,
+            font: crate::ui::fonts::TEXT_FONT,
+            font_size: theme::font_m(),
+            reserve_error: true,
+        },
+    );
+    commands.entity(plan.input).insert(WorldPlanInput);
+    commands.entity(plan.root).insert(ChildOf(form));
 
     let footer = commands
         .spawn((
@@ -185,6 +206,7 @@ fn new_world_setup(paths: Res<GameFolderPaths>, assets: Res<AssetServer>, mut co
     commands.entity(root).insert(NewWorldDraft {
         others,
         name: name.input,
+        plan: plan.input,
     });
 }
 
@@ -225,8 +247,28 @@ fn create_the_world(
             return fail(&mut commands, draft.name, message, followed);
         }
     };
+    let typed_plan = value_of(&texts, draft.plan);
+    let plan = typed_plan.trim();
     let saves = paths.game_folder_path.join(SAVE_PATH);
-    match create_world_with_template(&saves, &name, &paths.assets_folder_path) {
+    let result = if plan.is_empty() {
+        create_world_with_template(&saves, &name, &paths.assets_folder_path)
+    } else {
+        let path = plan_path(plan, &paths);
+        if !path.is_file() {
+            commands
+                .entity(draft.plan)
+                .insert(FieldError(Some(tr("worlds.plan_missing").to_string())));
+            show_toast(
+                &mut commands,
+                tr("worlds.plan_missing"),
+                ToastKind::Error,
+                assets.load(FONT_PATH),
+            );
+            return;
+        }
+        create_world_with_plan(&saves, &name, &path)
+    };
+    match result {
         Ok(()) => {
             info!("Created the world {name:?}");
             play_world(
@@ -246,6 +288,29 @@ fn create_the_world(
             fail(&mut commands, draft.name, create_failure(&err), followed);
         }
     }
+}
+
+/// The file named by `typed` in the plan field: an absolute path, or a file in the current
+/// folder, the game folder, its saves or the assets.
+fn plan_path(typed: &str, paths: &shared::GameFolderPaths) -> PathBuf {
+    let path = PathBuf::from(typed);
+    if path.is_absolute() {
+        return path;
+    }
+    let game = &paths.game_folder_path;
+    let candidates = [
+        std::env::current_dir()
+            .map(|folder| folder.join(&path))
+            .unwrap_or_default(),
+        game.join(&path),
+        game.join(SAVE_PATH).join(&path),
+        paths.assets_folder_path.join("content").join(&path),
+        paths.assets_folder_path.join(&path),
+    ];
+    candidates
+        .into_iter()
+        .find(|candidate| candidate.is_file())
+        .unwrap_or_else(|| game.join(&path))
 }
 
 /// Gives a field that Create World found wrong the error of its value whenever the value

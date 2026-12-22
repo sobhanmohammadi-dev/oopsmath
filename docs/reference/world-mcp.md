@@ -62,6 +62,11 @@ A plan takes every place a RON template takes:
   first found: `world.plan.json`, `world.ron`, `world-builder.ron`, in
   `assets/content/`, `assets/content/rustcraft/` and `assets/`. The first map of the game,
   **Sets City**, is `assets/content/world.plan.json`.
+- Start a new world from a plan the AI tools wrote: on the Singleplayer screen, open **New
+  world** and type the file in the **World plan file (optional)** field (for example
+  `plan.json`, or a full path). The game looks in the current folder, the game folder, its
+  saves, `assets/content/` and `assets/`; leave the field empty to use the default template.
+  If the file is not there, the field shows an error and the screen stays open.
 - Open it in the world builder to change it:
   `just play --world-builder assets/content/world.plan.json`. `Ctrl+S` exports the result as
   a RON template as usual.
@@ -147,13 +152,16 @@ saves the plan file before it returns.
 
 ## Sets City
 
-`assets/content/world.plan.json` is built by `tools/worldgen/sets_city.py`. It has a ground of
-grass, stone roads and a plaza, a storage depot at the west with 6 oak planks and 6 stone blocks,
-Garage A at the north-east for wood, Garage B at the south-east for stone, four small houses and
-four lamps. The 12 storage blocks are marked for breaking; the 12 garage slot cells are marked
-for placing on the floor and for breaking above it, so a wrong block can be taken back. A
-mission giver dummy stands at the depot, garage sign dummies stand by the garages, and the mayor
-dummy welcomes the player. Four Rasa rules show the mission brief and give a wooden pickaxe at
-the start, give the pickaxe back if it is lost, warn when a block is in the wrong garage, and
-open a large completion panel when the sets are sorted. The mission and its Rasa are described in
-[Rasa: Sets City](rasa.md#sets-city-sorting-blocks-into-sets).
+`assets/content/world.plan.json` is built by `tools/worldgen/sets_city.py`. It is a walled city
+of grass, cobblestone roads, a stone plaza, a storage depot at the west with 6 oak planks and 6
+stone blocks, Garage A at the north-east for wood, Garage B at the south-east for stone, four
+small houses, eight trees, market stalls, lamps at the plaza and log towers with lanterns at the
+city wall corners. On the plaza floor, two overlapping square rings show two sets that meet:
+their common cells are hewn stone. The 12 storage blocks are marked for breaking; the 12 garage
+slot cells are marked for placing on the floor and for breaking above it, so a wrong block can
+be taken back. Five dummies stand in the city: the mayor, the teacher at the rings, the mission
+giver at the depot and the two garage signs. Five Rasa rules show the mission brief and give a
+wooden pickaxe at the start, give the pickaxe back if it is lost, warn when a block is in the
+wrong garage, show a hint when the wood set is done, and open a large completion panel when
+both sets are sorted. The mission texts are in English, French, Portuguese, Persian and Arabic,
+and its Rasa is described in [Rasa: Sets City](rasa.md#sets-city-sorting-blocks-into-sets).

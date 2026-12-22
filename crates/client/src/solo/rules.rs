@@ -94,6 +94,28 @@ impl RuleEngine {
         self.next_run_tick = 0;
     }
 
+    /// The rules that already fired and are still true, kept in `places.ron` as the checkpoint
+    /// of the world. A rule that is not in it fires again on the next check.
+    pub fn checkpoint(&self) -> HashMap<String, bool> {
+        self.was_true
+            .iter()
+            .filter(|(_, fired)| **fired)
+            .map(|(id, _)| (id.clone(), true))
+            .collect()
+    }
+
+    /// Restores the checkpoint of the world: a rule that fired before is taken as true, so its
+    /// actions wait until its condition turns false and then true again. Rules that no longer
+    /// exist, or do not parse, keep no checkpoint.
+    pub fn restore(&mut self, saved: &HashMap<String, bool>) {
+        self.was_true.clear();
+        for (id, program) in &self.programs {
+            if program.is_some() && saved.get(id).copied().unwrap_or(false) {
+                self.was_true.insert(id.clone(), true);
+            }
+        }
+    }
+
     fn log_once(&mut self, rule_id: &str, message: &str) {
         let key = format!("{rule_id}\u{0}{message}");
         if self.logged.insert(key) {
@@ -209,16 +231,25 @@ pub fn save_rules(world_map: &mut ServerWorldMap, player: PlayerId, rules: Vec<R
     let rules = sanitize_rules(rules);
     world_map.rules.set_rules(&rules);
     world_map.places.rules = rules;
+    world_map.places.rule_state.clear();
     world_map.places.save(world_map.saved.as_deref());
 }
 
 /// Runs the enabled rules of the world every second, in order. Called by `home_system`.
+/// The edge state of the rules is saved in `places.ron` when it changes, as the checkpoint of
+/// the world: coming back to a world does not fire the rules that already fired again.
 pub fn run_rules(world_map: &mut ServerWorldMap, server: &mut RenetServer, tick: u64) {
     if tick < world_map.rules.next_run_tick {
         return;
     }
+    // Nobody is in the world: its rules wait, and the rules that fired stay true. Otherwise a
+    // rule that asks for a player would turn false when the last one leaves and fire again.
+    if world_map.players.is_empty() {
+        return;
+    }
     let mut engine = std::mem::take(&mut world_map.rules);
     engine.next_run_tick = tick + RULE_PERIOD_TICKS;
+    let mut changed = false;
     let enabled: HashSet<String> = world_map
         .places
         .rules
@@ -252,6 +283,7 @@ pub fn run_rules(world_map: &mut ServerWorldMap, server: &mut RenetServer, tick:
             }
         };
         let was = engine.was_true.get(rule_id).copied().unwrap_or(false);
+        changed |= was != condition;
         engine.was_true.insert(rule_id.clone(), condition);
         if condition && !was {
             let failed = {
@@ -274,8 +306,13 @@ pub fn run_rules(world_map: &mut ServerWorldMap, server: &mut RenetServer, tick:
             engine.states.retain(|(id, _), _| id != rule_id);
         }
     }
+    let checkpoint = engine.checkpoint();
     engine.programs = programs;
     world_map.rules = engine;
+    if changed {
+        world_map.places.rule_state = checkpoint;
+        world_map.places.save(world_map.saved.as_deref());
+    }
 }
 
 /// The game as a rule sees it: reads and changes go straight to the world map, and the panel
@@ -335,11 +372,7 @@ impl RuleHost<'_> {
         }
         decor |= self.world_map.places.displays.remove(&pos).is_some();
         decor |= self.world_map.places.banners.remove(&pos).is_some();
-        let access = self.world_map.chunks.access_mut().remove(pos);
-        if access {
-            self.world_map.places.access = self.world_map.chunks.access().clone();
-        }
-        if decor || access {
+        if decor {
             self.world_map.places.save(self.world_map.saved.as_deref());
         }
         if decor {

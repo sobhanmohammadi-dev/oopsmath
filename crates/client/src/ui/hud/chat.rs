@@ -451,10 +451,11 @@ const SERVER_AUTHOR: &str = "Server";
 /// rustcraft accents, or Fira Mono when they lack one of its characters. A message is drawn in a
 /// single font, without a missing letter.
 pub(crate) fn font_for(text: &str) -> &'static str {
-    if text
-        .chars()
-        .all(|c| TEXT_FONT_CHARS.contains(c) || ACCENTS_FONT_CHARS.contains(c))
-    {
+    if text.chars().all(|c| {
+        TEXT_FONT_CHARS.contains(c)
+            || ACCENTS_FONT_CHARS.contains(c)
+            || crate::ui::fonts::is_arabic_script(c)
+    }) {
         TEXT_FONT_PATH
     } else {
         MONO_FONT_PATH
@@ -1567,14 +1568,18 @@ mod tests {
 
     #[test]
     fn every_text_of_every_language_is_drawn_by_the_fonts_of_the_ui() {
-        use crate::ui::fonts::DISPLAY_FONT_CHARS;
+        use crate::ui::fonts::{ARABIC_FONT_PATH, DISPLAY_FONT_CHARS};
         // a text may be a title, in the display font, or read, in the text font; the accents of
-        // French and Portuguese accents included.
+        // French and Portuguese and the Arabic script of Persian and Arabic included.
+        let arabic = mapped_characters(
+            &std::fs::read(shared::paths::source_assets().join(ARABIC_FONT_PATH)).unwrap(),
+        );
         let missing = |text: &str| -> String {
             text.chars()
                 .filter(|&c| {
                     !c.is_whitespace()
                         && !ACCENTS_FONT_CHARS.contains(c)
+                        && !arabic.contains(&c)
                         && !(DISPLAY_FONT_CHARS.contains(c) && TEXT_FONT_CHARS.contains(c))
                 })
                 .collect()

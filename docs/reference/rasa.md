@@ -215,28 +215,34 @@ if player.holds("diamond", "Alex") and block.is(5, 64, 5, "stone"):
 
 ## Sets City: sorting blocks into sets
 
-The first map of the math game, **Sets City** (`assets/content/world.plan.json`), is a city with a
-storage depot and two garages. Storage holds two sets of blocks, 6 oak planks and 6 stone
-blocks. Garage A is the set of wood and Garage B is the set of stone. The mission asks the
-player to move every block to its garage; the game gives a wooden pickaxe at the start, and
-the storage blocks and the garage slots are marked with the access marks of practice mode.
-Its rules show the mission with `panel.big`, a small hint with `panel.small`, and the dummy at
-the depot says the mission too. `blocks.count` checks the sets:
+The first map of the math game, **Sets City** (`assets/content/world.plan.json`), is a walled city
+with a storage depot, two garages and a plaza floor drawn as two overlapping square rings: the
+wood ring and the stone ring of blocks that belong to both sets. Storage holds two sets of
+blocks, 6 oak planks and 6 stone blocks. Garage A is the set of wood and Garage B is the set of
+stone. The mission asks the player to move every block to its garage; the game gives a wooden
+pickaxe at the start, and the storage blocks and the garage slots are marked with the access
+marks of practice mode. Its five rules show the mission with `panel.big` and a small hint step
+with `panel.small`: the brief and the pickaxe, the pickaxe back when it is lost, a warning for
+a block in the wrong garage, a step hint when the wood set is done, and the completion panel
+with the intersection explanation. `blocks.count` checks the sets:
 
 ```text
-if blocks.count(-16, 65, -8, -14, 65, -7, "oak_planks") == 0
-    and blocks.count(-16, 65, -5, -14, 65, -4, "stone") == 0
-    and blocks.count(10, 65, -11, 16, 65, -5, "oak_planks") == 6
-    and blocks.count(10, 65, -11, 16, 65, -5, "cobblestone") == 0
-    and blocks.count(10, 65, 5, 16, 65, 11, "cobblestone") == 6
-    and blocks.count(10, 65, 5, 16, 65, 11, "oak_planks") == 0:
+if blocks.count(-20, 65, -8, -18, 65, -7, "oak_planks") == 0
+    and blocks.count(-20, 65, -4, -18, 65, -3, "stone") == 0
+    and blocks.count(12, 65, -14, 21, 65, -7, "oak_planks") == 6
+    and blocks.count(12, 65, -14, 21, 65, -7, "cobblestone") == 0
+    and blocks.count(12, 65, 6, 21, 65, 13, "cobblestone") == 6
+    and blocks.count(12, 65, 6, 21, 65, 13, "oak_planks") == 0:
     panel.big("Mission 1 complete!", "Garage A holds the set of wood and Garage B the set of stone.", "Continue")
 ```
 
 A wrong block in a garage shows a small warning panel, with a condition on
 `blocks.count(...) > 0`. A block put on a block marked with the Put Access Tool can be broken
-again even after the break mark of its cell was used up, so a wrong block is never stuck. Edit the map with the world plan tools
-([world-mcp.md](world-mcp.md)) or change `tools/worldgen/sets_city.py` and run it again.
+again even after the break mark of its cell was used up, so a wrong block is never stuck. The
+checkpoint of the rules is kept in the world (`places.ron`): a rule that already fired does not
+run its actions again when the world is loaded, until its condition turns false and true again.
+Edit the map with the world plan tools ([world-mcp.md](world-mcp.md)) or change
+`tools/worldgen/sets_city.py` and run it again.
 
 ## How the game runs Rasa
 

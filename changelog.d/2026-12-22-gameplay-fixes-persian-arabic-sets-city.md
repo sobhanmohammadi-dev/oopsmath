@@ -1,0 +1,5 @@
+---
+kind: feature
+area: game
+---
+The math game and Practice mode got several fixes and additions. Rules now keep a checkpoint in the world (`places.ron`): a rule that already fired does not show its panel or give its gift again when the player leaves and comes back. Practice mode breaking no longer loses access marks when a block changes, a block placed on a marked cell can always be broken again from any face, and breaking gives the block at once in one hit. Breakable blocks have a red tint and placeable cells a green tint. Training dummies turn to face the player. The New World screen has a **World plan file (optional)** field to load a world an AI built with `world-mcp`. The game now includes Persian and Arabic in Settings → Interface → Language, with the Vazirmatn font for the Arabic script, and the first mission of **Sets City** is rebuilt: a walled city with a plaza floor showing two overlapping sets, more dummies, a clearer step-by-step brief in five languages, a hint when the wood set is done, and a completion panel that explains the intersection.

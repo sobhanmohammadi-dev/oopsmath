@@ -5,6 +5,8 @@
 //! (`assets/fonts/rustcraft-accents.ttf`, drawn by `tools/assetgen/generate_accent_font.py`), the
 //! letters French and Portuguese need that the pixel font lacks, is given to the text engine as the fallback of
 //! every Latin text, glyph by glyph: it also draws the narrow no-break space and the crown.
+//! Vazirmatn (`assets/fonts/Vazirmatn-Regular.ttf`, under the SIL Open Font License) is the
+//! fallback of the Arabic script, which draws Persian and Arabic, shaped by the text engine.
 
 use bevy::asset::uuid_handle;
 use bevy::prelude::*;
@@ -13,6 +15,8 @@ use fontique::Script;
 
 pub const ACCENTS_FONT_PATH: &str = "fonts/rustcraft-accents.ttf";
 const ACCENTS_FAMILY: &str = "rustcraft accents";
+pub const ARABIC_FONT_PATH: &str = "fonts/Vazirmatn-Regular.ttf";
+const ARABIC_FAMILY: &str = "Vazirmatn";
 
 /// Every character rustcraft regular (`FONT_PATH`) draws, read from its character map: the tests
 /// check the texts against it, the chat falls back by the text font's.
@@ -31,6 +35,19 @@ pub const ACCENTS_FONT_CHARS: &str = "`\u{a0}°×ÀÁÂÃÈÉÊËÍÎÏÓÔÕÙ�
 struct AccentsFont {
     _handle: Handle<Font>,
     registered: bool,
+}
+
+/// The Arabic script font, kept loaded, and whether the text engine falls back on it yet.
+#[derive(Resource)]
+struct ArabicFont {
+    _handle: Handle<Font>,
+    registered: bool,
+}
+
+/// Whether `c` is written with the Arabic script (Persian and Arabic, with their digits and
+/// presentation forms): the text font falls back on Vazirmatn for it.
+pub fn is_arabic_script(c: char) -> bool {
+    matches!(c as u32, 0x0600..=0x06FF | 0x0750..=0x077F | 0x08A0..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFF)
 }
 
 /// The fonts of the UI, kept loaded for the whole game. A font whose last handle
@@ -102,11 +119,15 @@ pub fn plugin(app: &mut App) {
             let _ = fonts.insert(handle.id(), Font::from_bytes(bytes.to_vec()));
         }
     }
-    app.add_systems(Startup, (load_accents, keep_fonts))
+    app.add_systems(Startup, (load_accents, load_arabic, keep_fonts))
         .add_systems(
             Update,
-            register_accents
-                .run_if(|font: Option<Res<AccentsFont>>| font.is_some_and(|f| !f.registered)),
+            (
+                register_accents
+                    .run_if(|font: Option<Res<AccentsFont>>| font.is_some_and(|f| !f.registered)),
+                register_arabic
+                    .run_if(|font: Option<Res<ArabicFont>>| font.is_some_and(|f| !f.registered)),
+            ),
         );
 }
 
@@ -114,6 +135,15 @@ fn load_accents(mut commands: Commands, assets: Option<Res<AssetServer>>) {
     if let Some(assets) = assets {
         commands.insert_resource(AccentsFont {
             _handle: assets.load(ACCENTS_FONT_PATH),
+            registered: false,
+        });
+    }
+}
+
+fn load_arabic(mut commands: Commands, assets: Option<Res<AssetServer>>) {
+    if let Some(assets) = assets {
+        commands.insert_resource(ArabicFont {
+            _handle: assets.load(ARABIC_FONT_PATH),
             registered: false,
         });
     }
@@ -149,10 +179,35 @@ fn register_accents(mut font: ResMut<AccentsFont>, font_cx: Option<ResMut<FontCx
     font.registered = true;
 }
 
+/// Once Vazirmatn is in the collection of the text engine, makes it the fallback of the
+/// Arabic script and of the common marks and digits that Arabic texts mix with Latin ones.
+fn register_arabic(mut font: ResMut<ArabicFont>, font_cx: Option<ResMut<FontCx>>) {
+    let Some(mut font_cx) = font_cx else {
+        return;
+    };
+    let Some(family) = font_cx.collection.family_id(ARABIC_FAMILY) else {
+        return;
+    };
+    for script in [*b"Arab", *b"Zyyy", *b"Zinh"] {
+        font_cx
+            .collection
+            .append_fallbacks(Script::from_bytes(script), std::iter::once(family));
+    }
+    font.registered = true;
+}
+
 /// Whether the text engine falls back on the accents font yet: a text laid out before does not.
 #[cfg(test)]
 pub fn accents_registered(world: &World) -> bool {
     world
         .get_resource::<AccentsFont>()
+        .is_some_and(|font| font.registered)
+}
+
+/// Whether the text engine falls back on the Arabic script font yet.
+#[cfg(test)]
+pub fn arabic_registered(world: &World) -> bool {
+    world
+        .get_resource::<ArabicFont>()
         .is_some_and(|font| font.registered)
 }

@@ -333,6 +333,7 @@ impl UiGolden {
         }
         golden.update_until("the accents font", |world| {
             crate::ui::fonts::accents_registered(world)
+                && crate::ui::fonts::arabic_registered(world)
         });
 
         let size = Extent3d {

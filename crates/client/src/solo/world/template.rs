@@ -99,6 +99,7 @@ fn normalize_template(mut world: WorldData) -> WorldData {
     }
     world.places.access = world.places.access.clone().sanitized();
     world.places.rules = shared::world::sanitize_rules(world.places.rules.clone());
+    world.places.rule_state.clear();
     world.places.dummies = world
         .places
         .dummies
@@ -267,6 +268,9 @@ pub fn export_template(
     world.map = map;
     world.places = world_map.places.clone();
     world.places.access = world_map.chunks.access().clone();
+    // A template starts with a fresh rulebook: the checkpoint belongs to the world it was
+    // played in, not to the template.
+    world.places.rule_state.clear();
     let text = ron::ser::to_string_pretty(&world, ron::ser::PrettyConfig::new())
         .map_err(|err| io::Error::other(err.to_string()))?;
     write_atomically(path, text.as_bytes())

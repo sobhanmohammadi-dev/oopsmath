@@ -26,10 +26,18 @@ pub enum Language {
     English,
     French,
     Portuguese,
+    Persian,
+    Arabic,
 }
 
 impl Language {
-    pub const ALL: [Language; 3] = [Language::English, Language::French, Language::Portuguese];
+    pub const ALL: [Language; 5] = [
+        Language::English,
+        Language::French,
+        Language::Portuguese,
+        Language::Persian,
+        Language::Arabic,
+    ];
 
     fn index(self) -> usize {
         self as usize
@@ -41,6 +49,8 @@ impl Language {
             Language::English => "en",
             Language::French => "fr",
             Language::Portuguese => "pt",
+            Language::Persian => "fa",
+            Language::Arabic => "ar",
         }
     }
 
@@ -50,7 +60,14 @@ impl Language {
             Language::English => "English",
             Language::French => "Français",
             Language::Portuguese => "Português (Brasil)",
+            Language::Persian => "فارسی",
+            Language::Arabic => "العربية",
         }
+    }
+
+    /// Whether the language is written from right to left.
+    pub fn is_rtl(self) -> bool {
+        matches!(self, Language::Persian | Language::Arabic)
     }
 
     pub fn uses_decimal_comma(self) -> bool {
@@ -454,6 +471,7 @@ pub fn item_name(item: ItemId) -> &'static str {
         Language::English => name.en.as_deref(),
         Language::French => name.fr.as_deref(),
         Language::Portuguese => name.pt.as_deref(),
+        Language::Persian | Language::Arabic => None,
     });
     if let Some(name) = written {
         return name;
@@ -540,6 +558,7 @@ fn pack_mob_name(
             Language::English => name.en.as_deref(),
             Language::French => name.fr.as_deref(),
             Language::Portuguese => name.pt.as_deref(),
+            Language::Persian | Language::Arabic => None,
         });
     written
         .or_else(|| content.mob_names.get(kind.index()).map(String::as_str))
@@ -1023,6 +1042,13 @@ mod tests {
         for locale in ["pt-BR", "pt_BR.UTF-8", "pt-PT", "pt"] {
             assert_eq!(Language::of_locale(locale), Language::Portuguese);
         }
+        for locale in ["fa-IR", "fa", "fa_IR.UTF-8"] {
+            assert_eq!(Language::of_locale(locale), Language::Persian);
+        }
+        for locale in ["ar", "ar-SA", "ar_EG.UTF-8"] {
+            assert_eq!(Language::of_locale(locale), Language::Arabic);
+        }
+        assert!(Language::Persian.is_rtl() && Language::Arabic.is_rtl());
         assert_eq!(Language::of_locale("en-GB"), Language::English);
         assert_eq!(Language::of_locale("de-DE"), Language::English);
         assert_eq!(Language::of_locale(""), Language::English);

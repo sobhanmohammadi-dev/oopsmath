@@ -240,6 +240,7 @@ custom_textures/blocks/Left, custom_textures/blocks/Right, custom_textures/block
 |---|---|---|
 | `fonts/rustcraft-regular.otf` (and `apps/launcher/assets/fonts/rustcraft-regular.otf`, `apps/web/ui/assets/fonts/rustcraft-regular.woff2`) | "Minecraft Font" by JDGraphics, [FontSpace](https://www.fontspace.com/minecraft-font-f28180) | FontSpace says "Public Domain"; the file itself says "Copyright 2017 by Jacob Debono" and "Free for Commercial Use". **The two differ: uncertain.** |
 | `fonts/FiraMono-Medium.ttf` | Fira Mono 3.206, by Carrois and Edenspiekermann for Mozilla | Verified in the file: SIL Open Font License 1.1 or later. **`LICENSE.txt` is wrong here: it says that the fonts are in the public domain.** The text of the license is not shipped. |
+| `fonts/Vazirmatn-Regular.ttf` | Vazirmatn Regular, by Saber Rastikerdar and contributors, [rastikerdar/vazirmatn](https://github.com/rastikerdar/vazirmatn) | SIL Open Font License 1.1: the text of the license is shipped as `fonts/Vazirmatn-OFL.txt`. |
 
 ## Sounds, music and models
 

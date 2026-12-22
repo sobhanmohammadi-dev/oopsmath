@@ -299,32 +299,50 @@ fn io_error(err: Box<dyn std::error::Error>) -> io::Error {
 /// folder, never an existing one, and its `world.ron`, so that it is listed at once. On a failed
 /// write the folder is removed.
 pub fn create_world(saves: &Path, name: &str) -> io::Result<()> {
-    create_world_with(saves, name, None)
+    create_world_with(saves, name)
 }
 
 /// Creates the world `name` in `saves` with the fixed `WORLD_SEED` and the default options, or,
 /// when a static world template is in `assets`, from that template. Its folder is never an
 /// existing one; on a failed write the folder is removed.
 pub fn create_world_with_template(saves: &Path, name: &str, assets: &Path) -> io::Result<()> {
-    create_world_with(saves, name, Some(assets))
+    if let Some(template) = crate::solo::world::template::find_template(assets) {
+        let contents = fs::read_to_string(template)?;
+        return create_world_from_contents(saves, name, &contents);
+    }
+    create_world_with(saves, name)
 }
 
-fn create_world_with(saves: &Path, name: &str, assets: Option<&Path>) -> io::Result<()> {
+/// Creates the world `name` in `saves` from the world plan or template in the file `plan`: a
+/// plan the AI tools wrote (`world-mcp`), or an export of the world builder. Its folder is
+/// never an existing one; on a failed write the folder is removed.
+pub fn create_world_with_plan(saves: &Path, name: &str, plan: &Path) -> io::Result<()> {
+    let contents = fs::read_to_string(plan)?;
+    create_world_from_contents(saves, name, &contents)
+}
+
+/// Makes the world `name` in `saves` from the template `contents`; the folder is removed when
+/// the template is refused.
+fn create_world_from_contents(saves: &Path, name: &str, contents: &str) -> io::Result<()> {
     if !is_single_path_component(name) {
         return Err(invalid_name(name));
     }
     fs::create_dir_all(saves)?;
     let folder = saves.join(name);
     fs::create_dir(&folder)?;
-    if let Some(template) = assets.and_then(crate::solo::world::template::find_template) {
-        let result = fs::read_to_string(&template).and_then(|contents| {
-            crate::solo::world::template::install_template(&folder, name, &contents)
-        });
-        return result.map_err(|err| {
-            let _ = fs::remove_dir_all(&folder);
-            err
-        });
+    crate::solo::world::template::install_template(&folder, name, contents).map_err(|err| {
+        let _ = fs::remove_dir_all(&folder);
+        err
+    })
+}
+
+fn create_world_with(saves: &Path, name: &str) -> io::Result<()> {
+    if !is_single_path_component(name) {
+        return Err(invalid_name(name));
     }
+    fs::create_dir_all(saves)?;
+    let folder = saves.join(name);
+    fs::create_dir(&folder)?;
     let meta = WorldMeta::new(
         name.to_string(),
         WorldSeed(WORLD_SEED),

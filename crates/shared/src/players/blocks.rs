@@ -443,17 +443,15 @@ pub fn simulate_player_block_interactions(
                 continue
             }
             // Practice breaks only the blocks marked with the Break Access Tool, or a block
-            // put on a block marked with the Put Access Tool (so a wrong block can be taken
-            // back even after the mark of its cell was used up).
+            // put in a cell against a block marked with the Put Access Tool (so a wrong block
+            // can always be taken back).
             NetworkAction::LeftClick
                 if player.game_mode.is_practice()
                     && aimed_block(player, world_map, action, INTERACTION_DISTANCE, |target| {
                         target.position
                     })
                     .is_ok_and(|target| {
-                        let at = target.position;
-                        !world_map.access().allows_break(at)
-                            && !world_map.access().allows_place(at - IVec3::Y)
+                        !world_map.access().allows_break_or_put(target.position)
                     }) =>
             {
                 (
@@ -929,6 +927,10 @@ fn mining_hits(player: &mut Player, action: &PlayerFrameInput) -> u8 {
     player.mining_carry_ms += delta_ms;
     let hits = player.mining_carry_ms / HIT_MS;
     player.mining_carry_ms %= HIT_MS;
+    // In practice a click breaks its block at once: a press shorter than HIT_MS still counts.
+    if hits == 0 && player.game_mode.is_practice() {
+        return 1;
+    }
     // At most (HIT_MS - 1 + MAX_FRAME_DELTA_MS) / HIT_MS, 2 hits
     hits as u8
 }
@@ -1324,8 +1326,9 @@ fn break_block(
     let Some(break_hits) = block.id.break_hits(tool, speed) else {
         return Err(Refused::at(position, Refusal::Unbreakable(block.id)));
     };
-    // In creative, as in Minecraft, any block that breaks breaks at the first hit
-    let break_hits = if player.game_mode.is_creative() {
+    // In creative, as in Minecraft, any block that breaks breaks at the first hit. Practice
+    // is a puzzle mode: every marked block breaks at the first hit, whatever is held.
+    let break_hits = if player.game_mode.is_creative() || player.game_mode.is_practice() {
         1
     } else {
         break_hits
@@ -1346,12 +1349,13 @@ fn break_block(
     }
     player.mining_at = None;
     player.mining_carry_steps = 0;
-    // In creative, the button held breaks the next block after a pause only
-    if player.game_mode.is_creative() {
+    // In creative and practice, the button held breaks the next block after a pause only
+    if player.game_mode.is_creative() || player.game_mode.is_practice() {
         player.mining_wait_ms = BREAK_DELAY_MS;
     }
 
-    let harvested = block.id.is_harvested_by(tool);
+    // A marked block of a practice world always gives its block, whatever is held.
+    let harvested = player.game_mode.is_practice() || block.id.is_harvested_by(tool);
     // Like in Minecraft, the plants that break at once do not wear a tool out
     if let Some(tool) = tool {
         if block.id.get_visibility() != BlockTransparency::Decoration {

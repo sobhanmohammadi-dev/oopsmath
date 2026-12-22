@@ -42,7 +42,9 @@ You can make every new world start from a static template built in the world bui
    items, the dummies with their skins, animations and texts, the Break Access and Put Access
    marks, the rulebook, the signs and the other places.
 3. Copy `world-builder.ron` into the assets folder at one of these paths, or write a world
-   plan JSON (`world.plan.json`, see [World MCP and AI tools](../reference/world-mcp.md)). The
+   plan JSON (`world.plan.json`, see [World MCP and AI tools](../reference/world-mcp.md)). In
+   the **New world** screen you can also type a plan file in **World plan file (optional)** to
+   load a world an AI built, without putting it in the assets folder. The
    game checks the folders `assets/content/`, `assets/content/rustcraft/` and `assets/` in
    that order, and in each folder looks for `world.plan.json`, then `world.ron`, then
    `world-builder.ron`, and uses the first file it finds. The game's own first map,
@@ -74,12 +76,16 @@ Without a template file, new worlds use the normal generated world.
 
 ## The first map: Sets City
 
-The default template is a small city in Practice mode with a mission written in Rasa. Storage
-holds 6 oak planks and 6 stone blocks; the mission asks you to sort the blocks into sets: put
-the wood in Garage A and the stone in Garage B. Dummies and large panels tell the mission,
-small panels warn when a block is in the wrong garage, and a large panel explains sets when
-the two garages hold the right blocks. You receive a wooden pickaxe at the start. The rules
-are in [Rasa](../reference/rasa.md#sets-city-sorting-blocks-into-sets).
+The default template is a walled city in Practice mode with a mission written in Rasa. A stone
+plaza has two overlapping rings of wood and stone blocks, and its floor shows two sets that
+intersect; the teacher dummy by the rings explains them. Storage holds 6 oak planks and 6 stone
+blocks; the mission asks you to sort the blocks into sets: put the wood in Garage A and the
+stone in Garage B. Dummies, a mission brief and step hints tell the way: break the red-tinted
+blocks in storage, put the wood on the green cells of Garage A, then put the stone in Garage B.
+Small panels warn when a block is in the wrong garage, a small hint shows when the wood set is
+done, and a large panel explains sets and their intersection when the two garages hold the
+right blocks. You receive a wooden pickaxe at the start. The rules are in
+[Rasa](../reference/rasa.md#sets-city-sorting-blocks-into-sets).
 
 ## Practice mode
 
@@ -88,7 +94,12 @@ creatures cannot be attacked (the sword, the bow and the other weapons do nothin
 player can break only the blocks marked with the **Break Access Tool** and put blocks only on
 the blocks marked with the **Put Access Tool**. Both tools are in Creative and in the world
 builder: hold one and right click a block to mark or unmark it. The marks are drawn as boxes
-while you hold an access tool.
+while you hold an access tool, and as a tint at all times: breakable blocks have a red tint,
+placeable cells a green tint. A block put on a placeable cell can be broken again from any
+face, even after the break mark of that cell was used, so a wrong block never gets stuck.
+Breaking in Practice mode takes one hit and gives the block at once. A block of the world only
+loses its marks when an access tool changes them, not when the block is broken. Training
+dummies turn to face the local player.
 
 ## Rulebook
 
@@ -97,6 +108,19 @@ rule is written in Rasa, for example
 `if block.getid(62, 82, 12).lowers() == "grass": block.destroy([0, 0, 10], [0, 0, 0])`. Rules can
 put and destroy blocks, spawn dummies and creatures, give items and show small or large panels
 to the players. The full language is in [the Rasa reference](../reference/rasa.md).
+
+The game saves a checkpoint of the rules with the world (`places.ron`): a rule that already
+fired and stays true does not run its actions again when you leave and come back to the world.
+The checkpoint is cleared when the rules are saved in the rulebook and when a template is
+exported.
+
+## Languages
+
+The game speaks English, French, Portuguese (Brazil), Persian and Arabic. Settings → Interface →
+Language chooses one, and a new game starts in the language of the system when it is one of
+these. Every language file has every key; a text not translated yet stays in English in Persian
+and Arabic for now. Persian and Arabic use the Vazirmatn font of `assets/fonts/` for the
+Arabic script.
 
 ## Barrier
 

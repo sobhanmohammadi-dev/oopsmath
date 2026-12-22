@@ -37,10 +37,16 @@ mode, the world builder, static world templates and a rulebook written in Rasa.
   rules, then place that file in the assets folder so new worlds start from it in Practice mode.
 - A world plan JSON and the `world-mcp` MCP server and command-line tool for building worlds
   with an AI ([World MCP and AI tools](../reference/world-mcp.md)).
-- The first map of the math game, **Sets City**: a city with missions written in Rasa. The
-  first mission asks you to sort blocks into sets: put the wood in Garage A and the stone in
-  Garage B.
-- A configurable dummy block: a figure with a skin, an animation and a text in each language.
+- The first map of the math game, **Sets City**: a walled city with a plaza floor drawn as
+  two overlapping sets, missions written in Rasa, and texts in five languages. The first
+  mission asks you to sort blocks into two sets: put the wood (6 oak planks) in Garage A and
+  the stone (6 cobblestone blocks) in Garage B.
+- A configurable dummy block: a figure with a skin, an animation and a text in each language;
+training dummies turn to face the player.
+- Practice-mode access marks with a red tint on breakable blocks and a green tint on placeable
+  cells, blocks put on them breakable again, and rule checkpoints saved with the world.
+- English, French, Portuguese (Brazil), Persian and Arabic texts, with the Vazirmatn font for
+  the Arabic script.
 - The Rulebook and Rasa: rules that destroy or put blocks, spawn dummies and creatures, give
   items, and show small hints or large panels with text, a scrollable page, an answer to type or
   a chooser of the blocks of the game.

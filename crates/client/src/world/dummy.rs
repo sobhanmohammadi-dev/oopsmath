@@ -19,11 +19,11 @@ use shared::world::{BlockId, DummyAnimation, DummyData};
 
 use crate::camera::CameraController;
 use crate::i18n::{language, Language};
-use crate::player::body_transform;
 use crate::player::model::{
     apply_pose, skin_material, spawn_player_model, BodyPart, PlayerModelRoot, Pose,
 };
 use crate::player::skin::skin_texture;
+use crate::player::{body_transform, CurrentPlayerMarker};
 use crate::state::GameState;
 use crate::world::decor::ClientDecorations;
 use crate::world::{BlockChanged, ChunkLoadEvent, ClientWorldMap};
@@ -513,6 +513,25 @@ fn animate_dummies(
     }
 }
 
+/// Turns each dummy around the vertical axis toward the local player, so it looks at who
+/// comes near and points, waves or talks to them. The model faces -Z at no rotation.
+fn turn_dummies_to_player(
+    players: Query<&Transform, With<CurrentPlayerMarker>>,
+    mut dummies: Query<&mut Transform, (With<DummyFigure>, Without<CurrentPlayerMarker>)>,
+) {
+    let Ok(player) = players.single() else {
+        return;
+    };
+    for mut transform in &mut dummies {
+        let to = player.translation - transform.translation;
+        let flat = Vec2::new(to.x, to.z);
+        if flat.length_squared() > 1e-4 {
+            let yaw = (-flat.x).atan2(-flat.y);
+            transform.rotation = Quat::from_rotation_y(yaw);
+        }
+    }
+}
+
 /// Turns each board to face the camera around the vertical axis.
 fn face_dummy_boards(
     camera: Query<&GlobalTransform, With<CameraController>>,
@@ -533,7 +552,12 @@ fn face_dummy_boards(
 pub fn dummy_plugin(app: &mut App) {
     app.add_systems(
         Update,
-        (place_dummies, animate_dummies, face_dummy_boards)
+        (
+            place_dummies,
+            animate_dummies,
+            turn_dummies_to_player,
+            face_dummy_boards,
+        )
             .chain()
             .run_if(in_state(GameState::Game)),
     );

@@ -30,6 +30,22 @@ impl BlockAccess {
         self.placeable.contains(&at)
     }
 
+    /// Whether a block at `at` may be broken in practice mode: its cell is marked for breaking,
+    /// or it is in a cell next to a block marked for putting, where a player may have put it.
+    pub fn allows_break_or_put(&self, at: IVec3) -> bool {
+        self.allows_break(at)
+            || [
+                IVec3::X,
+                IVec3::NEG_X,
+                IVec3::Y,
+                IVec3::NEG_Y,
+                IVec3::Z,
+                IVec3::NEG_Z,
+            ]
+            .into_iter()
+            .any(|step| self.allows_place(at + step))
+    }
+
     /// Gives or takes the break access of `at`.
     pub fn toggle_break(&mut self, at: IVec3) {
         toggle(&mut self.breakable, at);
@@ -95,6 +111,11 @@ mod tests {
         access.toggle_place(at);
         assert!(access.allows_break(at));
         assert!(access.allows_place(at));
+        // A block put against a marked cell can be broken from any face.
+        for step in [IVec3::X, IVec3::NEG_Y, IVec3::Z] {
+            assert!(access.allows_break_or_put(at + step));
+        }
+        assert!(!access.allows_break_or_put(at + IVec3::new(2, 0, 0)));
         access.toggle_break(at);
         assert!(!access.allows_break(at));
         assert!(access.allows_place(at));
