@@ -111,9 +111,11 @@ A query asks something about the world. It never changes the world.
 |------|--------|--------------|
 | `block.getid(x, y, z)` | text | The content name of the block at the cell, such as `"grass"` or `"oak_log"`. An empty cell or a cell whose chunk is not loaded is `"air"`. |
 | `block.is(x, y, z, "grass")` | boolean | Whether the block at the cell has this content name (case does not matter). |
-| `blocks.count(x1, y1, z1, x2, y2, z2, "oak_planks")` | number | How many blocks of that content name are in the inclusive box, counting both corners. `blocks.count([x1, y1, z1], [x2, y2, z2], "stone")` works too. The name `"any"`, `"*"` or `""` counts every block that is not air; `"air"` counts no block. A side of the box is at most 64 blocks. This is how a mission checks that the blocks of a set were moved: see [Sets City](#sets-city-sorting-blocks-into-sets). |
+| `blocks.count(x1, y1, z1, x2, y2, z2, "oak_planks")` | number | How many blocks of that content name are in the inclusive box, counting both corners. `blocks.count([x1, y1, z1], [x2, y2, z2], "stone")` works too. The name `"any"`, `"*"` or `""` counts every block that is not air; `"air"` counts no block. A side of the box is at most 64 blocks. This is how a mission checks that the blocks of a set were moved: see [Sets City](#sets-city-the-academy-of-sets). |
 | `time.tick()` | number | The tick of the server; the world runs at 20 ticks a second. |
 | `player.count()` | number | How many players are in the world. |
+| `player.inside(from, to)` | boolean | Whether any player stands in the inclusive box, counting the cell of their feet: `player.inside([0, 65, 0], [10, 67, 10])` or `player.inside(0, 65, 0, 10, 67, 10)`. Start a rule with it so that the queries after it only read loaded chunks, and so that the rule only fires in its room. |
+| `player.block_outside(allowed)` | boolean | Whether any player carries a block that is not in the list of content names: `player.block_outside(["oak_planks", "oak_log"])`. Tools and other items are not blocks. `player.block_outside("oak_planks", "oak_log")` works too. This is how a gate refuses a block that does not belong to a set R. |
 | `player.holds("stone")` | boolean | Whether any player has the item in its inventory. `player.holds("stone", "Alex")` checks one player by name. |
 | `mob.count()` | number | How many creatures are alive, arrows and other projectiles left out. `mob.count("zombie")` counts one kind; the key is the content name of the kind. |
 | `player.answer()` | text | The last text a player typed in an `panel.input` panel. |
@@ -132,16 +134,20 @@ if block.is(0, 64, 0, "oak_planks") and panel.input({title: "The gate", body: {e
 ```
 
 - `options` is a map with the optional keys `title`, `body` and `submit` (for `panel.input`),
-  or `title` and `body` (for `panel.choose_block`). Each value is **texts**.
+  or `title`, `body` and `choices` (for `panel.choose_block`). Each value is **texts**, except
+  `choices`: a list of block content names (or one name) that the panel offers to pick from.
+  It lets a quiz show the possible answers without giving them to the player; without it the
+  panel lists the blocks of `allowed`.
 - `panel.input(options, expected)` opens a panel with a text field and a submit button.
   The answer is compared with `expected` after trimming spaces at its ends, ignoring case
   (`"Grass"` matches `"grass"`). A wrong answer closes the panel and the rule asks again at
   its next check; a right one makes the query true, and the rule's actions run.
 - `panel.choose_block(options, allowed)` opens a panel listing blocks to choose from, with a
   search field. `allowed` is a list of content names such as `["stone", "oak_log"]`; an empty
-  list `[]` offers every block of the game. The chosen name must be a block of the game and,
-  when `allowed` is not empty, one of `allowed`. A wrong choice closes the panel and the rule
-  asks again; a right one makes the query true.
+  list `[]` offers every block of the game; with `choices` it lists those blocks instead. The
+  chosen name must be a block of the game, one of `choices` when given, and when `allowed` is
+  not empty one of `allowed`. A wrong choice closes the panel and the rule asks again; a right
+  one makes the query true.
 - In the actions of the rule, `player.answer()` gives the text typed and `player.chosen()`
   gives the chosen block name.
 - The first answer of any player decides for the panel; the panel closes for everyone. Each
@@ -213,36 +219,60 @@ if player.holds("diamond", "Alex") and block.is(5, 64, 5, "stone"):
     mob.spawn("zombie", [5, 65, 5]); panel.small("Something wakes...", 4)
 ```
 
-## Sets City: sorting blocks into sets
+## Sets City: the academy of sets
 
-The first map of the math game, **Sets City** (`assets/content/world.plan.json`), is a walled city
-with a storage depot, two garages and a plaza floor drawn as two overlapping square rings: the
-wood ring and the stone ring of blocks that belong to both sets. Storage holds two sets of
-blocks, 6 oak planks and 6 stone blocks. Garage A is the set of wood and Garage B is the set of
-stone. The mission asks the player to move every block to its garage; the game gives a wooden
-pickaxe at the start, and the storage blocks and the garage slots are marked with the access
-marks of practice mode. Its five rules show the mission with `panel.big` and a small hint step
-with `panel.small`: the brief and the pickaxe, the pickaxe back when it is lost, a warning for
-a block in the wrong garage, a step hint when the wood set is done, and the completion panel
-with the intersection explanation. `blocks.count` checks the sets:
+The first map of the math game, **Sets City** (`assets/content/world.plan.json`), is a walled
+city with a ring road, a plaza with a fountain, market stalls, houses, lamps and trees. A
+complete landscape of grass, hills, ponds and forest reaches far past the city wall, and
+invisible barriers on the city wall line close every gate, so no player can walk out and see
+the Void. In the middle stands the academy of sets: a 5 by 5 grid of walled rooms joined by 24
+doors, one room for each of the 23 missions and the last two for the graduation hall and the
+gallery. The player starts in the room of Mission 1 and earns the next room with a pickaxe given
+by the first rule.
 
-```text
-if blocks.count(-20, 65, -8, -18, 65, -7, "oak_planks") == 0
-    and blocks.count(-20, 65, -4, -18, 65, -3, "stone") == 0
-    and blocks.count(12, 65, -14, 21, 65, -7, "oak_planks") == 6
-    and blocks.count(12, 65, -14, 21, 65, -7, "cobblestone") == 0
-    and blocks.count(12, 65, 6, 21, 65, 13, "cobblestone") == 6
-    and blocks.count(12, 65, 6, 21, 65, 13, "oak_planks") == 0:
-    panel.big("Mission 1 complete!", "Garage A holds the set of wood and Garage B the set of stone.", "Continue")
-```
+Every room is one stage of a set-theory course in five languages (English, French, Portuguese,
+Persian and Arabic):
 
-A wrong block in a garage shows a small warning panel, with a condition on
-`blocks.count(...) > 0`. A block put on a block marked with the Put Access Tool can be broken
-again even after the break mark of its cell was used up, so a wrong block is never stuck. The
-checkpoint of the rules is kept in the world (`places.ron`): a rule that already fired does not
-run its actions again when the world is loaded, until its condition turns false and true again.
-Edit the map with the world plan tools ([world-mcp.md](world-mcp.md)) or change
-`tools/worldgen/sets_city.py` and run it again.
+1. **Introduction (missions 1 to 6):** what a set is (the well-defined rule W of wood blocks in
+   a mixed crate), its elements (oak planks, cobblestone and sand in a crate), that the order
+   does not matter (two rows of the same three blocks), that a set has no duplicates (a crate
+   where a repeated plank must be taken back), that rearranging the same elements does not
+   make a new set, and that a clear rule, unique elements and no order together make a set well
+   defined.
+2. **Membership (missions 7 to 9):** the set R = {oak_planks, oak_log} guards a depot. A
+   gate made of barrier blocks opens only while the player carries members of R and no other
+   block; otherwise it stays closed and a large panel explains `stone ∉ R`. In mission 8 a
+   panel shows four candidate blocks and accepts only a member of R, then gives the chosen
+   block to place in the tray; mission 9 asks which of two statements with `∈` and `∉` is
+   true and takes the gold block to the tray of the true statement. `player.block_outside` checks the
+   player's carried blocks.
+3. **Subsets (missions 10 to 13):** the criterion "every element of A is in C", a small house
+   built inside the floor plan of a big house, true and false statements with `⊆`, and a
+   mission where the player chooses the elements of a subset A of B.
+4. **Intersection (missions 14 to 16):** two overlapping circles on the floor (purple wool
+   marks the overlap), a choice of a common element, and sorting blocks into A ∩ B.
+5. **Union (missions 17 to 20):** two warehouses, three crates, a missing element of a union,
+   and four crates, with duplicate blocks that are refused with a warning: repeated elements
+   are counted once in A ∪ B.
+6. **Difference (missions 21 to 23):** Alex's farm and Emily's farm, a yellow zone where the
+   player must list Alex's products except Emily's (`A \ B`), the computation of A \ B, and the
+   empty difference A \ B = ∅ when A ⊆ B.
+
+A room opens its exit door only when its mission is complete: the completion rule destroys the
+door's barrier blocks and a large panel explains the concept. The diamond block on the wall
+above an entry door is the seal that shows the mission brief once; the gold block above the
+exit door is the seal of completion. The one-time triggers (a choose panel, the button of a
+checking mission, the farm task and the yellow zone) are marked by a diamond block or a gold
+block that the rule removes, so a step cannot be repeated. The blocks that belong to a
+completed mission stay where the player put them; the rules of later missions only read their
+own room.
+
+The plan is generated by `tools/worldgen/sets_city.py` from the texts of
+`tools/worldgen/sets_city_texts.py` and their translations in
+`tools/worldgen/sets_city_i18n.json` (written by `tools/worldgen/translate_sets_city.py`). The
+graph of the mission path is `PATH`; a mission is a function `stage_N(room)` in that script.
+Edit the map with the world plan tools ([world-mcp.md](world-mcp.md)) or change the script and
+run it again.
 
 ## How the game runs Rasa
 

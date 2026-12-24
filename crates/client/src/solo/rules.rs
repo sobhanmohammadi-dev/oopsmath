@@ -14,7 +14,7 @@ use shared::players::skin::PlayerSkin;
 use shared::world::rulebook::clean_texts;
 use shared::world::{
     global_block_to_chunk_pos, parse, sanitize_rules, BlockData, BlockDirection, BlockId,
-    DummyAnimation, DummyData, Host, ItemId, ItemStack, MobKind, PanelTexts, Program, Rule,
+    DummyAnimation, DummyData, Host, ItemId, ItemStack, ItemType, MobKind, PanelTexts, Program, Rule,
     RulePanelKind, RulePanelResponse, RulePanelSpec, ServerMob, Value,
 };
 
@@ -326,14 +326,20 @@ struct RuleHost<'a> {
 }
 
 impl RuleHost<'_> {
+    fn chunk_loaded(&self, pos: IVec3) -> bool {
+        self.world_map
+            .chunks
+            .is_chunk_loaded(global_block_to_chunk_pos(&pos))
+    }
+
     fn put_block(&mut self, pos: IVec3, id: BlockId) -> Result<bool, String> {
-        let Some(old) = self.world_map.chunks.get_block(pos).map(|block| block.id) else {
+        if !self.chunk_loaded(pos) {
             return Err(format!(
                 "there is no loaded chunk at [{}, {}, {}]",
                 pos.x, pos.y, pos.z
             ));
-        };
-        if old == id {
+        }
+        if self.world_map.chunks.get_block(pos).map(|block| block.id) == Some(id) {
             return Ok(false);
         }
         self.world_map
@@ -345,11 +351,14 @@ impl RuleHost<'_> {
 
     /// Takes the block at `pos` away: the cell becomes air again.
     fn clear_block(&mut self, pos: IVec3) -> Result<bool, String> {
-        if self.world_map.chunks.get_block(pos).is_none() {
+        if !self.chunk_loaded(pos) {
             return Err(format!(
                 "there is no loaded chunk at [{}, {}, {}]",
                 pos.x, pos.y, pos.z
             ));
+        }
+        if self.world_map.chunks.get_block(pos).is_none() {
+            return Ok(false);
         }
         self.world_map.chunks.remove_block(pos);
         self.after_block_change(pos);
@@ -496,6 +505,71 @@ impl Host for RuleHost<'_> {
             }
             "time.tick" => Ok(Value::Number(self.tick as f64)),
             "player.count" => Ok(Value::Number(self.world_map.players.len() as f64)),
+            "player.inside" => {
+                let (from, to) = match args {
+                    [from, to] => (ivec_of(from)?, ivec_of(to)?),
+                    [ax, ay, az, bx, by, bz] => (
+                        IVec3::new(integer_of(ax)?, integer_of(ay)?, integer_of(az)?),
+                        IVec3::new(integer_of(bx)?, integer_of(by)?, integer_of(bz)?),
+                    ),
+                    _ => {
+                        return Err(
+                            "player.inside needs two cells: [from], [to], or x1, y1, z1, x2, y2, z2"
+                                .into(),
+                        )
+                    }
+                };
+                let min = from.min(to);
+                let max = from.max(to);
+                let inside = self.world_map.players.values().any(|player| {
+                    let cell = IVec3::new(
+                        player.position.x.floor() as i32,
+                        player.position.y.floor() as i32,
+                        player.position.z.floor() as i32,
+                    );
+                    min.x <= cell.x
+                        && cell.x <= max.x
+                        && min.y <= cell.y
+                        && cell.y <= max.y
+                        && min.z <= cell.z
+                        && cell.z <= max.z
+                });
+                Ok(Value::Bool(inside))
+            }
+            "player.block_outside" => {
+                // The blocks a player carries (not tools or other items) that are not in the list.
+                let allowed: Vec<String> = match args {
+                    [Value::List(items)] => items
+                        .iter()
+                        .map(|item| text_of(item).map(|name| name.trim().to_ascii_lowercase()))
+                        .collect::<Result<Vec<_>, _>>()?,
+                    [] => {
+                        return Err(
+                            "player.block_outside needs the allowed block names, as a list or arguments"
+                                .into(),
+                        )
+                    }
+                    many => many
+                        .iter()
+                        .map(|item| text_of(item).map(|name| name.trim().to_ascii_lowercase()))
+                        .collect::<Result<Vec<_>, _>>()?,
+                };
+                for name in &allowed {
+                    if BlockId::from_name(name).is_none() {
+                        return Err(format!("unknown block {name:?}"));
+                    }
+                }
+                let outside = self.world_map.players.values().any(|player| {
+                    player.inventory.inner.values().any(|stack| {
+                        stack.nb > 0
+                            && matches!(&stack.item_type, ItemType::Block(id)
+                                if !allowed.iter().any(|allowed| {
+                                    id.name().is_some_and(|name| name.eq_ignore_ascii_case(allowed))
+                                }))
+                    })
+                });
+                Ok(Value::Bool(outside))
+            }
             "player.holds" => {
                 let item_name = args
                     .first()
@@ -577,7 +651,17 @@ impl Host for RuleHost<'_> {
                 };
                 let title = option_texts(&options, "title");
                 let body = option_texts(&options, "body");
-                let shown = allowed.clone();
+                // The `choices` option shows other blocks than the ones accepted: a quiz.
+                let shown: Vec<String> = match options.get("choices") {
+                    Some(Value::List(items)) => items
+                        .iter()
+                        .map(|item| text_of(item).map(|name| name.trim().to_lowercase()))
+                        .collect::<Result<Vec<_>, _>>()?,
+                    Some(Value::Text(name)) if !name.trim().is_empty() => {
+                        vec![name.trim().to_lowercase()]
+                    }
+                    _ => allowed.clone(),
+                };
                 Ok(self.panel_query(
                     site,
                     AnswerKind::Block,

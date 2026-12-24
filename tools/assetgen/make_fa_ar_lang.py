@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Builds assets/lang/fa.ron and ar.ron from en.ron and the translations below.
+"""Builds assets/lang/fa.ron and ar.ron from en.ron and the translations of the game.
 
-Keys not in the table keep their English text, so the two files always have every key and
-parameter of English. Run from the repository root:
+The manual texts below and in fa_ar_extra.py win over the texts of fa_ar_all.json, which
+carries a Persian and Arabic text for every key of en.ron. A key without a text keeps its
+English text, so the two files always have every key and parameter of English. Run from the
+repository root:
     python3 tools/assetgen/make_fa_ar_lang.py
 """
 
@@ -13,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fa_ar_extra import T2
+from fa_ar_extra import FIX, GLOSSARY, T2
 LANG = ROOT / "assets/lang"
 ENTRY = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,?\s*$')
 
@@ -307,6 +309,33 @@ T = {
 T.update(T2)
 
 
+def load_all():
+    """The Persian and Arabic text of every key, from fa_ar_all.json, then the manual ones."""
+    path = Path(__file__).resolve().parent / "fa_ar_all.json"
+    texts = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    merged = {}
+    for key, pair in texts.items():
+        if isinstance(pair, dict) and "fa" in pair and "ar" in pair:
+            merged[key] = (pair["fa"], pair["ar"])
+    merged.update(T)
+    for code, index in (("fa", 0), ("ar", 1)):
+        names = GLOSSARY[code]
+        for key, pair in list(merged.items()):
+            value = pair[index]
+            # Wiki links `[[id|text]]` and placeholders keep their identifiers.
+            parts = re.split(r"(\[\[.*?\]\])", value)
+            for number, part in enumerate(parts):
+                if part.startswith("[[") and part.endswith("]]"):
+                    continue
+                for old_name, new_name in names:
+                    part = re.sub(rf"\b{re.escape(old_name)}\b", new_name, part)
+                parts[number] = part
+            value = "".join(parts)
+            merged[key] = (value, pair[1]) if index == 0 else (pair[0], value)
+    merged.update(FIX)
+    return merged
+
+
 def params(text: str):
     return sorted(re.findall(r"\{[^}]*\}", text))
 
@@ -318,35 +347,40 @@ def main():
         m = ENTRY.match(line)
         if m:
             entries[m.group(1)] = m.group(2)
+    texts = load_all()
     missing = [k for k in T if k not in entries]
     if missing:
         raise SystemExit(f"keys not in en.ron: {missing}")
-    for key, (fa, ar) in T.items():
+    for key, (fa, ar) in texts.items():
+        if key not in entries:
+            continue
         want = params(entries[key])
         for code, text in (("fa", fa), ("ar", ar)):
             got = params(text)
             if got != want:
                 raise SystemExit(f"{key} ({code}): parameters {got} != {want}")
     for code, index, title in (
-        ("fa", 0, "Persian: every key of English, with Persian texts where they are written.\n"),
-        ("ar", 1, "Arabic: every key of English, with Arabic texts where they are written.\n"),
+        ("fa", 0, "Persian: every key of English, with Persian texts for the game.\n"),
+        ("ar", 1, "Arabic: every key of English, with Arabic texts for the game.\n"),
     ):
         out = [f"// {title}{{"]
+        translated = 0
         for line in en.splitlines():
             m = ENTRY.match(line)
             if not m:
                 continue
             key = m.group(1)
-            if key in T:
-                value = json.dumps(T[key][index], ensure_ascii=False)
+            if key in texts:
+                value = json.dumps(texts[key][index], ensure_ascii=False)
                 out.append(f'    "{key}": {value},')
+                translated += 1
             else:
                 out.append(line)
         out.append("}")
         text = "\n".join(out) + "\n"
         (LANG / f"{code}.ron").write_text(text, encoding="utf-8")
         count = sum(1 for _ in re.finditer(r'^\s*"[^"]+"\s*:', text, re.M))
-        print(f"Wrote {code}.ron ({count} keys, {len(T)} translated)")
+        print(f"Wrote {code}.ron ({count} keys, {translated} translated)")
 
 
 if __name__ == "__main__":

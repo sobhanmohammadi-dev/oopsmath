@@ -76,16 +76,19 @@ Without a template file, new worlds use the normal generated world.
 
 ## The first map: Sets City
 
-The default template is a walled city in Practice mode with a mission written in Rasa. A stone
-plaza has two overlapping rings of wood and stone blocks, and its floor shows two sets that
-intersect; the teacher dummy by the rings explains them. Storage holds 6 oak planks and 6 stone
-blocks; the mission asks you to sort the blocks into sets: put the wood in Garage A and the
-stone in Garage B. Dummies, a mission brief and step hints tell the way: break the red-tinted
-blocks in storage, put the wood on the green cells of Garage A, then put the stone in Garage B.
-Small panels warn when a block is in the wrong garage, a small hint shows when the wood set is
-done, and a large panel explains sets and their intersection when the two garages hold the
-right blocks. You receive a wooden pickaxe at the start. The rules are in
-[Rasa](../reference/rasa.md#sets-city-sorting-blocks-into-sets).
+The default template is **Sets City**, a walled city played in Practice mode with a 23-stage
+set-theory course written in Rasa. The city has a ring road, a plaza with a fountain, market
+stalls, houses, lamps and trees; the land outside runs 360 blocks past the wall with grass,
+hills, ponds and forest, and barrier blocks close the gates so the player cannot leave the
+land and see the Void. In the academy at the middle, 5 by 5 rooms are joined by doors of
+barrier blocks. The player starts in Mission 1 with a wooden pickaxe from the first rule, and
+each room's exit door opens only when its mission is complete: 6 stages introduce sets (order,
+duplicates, rearranging and well-defined rules), 3 teach membership with ∈ and ∉ and a gate
+that checks carried blocks, 4 teach subsets with ⊆, 3 teach intersection with ∩, 4 teach union
+with ∪ and a warning against duplicate elements, and 3 teach difference with Alex's and
+Emily's farms. Dummies, large panels, small hints and the painted floor show each task; a
+completed stage opens its door and explains the concept. The rules are in
+[Rasa](../reference/rasa.md#sets-city-the-academy-of-sets).
 
 ## Practice mode
 

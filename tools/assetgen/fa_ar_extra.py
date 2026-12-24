@@ -264,3 +264,91 @@ T2 = {
     "touch.swap_hands": ("جابه‌جایی دست‌ها", "تبديل اليدين"),
     "touch.view": ("دید", "الرؤية"),
 }
+
+# Corrections to machine translations that missed a word, mixed the points of the compass,
+# or kept an English name where Persian and Arabic have their own.
+FIX = {
+    "descent.sidebar.up": ("{green}بالا{/}", "{green}أعلى{/}"),
+    "floor.sidebar.round": ("دور {0}/{1}", "الجولة {0}/{1}"),
+    "hud.flight.blocks": ("{blocks} بلوک", "{blocks} كتل"),
+    "hud.flight.ribbon.state": ("{state}  ·  {weight} g", "{state}  ·  {weight} g"),
+    "hud.flight.ribbon.weight": ("{weight} g", "{weight} g"),
+    "orb.goal": ("گل!", "هدف!"),
+    "vertigo.chat.record": ("{0} امتیاز: یک رکورد جدید!", "{0} نقطة: رقم قياسي جديد!"),
+    "vertigo.chat.best": ("{0} امتیاز. بهترین رکورد شما: {1}", "{0} نقطة. أفضل نتيجة لك: {1}"),
+    "profile.xp": ("{into} / {step} تجربه", "{into} / {step} خبرة"),
+    "progress.xp_gain": ("+{xp} تجربه", "+{xp} خبرة"),
+    "waypoint.Crypt": ("دخمه", "سراديب الموتى"),
+    "map.north": ("ش", "ش"),
+    "map.east": ("خ", "م"),
+    "map.south": ("ج", "ج"),
+    "map.west": ("ب", "غ"),
+    "bedwars.sidebar.you": (" {grey}شما{/}", " {grey}أنت{/}"),
+    "touch.claude": ("کلود", "كلود"),
+    "bedwars.team.givre": ("ژیور", "جيفر"),
+    "accessory.move.Dash": (
+        "جهش — کلید {key} را فشار دهید تا ۵ بلوک به سمت کلیدهای جهت جهش کنید، یک بار در هوا",
+        "قفزة سريعة — اضغط {key} للقفز 5 كتل نحو مفاتيح الاتجاه، مرة واحدة في الهواء",
+    ),
+    "item.RawPike": ("ماهی نیزه‌ای خام", "سمك بايك نيء"),
+    "vertigo.sidebar.header": ("بازیکن               #   امتیاز", "اللاعب               #   النقاط"),
+    "profile.rivals_intro": (
+        "دفتر رقابت‌های شما: بازیکنانی که بیشتر ملاقات کردید و اینکه چگونه پیش رفتید.",
+        "سجل منافساتك: اللاعبين الذين قابلتهم أكثر، وكيف كانت نتيجتك.",
+    ),
+    "pit.sidebar.medals": ("نقره {0}  طلا {1}  امبر {2}", "فضي {0}  ذهبي {1}  جمرة {2}"),
+    "codex.mob.Cat.behaviour": (
+        "با مرغ یا خرگوش خام اهلی کنید. یک گربه اهلی شده شما را دنبال می‌کند و گنورها و جغدهای باد از آن ۸ بلوک فاصله می‌گیرند.",
+        "روّضه بالدجاج النيء أو الأرنب. القط المروض يتبعك، والقوارض وبوم العاصفة تبقى على بعد 8 كتل منه.",
+    ),
+    "hint.first.touch.torches": (
+        "برای گذاشتن مشعل‌ها قبل از شب، دکمهٔ «گذاشتن» را فشار دهید: یک چوب و زغال یا ذغال چوب چهار تا می‌سازد",
+        "اضغط على زر «وضع» لوضع المشاعل قبل الليل: عصا وفحم أو فحم نباتي يصنع أربعة",
+    ),
+    "hint.first.touch.wood": (
+        "به تنهٔ درخت نشانه بگیرید و دکمهٔ «شکستن» را نگه دارید تا چوب ببرید",
+        "وجه على جذع الشجرة وامسك زر «كسر» لقطع الخشب",
+    ),
+    "lobby.ecole.slide_hint": (
+        "بدوید، برای سر خوردن دکمهٔ «سُرخوردن» را فشار دهید، بعد از سر خوردن از روی خندق بپرید",
+        "الركض السريع، اضغط على زر «انزلاق» للانزلاق، اقفز من الانزلاق فوق الخندق",
+    ),
+    "lobby.ecole.roll_hint": (
+        "از بلودره پایین بیفتید و هنگام فرود دکمهٔ «سُرخوردن» را فشار دهید",
+        "انزل من الشرفة واضغط زر «انزلاق» عند الهبوط",
+    ),
+    "item.GustOwlSpawnEgg": ("تخم جغد باد", "بيضة فقس بومة العاصفة"),
+    "hud.recharge.charged": ("انفخ: أطلق الآن", "انفخ: أطلق الآن"),
+    "hud.train.throttle": ("الدفع {notch}/{most}", "الدفع {notch}/{most}"),
+    "browser.no_craftable_hint": ("اجمع المزيد، أو أوقف قابل للصنع.", "اجمع المزيد، أو أوقف قابل للصنع."),
+    "challenge.descent_guardians": ("نگهبانان {goal} را در {game} شکست دهید", "اهزم {goal} من الحراس في {game}"),
+    "keycap.LMB": ("کلیک چپ", "الزر الأيسر للفأرة"),
+    "keycap.RMB": ("کلیک راست", "الزر الأيمن للفأرة"),
+    "keyname.Backspace": ("پاک‌کن", "رجوع"),
+    "keyname.Super": ("سوپر", "سوبر"),
+    "keyname.Tab": ("تب", "تبويب"),
+}
+
+# Names that stay the same in every text of the language.
+GLOSSARY = {
+    "fa": [
+        ("Glintfin", "گلینت‌فین"),
+        ("Shoalback", "شول‌بک"),
+        ("Mossback", "موس‌بک"),
+        ("Shardling", "شاردلینگ"),
+        ("Slagcrawler", "اسلاگ‌کرالر"),
+        ("Dunecaller", "دونه‌کالر"),
+        ("Braise", "بریز"),
+        ("Givre", "ژیور"),
+    ],
+    "ar": [
+        ("Glintfin", "جلينتفين"),
+        ("Shoalback", "شولباك"),
+        ("Mossback", "موسباك"),
+        ("Shardling", "شاردلينج"),
+        ("Slagcrawler", "سلاجرولر"),
+        ("Dunecaller", "منادي الكثبان"),
+        ("Braise", "برايز"),
+        ("Givre", "جيفر"),
+    ],
+}

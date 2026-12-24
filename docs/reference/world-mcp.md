@@ -152,16 +152,20 @@ saves the plan file before it returns.
 
 ## Sets City
 
-`assets/content/world.plan.json` is built by `tools/worldgen/sets_city.py`. It is a walled city
-of grass, cobblestone roads, a stone plaza, a storage depot at the west with 6 oak planks and 6
-stone blocks, Garage A at the north-east for wood, Garage B at the south-east for stone, four
-small houses, eight trees, market stalls, lamps at the plaza and log towers with lanterns at the
-city wall corners. On the plaza floor, two overlapping square rings show two sets that meet:
-their common cells are hewn stone. The 12 storage blocks are marked for breaking; the 12 garage
-slot cells are marked for placing on the floor and for breaking above it, so a wrong block can
-be taken back. Five dummies stand in the city: the mayor, the teacher at the rings, the mission
-giver at the depot and the two garage signs. Five Rasa rules show the mission brief and give a
-wooden pickaxe at the start, give the pickaxe back if it is lost, warn when a block is in the
-wrong garage, show a hint when the wood set is done, and open a large completion panel when
-both sets are sorted. The mission texts are in English, French, Portuguese, Persian and Arabic,
-and its Rasa is described in [Rasa: Sets City](rasa.md#sets-city-sorting-blocks-into-sets).
+`assets/content/world.plan.json` is built by `tools/worldgen/sets_city.py` (with the texts of
+`tools/worldgen/sets_city_texts.py` and the translations of `tools/worldgen/sets_city_i18n.json`).
+It is a walled city: a ring road, a plaza with a fountain, market stalls, houses, lamps, trees,
+lantern towers at the four corners of the wall, and a hidden barrier in every gate. Grass,
+hills, ponds and forest surround the city for 360 blocks past its wall, so the Void is never in
+view, and the player cannot walk past the barrier on the wall line.
+
+In the academy at the middle there are 25 rooms in a 5 by 5 grid, joined by 24 doors of barrier
+blocks that start closed. The 23 missions of the set-theory course fill the rooms from the
+spawn to the graduation hall: 6 stages on sets and their properties, 3 on membership (with the
+symbols ∈ and ∉ and a gate that checks the blocks the player carries), 4 on subsets (⊆), 3 on
+intersection (∩), 4 on union (∪) and 3 on difference (`A \ B`). Each mission has its own dummies,
+blocks, floor paint, access marks and rules; a room's exit door opens only when the mission
+is complete. The last room before the graduation hall is the gallery, and the graduation room's
+rule opens the barrier in the city's east gate. The mission texts are in English, French,
+Portuguese, Persian and Arabic, and each door stays closed until the stage that leads to it is
+complete. Its Rasa is described in [Rasa: Sets City](rasa.md#sets-city-the-academy-of-sets).

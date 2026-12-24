@@ -3,15 +3,19 @@
 //! text in the language of the game. The board faces the camera, and both are rebuilt when the
 //! dummy changes, the language changes, or its block leaves or enters the loaded chunks.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::LazyLock;
 
-use ab_glyph::{point, Font, FontRef, PxScale, ScaleFont};
+use ab_glyph::{point, Font, FontRef, PxScale};
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::text::{FontCx, LayoutCx, TextBrush};
+use parley::style::{FontFamilyName, StyleProperty};
+use parley::{Alignment, AlignmentOptions, Layout, PositionedLayoutItem};
 use serde::Deserialize;
 use shared::players::skin::PlayerSkin;
 use shared::players::PLAYER_HEIGHT;
@@ -161,80 +165,19 @@ struct DrawnDummy {
     board: Option<Entity>,
 }
 
-/// The game's font and its accents fallback, read once.
-static REGULAR: LazyLock<Option<FontRef<'static>>> = LazyLock::new(|| {
-    FontRef::try_from_slice(include_bytes!(
-        "../../../../assets/fonts/rustcraft-regular.otf"
-    ))
-    .inspect_err(|err| warn!("The font of the dummy boards cannot be read: {err}"))
-    .ok()
-});
-static ACCENTS: LazyLock<Option<FontRef<'static>>> = LazyLock::new(|| {
-    FontRef::try_from_slice(include_bytes!(
-        "../../../../assets/fonts/rustcraft-accents.ttf"
-    ))
-    .ok()
-});
-
-fn glyph_font(c: char) -> Option<&'static FontRef<'static>> {
-    let regular = REGULAR.as_ref()?;
-    if regular.glyph_id(c).0 != 0 {
-        return Some(regular);
-    }
-    ACCENTS
-        .as_ref()
-        .filter(|accents| accents.glyph_id(c).0 != 0)
-        .or(Some(regular))
-}
-
-fn char_width(c: char, scale: PxScale) -> f32 {
-    glyph_font(c).map_or(0.0, |font| {
-        font.as_scaled(scale)
-            .h_advance(font.as_scaled(scale).glyph_id(c))
-    })
-}
-
-fn text_width(text: &str, scale: PxScale) -> f32 {
-    text.chars().map(|c| char_width(c, scale)).sum()
-}
-
-/// Wraps `text` to the width `match_width` at `scale`, keeping its line breaks, up to `max_lines`.
-fn wrap_text(text: &str, scale: PxScale, match_width: f32, max_lines: usize) -> Vec<String> {
-    let mut lines = Vec::new();
-    for paragraph in text.split('\n') {
-        let mut line = String::new();
-        for word in paragraph.split_whitespace() {
-            let candidate = if line.is_empty() {
-                word.to_string()
-            } else {
-                format!("{line} {word}")
-            };
-            if text_width(&candidate, scale) <= match_width {
-                line = candidate;
-                continue;
-            }
-            if !line.is_empty() {
-                lines.push(std::mem::take(&mut line));
-            }
-            let mut word_part = String::new();
-            for c in word.chars() {
-                let mut candidate = word_part.clone();
-                candidate.push(c);
-                if !word_part.is_empty() && text_width(&candidate, scale) > match_width {
-                    lines.push(std::mem::take(&mut word_part));
-                }
-                word_part.push(c);
-            }
-            line = word_part;
-        }
-        lines.push(line);
-    }
-    lines.truncate(max_lines);
-    lines
+/// The font families of the board, in order: the pixel font, its accents and math symbols,
+/// and Vazirmatn for the Arabic script of Persian and Arabic.
+const FAMILIES: [&str; 3] = ["Minecraft", "rustcraft accents", "Vazirmatn"];
+/// Whether the fonts of the boards are in the collection of the text engine yet.
+fn board_fonts_ready(font_cx: &mut FontCx) -> bool {
+    FAMILIES
+        .iter()
+        .all(|family| font_cx.collection.family_id(family).is_some())
 }
 
 /// The picture of the board for `text`: a dark panel with a light border and the text centred.
-fn board_pixels(text: &str) -> Vec<u8> {
+/// The text engine shapes the text, so Persian and Arabic letters join and read right to left.
+fn board_pixels(text: &str, font_cx: &mut FontCx, layout_cx: &mut LayoutCx) -> Vec<u8> {
     let (width, height) = (BOARD_WIDTH as usize, BOARD_HEIGHT as usize);
     let mut pixels = vec![0u8; width * height * 4];
     let background = [24u8, 28, 38, 235];
@@ -247,31 +190,66 @@ fn board_pixels(text: &str) -> Vec<u8> {
             pixels[i..i + 4].copy_from_slice(&color);
         }
     }
-    let Some(regular) = REGULAR.as_ref() else {
-        return pixels;
+    // Longer texts, and Persian and Arabic texts that need more room, use a smaller size.
+    let chars = text.chars().count();
+    let font_size = if chars > 170 {
+        20.0
+    } else if chars > 110 {
+        24.0
+    } else {
+        30.0
     };
-    let scale = PxScale::from(34.0);
-    let lines = wrap_text(text, scale, width as f32 - 44.0, 4);
-    let line_height = 38.0;
-    let total = line_height * lines.len() as f32;
-    let top = (height as f32 - total) / 2.0;
+    let max_lines = if font_size < 22.0 {
+        7
+    } else if font_size < 28.0 {
+        6
+    } else {
+        5
+    };
+    let families: Vec<FontFamilyName<'_>> = FAMILIES
+        .iter()
+        .map(|name| FontFamilyName::Named(Cow::Borrowed(name)))
+        .collect();
+    let mut builder = layout_cx
+        .0
+        .ranged_builder(&mut font_cx.context, text, 1.0, true);
+    builder.push_default(&families[..]);
+    builder.push_default(StyleProperty::FontSize(font_size));
+    builder.push_default(StyleProperty::OverflowWrap(
+        parley::style::OverflowWrap::Anywhere,
+    ));
+    let mut layout: Layout<TextBrush> = builder.build(text);
+    layout.break_all_lines(Some(width as f32 - 44.0));
+    layout.align(Alignment::Center, AlignmentOptions::default());
+    let lines = layout.lines().take(max_lines);
+    let line_metrics: Vec<_> = lines.map(|line| line.metrics().clone()).collect();
+    let total: f32 = line_metrics.iter().map(|metrics| metrics.line_height).sum();
+    let top = ((height as f32 - total) / 2.0).max(0.0);
+    let mut y = top;
     let ink = [242u8, 238, 228];
-    let scaled = regular.as_scaled(scale);
-    for (index, line) in lines.iter().enumerate() {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let wide = text_width(line, scale);
-        let mut x = (width as f32 - wide) / 2.0;
-        let baseline = top + line_height * index as f32 + scaled.ascent() + 4.0;
-        for c in line.chars() {
-            let Some(font) = glyph_font(c) else {
+    let scale = PxScale::from(font_size);
+    let padding = 22.0;
+    for (line, metrics) in layout.lines().take(max_lines).zip(&line_metrics) {
+        let line_top = y;
+        for item in line.items() {
+            let PositionedLayoutItem::GlyphRun(glyph_run) = item else {
                 continue;
             };
-            let font_scaled = font.as_scaled(scale);
-            let id = font_scaled.glyph_id(c);
-            let glyph = id.with_scale_and_position(scale, point(x, baseline));
-            if let Some(outlined) = font.outline_glyph(glyph) {
+            let run = glyph_run.run();
+            let font = run.font();
+            let Ok(font_ref) = FontRef::try_from_slice_and_index(font.data.as_ref(), font.index)
+            else {
+                continue;
+            };
+            for glyph in glyph_run.positioned_glyphs() {
+                let Ok(id) = u16::try_from(glyph.id) else {
+                    continue;
+                };
+                let glyph = ab_glyph::GlyphId(id)
+                    .with_scale_and_position(scale, point(glyph.x + padding, line_top + glyph.y));
+                let Some(outlined) = font_ref.outline_glyph(glyph) else {
+                    continue;
+                };
                 let bounds = outlined.px_bounds();
                 outlined.draw(|gx, gy, coverage| {
                     let px = bounds.min.x as i32 + gx as i32;
@@ -288,8 +266,8 @@ fn board_pixels(text: &str) -> Vec<u8> {
                     }
                 });
             }
-            x += font_scaled.h_advance(id);
         }
+        y += metrics.line_height;
     }
     pixels
 }
@@ -304,6 +282,8 @@ fn spawn_dummy(
     at: IVec3,
     data: &DummyData,
     text: &str,
+    font_cx: &mut FontCx,
+    layout_cx: &mut LayoutCx,
 ) -> (Entity, Option<Entity>) {
     let skin = data.skin.clone().validated();
     let texture = skin_texture(&skin, assets, images);
@@ -346,7 +326,7 @@ fn spawn_dummy(
                 depth_or_array_layers: 1,
             },
             TextureDimension::D2,
-            board_pixels(text),
+            board_pixels(text, font_cx, layout_cx),
             TextureFormat::Rgba8UnormSrgb,
             RenderAssetUsages::RENDER_WORLD,
         );
@@ -393,7 +373,15 @@ fn place_dummies(
     mut loads: MessageReader<ChunkLoadEvent>,
     mut chunks_seen: Local<usize>,
     mut language_seen: Local<Option<Language>>,
+    font_cx: Option<ResMut<FontCx>>,
+    layout_cx: Option<ResMut<LayoutCx>>,
 ) {
+    let (Some(mut font_cx), Some(mut layout_cx)) = (font_cx, layout_cx) else {
+        return;
+    };
+    if !board_fonts_ready(&mut font_cx) {
+        return;
+    }
     let mut moved = false;
     for change in changes.read() {
         if world.blocks.get_block(change.position).map(|b| b.id) != Some(BlockId::Dummy) {
@@ -470,6 +458,8 @@ fn place_dummies(
             at,
             &data,
             &text,
+            &mut font_cx,
+            &mut layout_cx,
         );
         drawn.insert(
             at,
