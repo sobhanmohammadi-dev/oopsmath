@@ -1671,6 +1671,7 @@
     "portal.far.protected": "That place is protected",
     "portal.far.no_charge": "The gun has no charge for so far a shot",
     "portal.far.too_soon": "The gun needs a moment between two far shots of a colour",
+    "portal.far.opened": "Portal opened",
     "power.gauge": "Power",
     "power.generator.title": "Combustion Generator",
     "power.induction.title": "Induction Furnace",

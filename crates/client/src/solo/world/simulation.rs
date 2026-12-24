@@ -1021,9 +1021,10 @@ pub fn handle_player_inputs_system(
             &mut world_map.ender_chests,
             chunks,
         );
-        // A tool changed the access marks of practice mode: keep the world, its template and
-        // the decorations of the clients in step with the chunk map the interactions read
-        if outcome.access_changed {
+        // A tool changed the access marks of practice mode, or a player put or broke a block
+        // in a cell a player may break: keep the world, its template and the decorations of
+        // the clients in step with the chunk map the interactions read
+        if outcome.access_changed || chunks.access() != &world_map.places.access {
             let saved = world_map.saved.clone();
             let access = chunks.access().clone();
             world_map.places.access = access;

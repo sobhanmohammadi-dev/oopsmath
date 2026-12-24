@@ -24,6 +24,10 @@ use crate::solo::world::data::ServerWorldMap;
 
 /// Ticks between two checks of the rules: one second.
 pub const RULE_PERIOD_TICKS: u64 = shared::TICKS_PER_SECOND as u64;
+/// Ticks between two shows of a notification of a rule whose actions only show a panel, while
+/// the condition of the rule stays true: a hint or a warning comes back until the player
+/// changes what is wrong.
+pub const NOTIFY_REPEAT_TICKS: u64 = 8 * shared::TICKS_PER_SECOND as u64;
 /// The largest box `block.destroy` accepts, in blocks on each side.
 pub const MAX_DESTROY_SIDE: i32 = 64;
 /// The most items a `player.give` call gives at once.
@@ -70,6 +74,11 @@ pub struct RuleEngine {
     last_text: String,
     last_block: String,
     logged: HashSet<String>,
+    /// The rules whose actions only show a notification panel (`panel.small`, `panel.big`).
+    notify_only: HashSet<String>,
+    /// The tick from which each such rule shows its notification again while its condition
+    /// stays true.
+    notify_next: HashMap<String, u64>,
 }
 
 impl RuleEngine {
@@ -77,6 +86,7 @@ impl RuleEngine {
     /// forgotten. A rule that does not parse is logged and skipped; the others run.
     pub fn set_rules(&mut self, rules: &[Rule]) {
         self.programs.clear();
+        self.notify_only.clear();
         for rule in rules {
             let program = match parse(&rule.source) {
                 Ok(program) => Some(program),
@@ -85,12 +95,19 @@ impl RuleEngine {
                     None
                 }
             };
+            if let Some(program) = &program {
+                let names = program.action_names();
+                if !names.is_empty() && names.iter().all(|name| matches!(*name, "small" | "big")) {
+                    self.notify_only.insert(rule.id.clone());
+                }
+            }
             self.programs.push((rule.id.clone(), program));
         }
         self.was_true.clear();
         self.states.clear();
         self.active.clear();
         self.logged.clear();
+        self.notify_next.clear();
         self.next_run_tick = 0;
     }
 
@@ -285,7 +302,12 @@ pub fn run_rules(world_map: &mut ServerWorldMap, server: &mut RenetServer, tick:
         let was = engine.was_true.get(rule_id).copied().unwrap_or(false);
         changed |= was != condition;
         engine.was_true.insert(rule_id.clone(), condition);
-        if condition && !was {
+        let notify_only = engine.notify_only.contains(rule_id);
+        let repeat = notify_only
+            && condition
+            && was
+            && tick >= engine.notify_next.get(rule_id).copied().unwrap_or(0);
+        if (condition && !was) || repeat {
             let failed = {
                 let mut host = RuleHost {
                     engine: &mut engine,
@@ -302,8 +324,16 @@ pub fn run_rules(world_map: &mut ServerWorldMap, server: &mut RenetServer, tick:
             if let Some(message) = failed {
                 engine.log_once(rule_id, &message);
             }
+            if notify_only {
+                engine
+                    .notify_next
+                    .insert(rule_id.clone(), tick + NOTIFY_REPEAT_TICKS);
+            }
             // The answers the rule used are spent: a panel asks again the next time it is true
             engine.states.retain(|(id, _), _| id != rule_id);
+        }
+        if !condition {
+            engine.notify_next.remove(rule_id);
         }
     }
     let checkpoint = engine.checkpoint();
@@ -371,6 +401,8 @@ impl RuleHost<'_> {
         self.world_map
             .dirty_chunks
             .insert(global_block_to_chunk_pos(&pos));
+        self.world_map.chunks.access_mut().unmark_placed(pos);
+        self.world_map.places.access.unmark_placed(pos);
         let id = self.world_map.chunks.get_block(pos).map(|block| block.id);
         let mut decor = false;
         if id != Some(BlockId::Sign) {

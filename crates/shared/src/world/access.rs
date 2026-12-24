@@ -9,14 +9,19 @@ use serde::{Deserialize, Serialize};
 /// The most marked cells of each kind a world keeps.
 pub const MAX_ACCESS_CELLS: usize = 4096;
 
-/// The two sets of marks of a world: the blocks that practice mode lets a player break, and
-/// the blocks it lets a player put another block on.
+/// The marks of a world: the blocks that practice mode lets a player break, the blocks it lets
+/// a player put another block on, and the cells where a player put a block.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
 pub struct BlockAccess {
     #[serde(default)]
     pub breakable: Vec<IVec3>,
     #[serde(default)]
     pub placeable: Vec<IVec3>,
+    /// The cells where a player put a block on a placeable cell in practice mode. A block
+    /// there can be broken again from any face, so a wrong block never gets stuck, and the
+    /// blocks of the world around a marked cell stay as they are.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub placed: Vec<IVec3>,
 }
 
 impl BlockAccess {
@@ -31,19 +36,9 @@ impl BlockAccess {
     }
 
     /// Whether a block at `at` may be broken in practice mode: its cell is marked for breaking,
-    /// or it is in a cell next to a block marked for putting, where a player may have put it.
+    /// or it is a cell where a player put a block on a placeable cell.
     pub fn allows_break_or_put(&self, at: IVec3) -> bool {
-        self.allows_break(at)
-            || [
-                IVec3::X,
-                IVec3::NEG_X,
-                IVec3::Y,
-                IVec3::NEG_Y,
-                IVec3::Z,
-                IVec3::NEG_Z,
-            ]
-            .into_iter()
-            .any(|step| self.allows_place(at + step))
+        self.allows_break(at) || self.placed.contains(&at)
     }
 
     /// Gives or takes the break access of `at`.
@@ -56,23 +51,40 @@ impl BlockAccess {
         toggle(&mut self.placeable, at);
     }
 
-    /// Removes every mark of `at`, both break and put. Returns whether any was there.
+    /// Notes that a player put a block at `at` in practice mode.
+    pub fn mark_placed(&mut self, at: IVec3) {
+        if !self.placed.contains(&at) {
+            if self.placed.len() >= MAX_ACCESS_CELLS {
+                self.placed.remove(0);
+            }
+            self.placed.push(at);
+        }
+    }
+
+    /// Forgets the block a player put at `at`, once it is gone or changed.
+    pub fn unmark_placed(&mut self, at: IVec3) {
+        self.placed.retain(|&cell| cell != at);
+    }
+
+    /// Removes every mark of `at`: break, put and placed. Returns whether any was there.
     pub fn remove(&mut self, at: IVec3) -> bool {
-        let before = self.breakable.len() + self.placeable.len();
+        let before = self.breakable.len() + self.placeable.len() + self.placed.len();
         self.breakable.retain(|&cell| cell != at);
         self.placeable.retain(|&cell| cell != at);
-        before != self.breakable.len() + self.placeable.len()
+        self.placed.retain(|&cell| cell != at);
+        before != self.breakable.len() + self.placeable.len() + self.placed.len()
     }
 
     /// Whether no cell is marked.
     pub fn is_empty(&self) -> bool {
-        self.breakable.is_empty() && self.placeable.is_empty()
+        self.breakable.is_empty() && self.placeable.is_empty() && self.placed.is_empty()
     }
 
     /// Keeps each cell once, in order, and at most [`MAX_ACCESS_CELLS`] of each kind.
     pub fn sanitized(mut self) -> Self {
         self.breakable = clean(self.breakable);
         self.placeable = clean(self.placeable);
+        self.placed = clean(self.placed);
         self
     }
 }
@@ -111,9 +123,18 @@ mod tests {
         access.toggle_place(at);
         assert!(access.allows_break(at));
         assert!(access.allows_place(at));
-        // A block put against a marked cell can be broken from any face.
+        // A marked cell is not broken by itself, nor are the blocks of the world around it.
         for step in [IVec3::X, IVec3::NEG_Y, IVec3::Z] {
+            assert!(!access.allows_break_or_put(at + step));
+        }
+        // Only a block a player put there can be broken again, from any face.
+        for step in [IVec3::X, IVec3::NEG_Y, IVec3::Z] {
+            access.mark_placed(at + step);
             assert!(access.allows_break_or_put(at + step));
+        }
+        for step in [IVec3::X, IVec3::NEG_Y, IVec3::Z] {
+            access.unmark_placed(at + step);
+            assert!(!access.allows_break_or_put(at + step));
         }
         assert!(!access.allows_break_or_put(at + IVec3::new(2, 0, 0)));
         access.toggle_break(at);
@@ -133,9 +154,11 @@ mod tests {
         let access = BlockAccess {
             breakable: many.iter().copied().chain([at, at]).collect::<Vec<_>>(),
             placeable: vec![],
+            placed: vec![at, at],
         }
         .sanitized();
         assert_eq!(access.breakable.len(), MAX_ACCESS_CELLS);
+        assert_eq!(access.placed, [at]);
         assert!(access.allows_break(at));
         assert_eq!(
             access.breakable.iter().filter(|&&cell| cell == at).count(),

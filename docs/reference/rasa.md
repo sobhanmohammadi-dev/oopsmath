@@ -115,7 +115,7 @@ A query asks something about the world. It never changes the world.
 | `time.tick()` | number | The tick of the server; the world runs at 20 ticks a second. |
 | `player.count()` | number | How many players are in the world. |
 | `player.inside(from, to)` | boolean | Whether any player stands in the inclusive box, counting the cell of their feet: `player.inside([0, 65, 0], [10, 67, 10])` or `player.inside(0, 65, 0, 10, 67, 10)`. Start a rule with it so that the queries after it only read loaded chunks, and so that the rule only fires in its room. |
-| `player.block_outside(allowed)` | boolean | Whether any player carries a block that is not in the list of content names: `player.block_outside(["oak_planks", "oak_log"])`. Tools and other items are not blocks. `player.block_outside("oak_planks", "oak_log")` works too. This is how a gate refuses a block that does not belong to a set R. |
+| `player.block_outside(allowed)` | boolean | Whether any player carries a block that is not in the list of content names: `player.block_outside(["oak_planks", "oak_log"])`. Tools and other items are not blocks. `player.block_outside("oak_planks", "oak_log")` works too. |
 | `player.holds("stone")` | boolean | Whether any player has the item in its inventory. `player.holds("stone", "Alex")` checks one player by name. |
 | `mob.count()` | number | How many creatures are alive, arrows and other projectiles left out. `mob.count("zombie")` counts one kind; the key is the content name of the kind. |
 | `player.answer()` | text | The last text a player typed in an `panel.input` panel. |
@@ -173,6 +173,17 @@ An action changes the world or shows something to the players.
 A large panel opened by `panel.big` is answered with the button; its answer only closes it.
 The panels of `panel.input` and `panel.choose_block` are answered by their submit button or
 by clicking a block.
+
+A rule whose actions only show a notification (`panel.small` or `panel.big` and nothing else)
+shows it again every 8 seconds while its condition stays true, so a hint or a warning comes
+back until the player changes what is wrong. A rule that also changes the world, such as one
+that destroys the button it fired on, still runs once.
+
+A block name written in a text (`oak_planks`, `hewn_stone`, `sand`) is drawn as the icon of
+that block in the panels of the game and on the boards of dummies, in every language: write
+the content name and the game puts the picture of the block in its place. A dummy board shrinks
+its text until every line fits, and a text that is still too long ends with `…` instead of
+being cut in half.
 
 ## Examples
 
@@ -240,12 +251,12 @@ Persian and Arabic):
    make a new set, and that a clear rule, unique elements and no order together make a set well
    defined.
 2. **Membership (missions 7 to 9):** the set R = {oak_planks, oak_log} guards a depot. A
-   gate made of barrier blocks opens only while the player carries members of R and no other
-   block; otherwise it stays closed and a large panel explains `stone ∉ R`. In mission 8 a
-   panel shows four candidate blocks and accepts only a member of R, then gives the chosen
-   block to place in the tray; mission 9 asks which of two statements with `∈` and `∉` is
-   true and takes the gold block to the tray of the true statement. `player.block_outside` checks the
-   player's carried blocks.
+   gate made of barrier blocks opens while the player carries both oak_planks and oak_log and
+   no stone; blocks left over from earlier missions do not close it. With stone the gate stays
+   closed and a large panel explains `stone ∉ R`. In mission 8 a panel shows four candidate
+   blocks and accepts only a member of R, then gives the chosen block to place in the tray;
+   mission 9 asks which of two statements with `∈` and `∉` is true and takes the gold block to
+   the tray of the true statement. `player.holds` checks the blocks a player carries.
 3. **Subsets (missions 10 to 13):** the criterion "every element of A is in C", a small house
    built inside the floor plan of a big house, true and false statements with `⊆`, and a
    mission where the player chooses the elements of a subset A of B.
@@ -256,7 +267,10 @@ Persian and Arabic):
    are counted once in A ∪ B.
 6. **Difference (missions 21 to 23):** Alex's farm and Emily's farm, a yellow zone where the
    player must list Alex's products except Emily's (`A \ B`), the computation of A \ B, and the
-   empty difference A \ B = ∅ when A ⊆ B.
+   empty difference A \ B = ∅ when A ⊆ B. In mission 23 the gold block that answers for the
+   empty set only breaks after the player fills the tray once to test the answer: a hidden
+   diamond flag on the wall top records the test, and a guard rule puts the gold block back and
+   explains why until then.
 
 A room opens its exit door only when its mission is complete: the completion rule destroys the
 door's barrier blocks and a large panel explains the concept. The diamond block on the wall

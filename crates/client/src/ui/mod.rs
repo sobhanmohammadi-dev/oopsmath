@@ -1,4 +1,5 @@
 pub mod assets;
+pub mod block_text;
 pub mod credits;
 pub mod fonts;
 #[cfg(test)]

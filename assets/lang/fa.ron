@@ -1671,6 +1671,7 @@
     "portal.far.protected": "آن مکان محافظت شده است",
     "portal.far.no_charge": "تفنگ برای چنین گلوله‌ی دوربرد شارژ ندارد",
     "portal.far.too_soon": "تفنگ بین دو شلیک دور از یک رنگ به کمی زمان نیاز دارد",
+    "portal.far.opened": "پرتال باز شد",
     "power.gauge": "قدرت",
     "power.generator.title": "ژنراتور احتراق",
     "power.induction.title": "کوره القایی",

@@ -1671,6 +1671,7 @@
     "portal.far.protected": "Ce lieu est protégé",
     "portal.far.no_charge": "Le pistolet n'a pas la charge d'un tir si lointain",
     "portal.far.too_soon": "Le pistolet a besoin d'un instant entre deux tirs lointains d'une couleur",
+    "portal.far.opened": "Portail ouvert",
     "power.gauge": "Puissance",
     "power.generator.title": "Génératrice à braise",
     "power.induction.title": "Four à induction",

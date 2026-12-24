@@ -644,6 +644,7 @@ pub fn simulate_player_block_interactions(
                     let stack = player.inventory.inner.get(&slot);
                     let held = stack.map(|stack| stack.item_id);
                     let held_type = stack.map(|stack| stack.item_type);
+                    let practice = player.game_mode.is_practice();
                     (
                         "place a block",
                         place_block(player, world_map, action, slot).map(|(mob, at)| {
@@ -651,6 +652,9 @@ pub fn simulate_player_block_interactions(
                             spawned.extend(mob);
                             if let Some(at) = at {
                                 placed_at.push(at);
+                                if practice {
+                                    access_changed = true;
+                                }
                                 // A sign just placed is written on at once
                                 if world_map
                                     .get_block(at)
@@ -1398,6 +1402,7 @@ fn break_block(
 /// or a door goes with it, dropping nothing, so that it drops once.
 pub fn remove_broken_block(world_map: &mut ChunkMap, position: IVec3, block: &BlockData) {
     world_map.remove_block(position);
+    world_map.access_mut().unmark_placed(position);
     // A plant of the sea leaves the water it grew in
     if block.id.is_submerged() {
         world_map.set_block(
@@ -1938,6 +1943,10 @@ fn place_block(
 
     player.inventory.remove_item_from_stack(slot, 1);
     world_map.set_block(position, placed);
+    // A block put in practice mode can be taken back, wherever the player aimed.
+    if player.game_mode.is_practice() {
+        world_map.access_mut().mark_placed(position);
+    }
     // A rail joins the rails beside it, and takes its shape from them
     if signal.is_some_and(SignalKind::is_rail) {
         let look = action.camera.forward();

@@ -15,7 +15,7 @@ EN = {
         "A set is a well-defined collection of objects. A clear rule decides what belongs. "
         "Here Set W is the wood blocks. The crate has wood blocks and blocks that are not wood. "
         "Break blocks, then place only the blocks of W on the green cells. "
-        "Cobblestone and sand are not wood, so they are not elements of W."
+        "Blocks like cobblestone and sand are not wood, so they are not elements of W."
     ),
     "s1_dummy": "Mission 1: Set W = the wood blocks in the crate. Place only the wood blocks on the green cells.",
     "s1_wrong": "That block is not wood, so it is not in W. A set is well defined: we know exactly what belongs.",
@@ -83,11 +83,11 @@ EN = {
     # Stage 6: unique and well defined
     "s6_title": "Mission 6: Unique and Well Defined",
     "s6_brief": (
-        "Set M is the stone blocks in the crate, and only those. The crate has cobblestone, hewn_stone, "
-        "oak_planks and sand. Build M in the green tray: keep each element once, and leave out blocks that are not stone."
+        "Set M is the rock blocks in the crate, and only those. The crate has cobblestone, hewn_stone, "
+        "oak_planks and sand. Build M in the green tray: keep each element once, and leave out blocks that are not rock."
     ),
-    "s6_dummy": "Mission 6: Build M = the stone blocks in the crate. Sand and oak_planks are not stone. Keep each element unique.",
-    "s6_wrong": "That block is not a stone block, so it is not in M. A well-defined set has a clear rule about what belongs.",
+    "s6_dummy": "Mission 6: Build M = the rock blocks in the crate. sand and oak_planks are not rock. Keep each element unique.",
+    "s6_wrong": "That block is not a rock block, so it is not in M. A well-defined set has a clear rule about what belongs.",
     "s6_dup": "A set has no duplicates. Keep only one cobblestone and one hewn_stone.",
     "s6_done_title": "You know the properties of a set",
     "s6_done": (
@@ -97,19 +97,19 @@ EN = {
     # Stage 7: membership gate
     "s7_title": "Mission 7: Membership and the Gate",
     "s7_brief": (
-        "The warehouse holds Set R = {oak_planks, oak_log}. The gate opens only if you carry only blocks of R "
-        "and you carry both oak_planks and oak_log. Stone is not in R: stone ∉ R. "
-        "If you carry another block, the gate stays closed and explains the problem. Put wrong blocks back "
-        "on the marked shelf, then enter and place both wood blocks on the green cells inside."
+        "The warehouse holds Set R = {oak_planks, oak_log}. The gate opens when you carry both oak_planks "
+        "and oak_log and no stone: stone is not in R, so stone ∉ R. Blocks left over from earlier missions "
+        "do not close the gate. Put the stone back on the marked shelf, then pass the gate and place "
+        "both wood blocks on the green cells inside."
     ),
-    "s7_dummy": "Mission 7: Set R = {oak_planks, oak_log}. Carry only members of R through the gate. Stone ∉ R: put it back.",
+    "s7_dummy": "Mission 7: Set R = {oak_planks, oak_log}. Carry oak_planks and oak_log, and no stone: stone ∉ R, so put it back.",
     "s7_gate_wrong_title": "The gate is closed",
     "s7_gate_wrong": (
-        "You carry a block that does not belong to R = {oak_planks, oak_log}. For example, stone ∉ R. "
-        "The gate prevents you from passing until every block you carry is in R and you carry both oak_planks "
-        "and oak_log. Put the other blocks back on the marked shelf."
+        "You carry stone. Stone does not belong to R = {oak_planks, oak_log}: stone ∉ R. "
+        "The gate stays closed until you put the stone back on the marked shelf and carry both oak_planks "
+        "and oak_log. Other blocks do not close it."
     ),
-    "s7_gate_open": "The gate opens: every block you carry belongs to R.",
+    "s7_gate_open": "The gate opens: you carry oak_planks and oak_log, and no stone.",
     "s7_done_title": "R and its members",
     "s7_done": (
         "You passed the gate with members of R and placed them inside. oak_planks ∈ R and oak_log ∈ R: "
@@ -373,14 +373,21 @@ EN = {
     # Stage 23: empty difference
     "s23_title": "Mission 23: The Empty Difference",
     "s23_brief": (
-        "A = {oak_planks, cobblestone}; B = {oak_planks, cobblestone, hewn_stone}. Build A \\ B on the green cells. "
-        "If you find that A \\ B has no elements, break the gold block to press the button. "
-        "You can pick blocks from the crate to test your answer."
+        "A = {oak_planks, cobblestone}; B = {oak_planks, cobblestone, hewn_stone}. Build A \\ B on the green tray. "
+        "Test your answer: pick blocks from the crate and place them on the tray. "
+        "The gold block is locked until you fill the tray. When you find that A \\ B has no elements, "
+        "remove your test blocks and break the gold block to answer."
     ),
-    "s23_dummy": "Mission 23: Build A \\ B on the green cells. If A \\ B is empty, break the gold block to answer.",
+    "s23_dummy": "Mission 23: Build A \\ B on the green tray. Fill the tray to test your answer. If A \\ B is empty, remove the blocks and break the gold block.",
     "s23_wrong": (
         "A \\ B is empty: every element of A is also in B, so A ⊆ B. "
-        "Remove the block from the tray, then break the gold block to answer."
+        "Remove the blocks from the tray, then break the gold block to answer."
+    ),
+    "s23_need_test_title": "Test the tray first",
+    "s23_need_test": (
+        "The gold block is locked until you test the tray. Pick a block from the crate and place it on the green tray: "
+        "check whether it is in A and not in B. A = {oak_planks, cobblestone}; B = {oak_planks, cobblestone, hewn_stone}. "
+        "Only after you fill the tray does the gold block break, so remove your test blocks and break the gold block to answer."
     ),
     "s23_done_title": "A \\ B = ∅",
     "s23_done": (

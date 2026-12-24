@@ -1671,6 +1671,7 @@
     "portal.far.protected": "ذلك المكان محمي",
     "portal.far.no_charge": "البندقية لا تملك شحنة لطلقة بعيدة جدًا",
     "portal.far.too_soon": "تحتاج البندقية لحظة بين طلقتين بعيدتين من لون واحد",
+    "portal.far.opened": "فُتحت البوابة",
     "power.gauge": "الطاقة",
     "power.generator.title": "مولد الاحتراق",
     "power.induction.title": "فرن الحث",

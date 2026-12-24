@@ -78,10 +78,10 @@
   "pt": "Missão 10: Subconjuntos"
  },
  "s10_wrong": {
-  "ar": "الرمل ليس في A ولا في C. يجب أن تحتوي A بالضبط على عناصر A.",
-  "fa": "شن در A و در C نیست. A باید دقیقا شامل عناصر A باشد.",
-  "fr": "Le sable n'est pas dans A et pas dans C. A doit contenir exactement les éléments de A.",
-  "pt": "Areia não está em A e não está em C. A deve conter exatamente os elementos de A."
+  "ar": "sand ليس في A ولا في C. يجب أن تحتوي A بالضبط على عناصر A.",
+  "fa": "sand در A و در C نیست. A باید دقیقاً شامل عناصر A باشد.",
+  "fr": "sand n'est pas dans A et pas dans C. A doit contenir exactement les éléments de A.",
+  "pt": "sand não está em A e não está em C. A deve conter exatamente os elementos de A."
  },
  "s11_brief": {
   "ar": "تظهر خطوط الأرضية منزلًا كبيرًا وداخلها منزل صغير محدد بالخلايا الخضراء. قم ببناء المنزل الصغير داخل المنزل الكبير: ضع 3 oak_planks و 2 oak_log على الخلايا الخضراء. يجب أن يكون كل كتلة من المنزل الصغير داخل المنزل الكبير.",
@@ -120,10 +120,10 @@
   "pt": "C = {oak_planks, oak_log, cobblestone}. A ⊆ C significa que todo elemento de A está em C. Leia as duas afirmações. Apenas uma é verdadeira. Quebre o bloco de ouro e, em seguida, coloque o token de ouro na bandeja sob a afirmação verdadeira."
  },
  "s12_done": {
-  "ar": "{oak_planks, oak_log} ⊆ C صحيح: كل عنصر من المجموعة الأولى هو عنصر من C. {cobblestone, sand} ⊆ C خطأ لأن الرمل ∉ C. الرمز ⊆ يعني 'هي مجموعة فرعية من'.",
-  "fa": "{oak_planks, oak_log} ⊆ C درست است: هر عنصر از مجموعه اول، عنصری از C است. {cobblestone, sand} ⊆ C نادرست است زیرا شن ∉ C. نماد ⊆ به معنی 'زیرمجموعه است' می‌باشد.",
-  "fr": "{oak_planks, oak_log} ⊆ C est vrai : chaque élément du premier ensemble est un élément de C. {cobblestone, sand} ⊆ C est faux parce que le sable ∉ C. Le symbole ⊆ signifie 'est un sous-ensemble de'.",
-  "pt": "{oak_planks, oak_log} ⊆ C é verdadeiro: todo elemento do primeiro conjunto é um elemento de C. {cobblestone, sand} ⊆ C é falso porque areia ∉ C. O símbolo ⊆ significa 'é um subconjunto de'."
+  "ar": "{oak_planks, oak_log} ⊆ C صحيح: كل عنصر من المجموعة الأولى هو عنصر من C. {cobblestone, sand} ⊆ C خطأ لأن sand ∉ C. الرمز ⊆ يعني 'هي مجموعة فرعية من'.",
+  "fa": "{oak_planks, oak_log} ⊆ C درست است: هر عنصر از مجموعه اول، عنصری از C است. {cobblestone, sand} ⊆ C نادرست است زیرا sand ∉ C. نماد ⊆ به معنی 'زیرمجموعه است' می‌باشد.",
+  "fr": "{oak_planks, oak_log} ⊆ C est vrai : chaque élément du premier ensemble est un élément de C. {cobblestone, sand} ⊆ C est faux parce que sand ∉ C. Le symbole ⊆ signifie 'est un sous-ensemble de'.",
+  "pt": "{oak_planks, oak_log} ⊆ C é verdadeiro: todo elemento do primeiro conjunto é um elemento de C. {cobblestone, sand} ⊆ C é falso porque sand ∉ C. O símbolo ⊆ significa 'é um subconjunto de'."
  },
  "s12_done_title": {
   "ar": "⊆ تعني هي مجموعة فرعية من",
@@ -156,10 +156,10 @@
   "pt": "Missão 12: Subconjunto ou Não?"
  },
  "s12_wrong": {
-  "ar": "ليست تلك الصينية. C ليس بها رمل، إذاً الرمل ∉ C. {cobblestone, sand} ليست مجموعة فرعية من C: لديها عنصر غير موجود في C. البيان الآخر صحيح: كل عنصر من عناصر {oak_planks, oak_log} موجود في C.",
-  "fa": "نه آن سینی. C هیچ شن ندارد، بنابراین شن ∉ C. {cobblestone, sand} زیرمجموعه‌ای از C نیست: عنصری دارد که در C نیست. عبارت دیگر درست است: هر عنصر از {oak_planks, oak_log} در C است.",
-  "fr": "Pas ce plateau. C n'a pas de sable, donc le sable ∉ C. {cobblestone, sand} n'est pas un sous-ensemble de C : il a un élément qui n'est pas dans C. L'autre affirmation est vraie : chaque élément de {oak_planks, oak_log} est dans C.",
-  "pt": "Não naquela bandeja. C não tem areia, então areia ∉ C. {cobblestone, sand} não é um subconjunto de C: ele tem um elemento que não está em C. A outra afirmação é verdadeira: todo elemento de {oak_planks, oak_log} está em C."
+  "ar": "ليست تلك الصينية. C ليس بها sand، إذاً sand ∉ C. {cobblestone, sand} ليست مجموعة فرعية من C: لديها عنصر غير موجود في C. البيان الآخر صحيح: كل عنصر من {oak_planks, oak_log} موجود في C.",
+  "fa": "نه آن سینی. C هیچ sand ندارد، بنابراین sand ∉ C. {cobblestone, sand} زیرمجموعه‌ای از C نیست: عنصری دارد که در C نیست. عبارت دیگر درست است: هر عنصر از {oak_planks, oak_log} در C است.",
+  "fr": "Pas ce plateau. C n'a pas de sand, donc sand ∉ C. {cobblestone, sand} n'est pas un sous-ensemble de C : il a un élément qui n'est pas dans C. L'autre affirmation est vraie : chaque élément de {oak_planks, oak_log} est dans C.",
+  "pt": "Não naquela bandeja. C não tem sand, então sand ∉ C. {cobblestone, sand} não é um subconjunto de C: ele tem um elemento que não está em C. A outra afirmação é verdadeira: todo elemento de {oak_planks, oak_log} está em C."
  },
  "s13_brief": {
   "ar": "ب هي المجموعة الكبيرة على الرف: {oak_planks, oak_log, cobblestone, hewn_stone}. قم ببناء أي مجموعة A تحتوي بالضبط على عنصرين مختلفين من B على الخلايا الخضراء. الكتلة التي ليست في B، أو العنصر المكرر، لا تجعل المجموعة الفرعية صحيحة.",
@@ -198,10 +198,10 @@
   "pt": "Missão 13: Construa Seu Próprio Subconjunto"
  },
  "s13_wrong": {
-  "ar": "الرمل ليس في B، لذلك الرمل ∉ B. المجموعة التي تحتوي على الرمل ليست مجموعة فرعية من B.",
-  "fa": "شن در B نیست، بنابراین شن ∉ B. مجموعه‌ای که شامل شن باشد، زیرمجموعه B نیست.",
-  "fr": "Le sable n'est pas dans B, donc le sable ∉ B. Un ensemble contenant du sable n'est pas un sous-ensemble de B.",
-  "pt": "Areia não está em B, então areia ∉ B. Um conjunto com areia não é um subconjunto de B."
+  "ar": "sand ليس في B، لذلك sand ∉ B. المجموعة التي تحتوي على sand ليست مجموعة فرعية من B.",
+  "fa": "sand در B نیست، بنابراین sand ∉ B. مجموعه‌ای که شامل sand باشد، زیرمجموعه B نیست.",
+  "fr": "sand n'est pas dans B, donc sand ∉ B. Un ensemble avec sand n'est pas un sous-ensemble de B.",
+  "pt": "sand não está em B, então sand ∉ B. Um conjunto com sand não é um subconjunto de B."
  },
  "s14_brief": {
   "ar": "يُظهر الطابق دائرتين متداخلتين. ضع المجموعة A = {oak_planks, cobblestone, sand}؛ المجموعة B = {cobblestone, sand, hewn_stone}. قم بفرز الكتل الأربعة من الصندوق: الكتل الموجودة في A فقط توضع في دائرة A، الكتل الموجودة في B فقط توضع في دائرة B، والكتل الموجودة في كلتا المجموعتين توضع في التداخل البنفسجي.",
@@ -210,10 +210,10 @@
   "pt": "O chão mostra dois círculos sobrepostos. Defina A = {oak_planks, cobblestone, sand}; B = {cobblestone, sand, hewn_stone}. Organize os 4 blocos da caixa: blocos apenas em A vão no círculo A, blocos apenas em B vão no círculo B, e blocos em ambos os conjuntos vão na sobreposição roxa."
  },
  "s14_done": {
-  "ar": "A = {oak_planks, cobblestone, sand}؛ B = {cobblestone, sand, hewn_stone}. الكتل الموجودة في كلتا المجموعتين هي cobblestone والرمل: A ∩ B = {cobblestone, sand}. يتضمن التقاطع العناصر المشتركة بين المجموعتين.",
-  "fa": "A = {oak_planks, cobblestone, sand}؛ B = {cobblestone, sand, hewn_stone}. بلوک‌هایی که در هر دو مجموعه هستند cobblestone و شن هستند: A ∩ B = {cobblestone, sand}. اشتراک شامل عناصری است که در هر دو مجموعه مشترک هستند.",
-  "fr": "A = {oak_planks, cobblestone, sand} ; B = {cobblestone, sand, hewn_stone}. Les blocs appartenant aux deux ensembles sont cobblestone et le sable : A ∩ B = {cobblestone, sand}. L’intersection contient les éléments communs aux deux ensembles.",
-  "pt": "A = {oak_planks, cobblestone, sand}; B = {cobblestone, sand, hewn_stone}. Os blocos em ambos os conjuntos são cobblestone e areia: A ∩ B = {cobblestone, sand}. A interseção contém os elementos comuns a ambos os conjuntos."
+  "ar": "A = {oak_planks, cobblestone, sand}؛ B = {cobblestone, sand, hewn_stone}. الكتل الموجودة في كلتا المجموعتين هي cobblestone و sand: A ∩ B = {cobblestone, sand}. يتضمن التقاطع العناصر المشتركة بين المجموعتين.",
+  "fa": "A = {oak_planks, cobblestone, sand}؛ B = {cobblestone, sand, hewn_stone}. بلوک‌هایی که در هر دو مجموعه هستند cobblestone و sand هستند: A ∩ B = {cobblestone, sand}. اشتراک شامل عناصری است که در هر دو مجموعه مشترک هستند.",
+  "fr": "A = {oak_planks, cobblestone, sand} ; B = {cobblestone, sand, hewn_stone}. Les blocs appartenant aux deux ensembles sont cobblestone et sand : A ∩ B = {cobblestone, sand}. L’intersection contient les éléments communs aux deux ensembles.",
+  "pt": "A = {oak_planks, cobblestone, sand}; B = {cobblestone, sand, hewn_stone}. Os blocos em ambos os conjuntos são cobblestone e sand: A ∩ B = {cobblestone, sand}. A interseção contém os elementos comuns a ambos os conjuntos."
  },
  "s14_done_title": {
   "ar": "التداخل البنفسجي هو A ∩ B",
@@ -252,7 +252,7 @@
   "pt": "O Conjunto A e o Conjunto B estão exibidos nas prateleiras. Um painel pede que você escolha um bloco que esteja em ambos os conjuntos: um elemento de A ∩ B. Uma escolha errada fecha o painel e pede que você tente novamente. Então, coloque seu bloco na célula de sobreposição roxa."
  },
  "s15_choose_body": {
-  "ar": "أي كتلة موجودة في المجموعتين؟ أ = {oak_planks, cobblestone, hewn_stone, sand}؛ ب = {cobblestone, sand, oak_log}. الخيار الخاطئ يطلب منك المحاولة مرة أخرى.",
+  "ar": "أي كتلة موجودة في كلتا المجموعتين؟ A = {oak_planks, cobblestone, hewn_stone, sand}؛ B = {cobblestone, sand, oak_log}. الخيار الخاطئ يطلب منك المحاولة مرة أخرى.",
   "fa": "کدام بلوک در هر دو مجموعه است؟ A = {oak_planks, cobblestone, hewn_stone, sand}; B = {cobblestone, sand, oak_log}. انتخاب نادرست دوباره می‌پرسد.",
   "fr": "Quel bloc se trouve dans les deux ensembles ? A = {oak_planks, cobblestone, hewn_stone, sand} ; B = {cobblestone, sand, oak_log}. Un mauvais choix redemande.",
   "pt": "Qual bloco está em ambos os conjuntos? A = {oak_planks, cobblestone, hewn_stone, sand}; B = {cobblestone, sand, oak_log}. Uma escolha errada solicita uma nova tentativa."
@@ -264,7 +264,7 @@
   "pt": "Escolha um elemento de A ∩ B"
  },
  "s15_done": {
-  "ar": "كتلتك موجودة في أ وفي ب، لذا فهي تنتمي إلى A ∩ B. A ∩ B = {cobblestone, sand}. التقاطع هو مجموعة العناصر الموجودة في كلتا المجموعتين.",
+  "ar": "كتلتك موجودة في A وفي B، لذا فهي تنتمي إلى A ∩ B. A ∩ B = {cobblestone, sand}. التقاطع هو مجموعة العناصر الموجودة في كلتا المجموعتين.",
   "fa": "بلوک شما در A و در B است، بنابراین به A ∩ B تعلق دارد. A ∩ B = {cobblestone, sand}. اشتراک، مجموعه عناصر موجود در هر دو مجموعه است.",
   "fr": "Votre bloc est dans A et dans B, donc il appartient à A ∩ B. A ∩ B = {cobblestone, sand}. L'intersection est l'ensemble des éléments qui se trouvent dans les deux ensembles.",
   "pt": "Seu bloco está em A e em B, então ele pertence a A ∩ B. A ∩ B = {cobblestone, sand}. A interseção é o conjunto de elementos que estão em ambos os conjuntos."
@@ -288,25 +288,25 @@
   "pt": "Missão 15: Encontre um Elemento Comum"
  },
  "s16_brief": {
-  "ar": "ضع المجموعة أ = {oak_planks, cobblestone, hewn_stone, sand}؛ ضع المجموعة ب = {cobblestone, hewn_stone, oak_log}. قم ببناء أ ∩ ب على الخلايا البنفسجية: ضع بالضبط المكعبات التي توجد في كل من أ و ب. المكعبات التي توجد في مجموعة واحدة فقط لا تنتمي هناك.",
+  "ar": "المجموعة A = {oak_planks, cobblestone, hewn_stone, sand}؛ المجموعة B = {cobblestone, hewn_stone, oak_log}. ابنِ A ∩ B على الخلايا البنفسجية: ضع بالضبط الكتل التي توجد في كل من A و B. الكتل التي توجد في مجموعة واحدة فقط لا تنتمي إلى هناك.",
   "fa": "مجموعه A = {oak_planks, cobblestone, hewn_stone, sand}؛ مجموعه B = {cobblestone, hewn_stone, oak_log}. A ∩ B را روی خانه‌های بنفش بسازید: دقیقا بلوک‌هایی را قرار دهید که هم در A و هم در B هستند. بلوک‌هایی که فقط در یکی از مجموعه‌ها هستند، نباید آنجا باشند.",
   "fr": "Définir A = {oak_planks, cobblestone, hewn_stone, sand} ; Définir B = {cobblestone, hewn_stone, oak_log}. Construire A ∩ B sur les cellules violettes : placer exactement les blocs qui sont à la fois dans A et dans B. Les blocs qui ne sont que dans un seul ensemble n'y appartiennent pas.",
   "pt": "Defina A = {oak_planks, cobblestone, hewn_stone, sand}; Defina B = {cobblestone, hewn_stone, oak_log}. Construa A ∩ B sobre as células roxas: coloque exatamente os blocos que estão em A e B. Blocos que estão apenas em um dos conjuntos não pertencem lá."
  },
  "s16_done": {
-  "ar": "أ ∩ ب = {cobblestone, hewn_stone}. cobblestone و hewn_stone موجودان في أ و ب؛ oak_planks والرمل موجودان فقط في أ، و oak_log موجود فقط في ب. الرمز ∩ يعني التقاطع.",
-  "fa": "A ∩ B = {cobblestone, hewn_stone}. cobblestone و hewn_stone هم در A و هم در B هستند؛ oak_planks و شن فقط در A هستند و oak_log فقط در B است. نماد ∩ به معنی اشتراک است.",
-  "fr": "A ∩ B = {cobblestone, hewn_stone}. cobblestone et hewn_stone sont dans A et dans B ; oak_planks et le sable sont seulement dans A, et oak_log est seulement dans B. Le symbole ∩ signifie intersection.",
-  "pt": "A ∩ B = {cobblestone, hewn_stone}. cobblestone e hewn_stone estão em A e em B; oak_planks e areia estão apenas em A, e oak_log está apenas em B. O símbolo ∩ significa interseção."
+  "ar": "A ∩ B = {cobblestone, hewn_stone}. cobblestone و hewn_stone موجودان في A و B؛ oak_planks و sand موجودان فقط في A، و oak_log موجود فقط في B. الرمز ∩ يعني التقاطع.",
+  "fa": "A ∩ B = {cobblestone, hewn_stone}. cobblestone و hewn_stone هم در A و هم در B هستند؛ oak_planks و sand فقط در A هستند و oak_log فقط در B است. نماد ∩ به معنی اشتراک است.",
+  "fr": "A ∩ B = {cobblestone, hewn_stone}. cobblestone et hewn_stone sont dans A et dans B ; oak_planks et sand sont seulement dans A, et oak_log est seulement dans B. Le symbole ∩ signifie intersection.",
+  "pt": "A ∩ B = {cobblestone, hewn_stone}. cobblestone e hewn_stone estão em A e em B; oak_planks e sand estão apenas em A, e oak_log está apenas em B. O símbolo ∩ significa interseção."
  },
  "s16_done_title": {
-  "ar": "أ ∩ ب = {cobblestone, hewn_stone}",
+  "ar": "A ∩ B = {cobblestone, hewn_stone}",
   "fa": "A ∩ B = {cobblestone, hewn_stone}",
   "fr": "A ∩ B = {cobblestone, hewn_stone}",
   "pt": "A ∩ B = {cobblestone, hewn_stone}"
  },
  "s16_dummy": {
-  "ar": "المهمة 16: ضع أ ∩ ب على الخلايا البنفسجية. أ = {oak_planks, cobblestone, hewn_stone, sand}؛ ب = {cobblestone, hewn_stone, oak_log}.",
+  "ar": "المهمة 16: ضع A ∩ B على الخلايا البنفسجية. A = {oak_planks, cobblestone, hewn_stone, sand}؛ B = {cobblestone, hewn_stone, oak_log}.",
   "fa": "ماموریت 16: A ∩ B را روی خانه‌های بنفش قرار دهید. A = {oak_planks, cobblestone, hewn_stone, sand}؛ B = {cobblestone, hewn_stone, oak_log}.",
   "fr": "Mission 16 : Mettre A ∩ B sur les cellules violettes. A = {oak_planks, cobblestone, hewn_stone, sand} ; B = {cobblestone, hewn_stone, oak_log}.",
   "pt": "Missão 16: Coloque A ∩ B sobre as células roxas. A = {oak_planks, cobblestone, hewn_stone, sand}; B = {cobblestone, hewn_stone, oak_log}."
@@ -318,13 +318,13 @@
   "pt": "Missão 16: Calcule A ∩ B"
  },
  "s16_wrong": {
-  "ar": "ذلك المكعب موجود فقط في واحدة من المجموعات، لذا فهو ليس في أ ∩ ب. التقاطع يحتوي على العناصر التي توجد في كل من أ و ب.",
+  "ar": "هذه الكتلة موجودة في مجموعة واحدة فقط، لذا فهي ليست في A ∩ B. التقاطع يحتوي على العناصر التي توجد في كل من A و B.",
   "fa": "این بلوک فقط در یکی از مجموعه‌ها است، بنابراین در A ∩ B نیست. اشتراک شامل عناصری است که هم در A و هم در B هستند.",
   "fr": "Ce bloc est seulement dans un des ensembles, donc il ne fait pas partie de A ∩ B. L'intersection contient les éléments qui sont dans A et dans B.",
   "pt": "Esse bloco está apenas em um dos conjuntos, portanto não está em A ∩ B. A interseção contém os elementos que estão em A e B."
  },
  "s17_brief": {
-  "ar": "المستودع أ = {oak_planks, oak_log, cobblestone}؛ المستودع ب = {oak_planks, hewn_stone, cobblestone}. انقل كل المكعبات إلى صينية الاتحاد الخضراء، كل مكعب مميز مرة واحدة. oak_planks و cobblestone تظهران في كلا المستودعين، لكن المجموعة تُدرج العنصر المكرر مرة واحدة. ضع النسخ الإضافية في صندوق العناصر المكررة.",
+  "ar": "المستودع A = {oak_planks, oak_log, cobblestone}؛ المستودع B = {oak_planks, hewn_stone, cobblestone}. انقل كل الكتل إلى صينية الاتحاد الخضراء، كل كتلة مميزة مرة واحدة. oak_planks و cobblestone تظهران في كلا المستودعين، لكن المجموعة تُدرج العنصر المكرر مرة واحدة. ضع النسخ الإضافية في صندوق العناصر المكررة.",
   "fa": "انبار A = {oak_planks, oak_log, cobblestone}؛ انبار B = {oak_planks, hewn_stone, cobblestone}. تمام بلوک‌ها را به سینی اجتماع سبز منتقل کنید، هر بلوک یکتا یک بار. oak_planks و cobblestone در هر دو انبار ظاهر می‌شوند، اما یک مجموعه تنها یک بار عنصر تکراری را فهرست می‌کند. نسخه‌های اضافی را در جعبه عناصر تکراری قرار دهید.",
   "fr": "Entrepôt A = {oak_planks, oak_log, cobblestone} ; Entrepôt B = {oak_planks, hewn_stone, cobblestone}. Déplacer tous les blocs dans le plateau d'union vert, chaque bloc unique une seule fois. oak_planks et cobblestone apparaissent dans les deux entrepôts, mais un ensemble énumère un élément répété une seule fois. Mettre les copies supplémentaires dans la caisse d'éléments répétés.",
   "pt": "Armazém A = {oak_planks, oak_log, cobblestone}; Armazém B = {oak_planks, hewn_stone, cobblestone}. Mova todos os blocos para a bandeja verde da união, cada bloco único uma vez. oak_planks e cobblestone aparecem nos dois armazéns, mas um conjunto lista um elemento repetido apenas uma vez. Coloque cópias extras na caixa de elementos repetidos."
@@ -372,7 +372,7 @@
   "pt": "Três caixas contêm três conjuntos: A = {oak_planks, oak_log}; B = {oak_log, hewn_stone}; C = {hewn_stone, sand}. Mova todos os blocos para a bandeja verde de união, um de cada bloco único, e coloque cópias extras na caixa de elementos repetidos."
  },
  "s18_done": {
-  "ar": "∪ A ∪ B ∪ C = {oak_planks, oak_log, hewn_stone, sand}. الاتحاد يحتوي على جميع عناصر المجموعات الثلاث، والعناصر المكررة oak_log و hewn_stone تُحسب مرة واحدة.",
+  "ar": "A ∪ B ∪ C = {oak_planks, oak_log, hewn_stone, sand}. الاتحاد يحتوي على جميع عناصر المجموعات الثلاث، والعناصر المكررة oak_log و hewn_stone تُحسب مرة واحدة.",
   "fa": "یک ∪ B ∪ C = {oak_planks, oak_log, hewn_stone, sand}. اتحاد شامل تمام عناصر سه مجموعه است و عناصر تکراری oak_log و hewn_stone یک بار شمرده می‌شوند.",
   "fr": "Un ∪ B ∪ C = {oak_planks, oak_log, hewn_stone, sand}. L’union contient tous les éléments des trois ensembles, et les éléments répétés oak_log et hewn_stone sont comptés une seule fois.",
   "pt": "Um ∪ B ∪ C = {oak_planks, oak_log, hewn_stone, sand}. A união contém todos os elementos dos três conjuntos, e os elementos repetidos oak_log e hewn_stone são contados uma vez."
@@ -384,13 +384,13 @@
   "pt": "A união lista cada elemento uma vez"
  },
  "s18_dummy": {
-  "ar": "المهمة 18: بناء ∪ A ∪ B ∪ C في الصينية الخضراء، كل كتلة فريدة مرة واحدة. ضع النسخ الإضافية في صندوق العناصر المكررة.",
+  "ar": "المهمة 18: ابنِ A ∪ B ∪ C في الصينية الخضراء، كل كتلة مميزة مرة واحدة. ضع النسخ الإضافية في صندوق العناصر المكررة.",
   "fa": "ماموریت ۱۸: ساختن یک ∪ B ∪ C در سینی سبز، هر بلوک یکتا یک بار. نسخه‌های اضافی را در جعبه عناصر تکراری قرار دهید.",
   "fr": "Mission 18 : Construire un ∪ B ∪ C dans le plateau vert, chaque bloc unique une seule fois. Mettre les copies supplémentaires dans la caisse d’éléments répétés.",
   "pt": "Missão 18: Construa um ∪ B ∪ C na bandeja verde, cada bloco único uma vez. Coloque cópias extras na caixa de elementos repetidos."
  },
  "s18_dup": {
-  "ar": "المجموعة لا تحتوي على تكرارات. ∪ A ∪ B ∪ C تسرد كل عنصر فريد مرة واحدة. أزل الكتلة المكررة من صينية الاتحاد وضع النسخة الإضافية في صندوق العناصر المكررة.",
+  "ar": "المجموعة لا تحتوي على تكرارات. A ∪ B ∪ C تسرد كل عنصر مميز مرة واحدة. أزل الكتلة المكررة من صينية الاتحاد وضع النسخة الإضافية في صندوق العناصر المكررة.",
   "fa": "یک مجموعه هیچ تکراری ندارد. یک ∪ B ∪ C هر عنصر یکتا را یک بار فهرست می‌کند. بلوک تکراری را از سینی اتحاد بردارید و نسخه اضافی را در جعبه عناصر تکراری قرار دهید.",
   "fr": "Un ensemble n’a pas de doublons. Un ∪ B ∪ C liste chaque élément unique une seule fois. Retirez le bloc répété du plateau de l’union et mettez la copie supplémentaire dans la caisse d’éléments répétés.",
   "pt": "Um conjunto não tem duplicatas. Um ∪ B ∪ C lista cada elemento único uma vez. Remova o bloco repetido da bandeja de união e coloque a cópia extra na caixa de elementos repetidos."
@@ -414,16 +414,16 @@
   "pt": "Correto. Coloque o bloco na célula verde para completar a união."
  },
  "s19_brief": {
-  "ar": "A = {oak_planks, hewn_stone} ؛ B = {hewn_stone, sand}. تُظهر الصينية المعروضة جزءًا من A ∪ B: hewn_stone ورمل. يطلب منك لوحة اختيار الكتلة من A ∪ B المفقودة من الصينية. ثم ضع كتلتك في الخلية الخضراء.",
-  "fa": "A = {oak_planks, hewn_stone}؛ B = {hewn_stone, sand}. سینی نمایش بخشی از A ∪ B را نشان می‌دهد: hewn_stone و شن. یک پنل از شما می‌خواهد انتخاب کنید کدام بلوک از A ∪ B در سینی غایب است. سپس بلوک خود را روی سلول سبز قرار دهید.",
-  "fr": "A = {oak_planks, hewn_stone} ; B = {hewn_stone, sand}. Le plateau d’affichage montre une partie de A ∪ B : hewn_stone et sable. Un panneau vous demande de choisir le bloc de A ∪ B qui manque sur le plateau. Ensuite, placez votre bloc sur la cellule verte.",
-  "pt": "A = {oak_planks, hewn_stone}; B = {hewn_stone, sand}. A bandeja de exibição mostra parte de A ∪ B: hewn_stone e areia. Um painel pede para escolher o bloco de A ∪ B que está faltando na bandeja. Em seguida, coloque seu bloco na célula verde."
+  "ar": "A = {oak_planks, hewn_stone}؛ B = {hewn_stone, sand}. تُظهر الصينية المعروضة جزءًا من A ∪ B: hewn_stone و sand. يطلب منك لوحة اختيار الكتلة المفقودة من A ∪ B في الصينية. ثم ضع كتلتك في الخلية الخضراء.",
+  "fa": "A = {oak_planks, hewn_stone}؛ B = {hewn_stone, sand}. سینی نمایش بخشی از A ∪ B را نشان می‌دهد: hewn_stone و sand. یک پنل از شما می‌خواهد بلوک غایب A ∪ B در سینی را انتخاب کنید. سپس بلوک خود را روی خانه سبز قرار دهید.",
+  "fr": "A = {oak_planks, hewn_stone} ; B = {hewn_stone, sand}. Le plateau d’affichage montre une partie de A ∪ B : hewn_stone et sand. Un panneau vous demande de choisir le bloc de A ∪ B qui manque sur le plateau. Ensuite, placez votre bloc sur la cellule verte.",
+  "pt": "A = {oak_planks, hewn_stone}; B = {hewn_stone, sand}. A bandeja de exibição mostra parte de A ∪ B: hewn_stone e sand. Um painel pede para escolher o bloco de A ∪ B que está faltando na bandeja. Em seguida, coloque seu bloco na célula verde."
  },
  "s19_choose_body": {
-  "ar": "A ∪ B يحتوي على oak_planks وhewn_stone والرمل. الصينية تظهر بالفعل hewn_stone ورمل. أي كتلة مفقودة من A ∪ B؟",
-  "fa": "A ∪ B شامل oak_planks، hewn_stone و شن است. سینی قبلاً hewn_stone و شن را نشان می‌دهد. کدام بلوک از A ∪ B گم شده است؟",
-  "fr": "A ∪ B contient oak_planks, hewn_stone et du sable. Le plateau montre déjà hewn_stone et du sable. Quel bloc manque à A ∪ B ?",
-  "pt": "A ∪ B contém oak_planks, hewn_stone e areia. A bandeja já mostra hewn_stone e areia. Qual bloco está faltando em A ∪ B?"
+  "ar": "A ∪ B يحتوي على oak_planks و hewn_stone و sand. الصينية تظهر بالفعل hewn_stone و sand. أي كتلة مفقودة من A ∪ B؟",
+  "fa": "A ∪ B شامل oak_planks، hewn_stone و sand است. سینی قبلاً hewn_stone و sand را نشان می‌دهد. کدام بلوک از A ∪ B گم شده است؟",
+  "fr": "A ∪ B contient oak_planks, hewn_stone et sand. Le plateau montre déjà hewn_stone et sand. Quel bloc manque à A ∪ B ?",
+  "pt": "A ∪ B contém oak_planks, hewn_stone e sand. A bandeja já mostra hewn_stone e sand. Qual bloco está faltando em A ∪ B?"
  },
  "s19_choose_title": {
   "ar": "اختر العنصر المفقود",
@@ -432,10 +432,10 @@
   "pt": "Escolha o elemento que falta"
  },
  "s19_done": {
-  "ar": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone مشترك بين A وB ويظهر مرة واحدة؛ oak_planks يأتي من A والرمل من B. الاتحاد يحتوي على جميع العناصر الفريدة الثلاثة.",
-  "fa": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone مشترک بین A و B است و یک بار ظاهر می‌شود؛ oak_planks از A می‌آید و شن از B. اجتماع هر سه عنصر منحصر به فرد را دارد.",
-  "fr": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone est partagé par A et B et apparaît une seule fois ; oak_planks vient de A et le sable de B. L'union contient les trois éléments uniques.",
-  "pt": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone é compartilhado por A e B e aparece uma vez; oak_planks vem de A e a areia de B. A união possui todos os três elementos únicos."
+  "ar": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone مشترك بين A و B ويظهر مرة واحدة؛ oak_planks يأتي من A و sand من B. الاتحاد يحتوي على جميع العناصر الفريدة الثلاثة.",
+  "fa": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone مشترک بین A و B است و یک بار ظاهر می‌شود؛ oak_planks از A می‌آید و sand از B. اجتماع هر سه عنصر منحصر به فرد را دارد.",
+  "fr": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone est partagé par A et B et apparaît une seule fois ; oak_planks vient de A et sand de B. L'union contient les trois éléments uniques.",
+  "pt": "A ∪ B = {oak_planks, hewn_stone, sand}. hewn_stone é compartilhado por A e B e aparece uma vez; oak_planks vem de A e sand de B. A união possui todos os três elementos únicos."
  },
  "s19_done_title": {
   "ar": "A ∪ B مكتمل",
@@ -456,10 +456,10 @@
   "pt": "Missão 19: O Elemento Faltando de uma União"
  },
  "s1_brief": {
-  "ar": "المجموعة هي مجموعة محددة جيدًا من الأشياء. هناك قاعدة واضحة تحدد ما ينتمي إليها. هنا مجموعة W هي قطع الخشب. الصندوق يحتوي على قطع خشب وقطع ليست خشبًا. اكسر القطع، ثم ضع فقط قطع W على الخلايا الخضراء. الحصى والرمل ليسا خشبًا، لذلك ليسا عناصر من W.",
-  "fa": "مجموعه، مجموعه‌ای مشخص و تعریف‌شده از اشیاء است. یک قانون واضح تعیین می‌کند چه چیزی به آن تعلق دارد. در اینجا، مجموعه W بلوک‌های چوبی هستند. جعبه شامل بلوک‌های چوبی و بلوک‌هایی است که چوب نیستند. بلوک‌ها را جدا کنید، سپس فقط بلوک‌های W را روی خانه‌های سبز قرار دهید. سنگ‌آهک و شن چوب نیستند، بنابراین عناصر W نیستند.",
-  "fr": "Un ensemble est une collection bien définie d'objets. Une règle claire détermine ce qui en fait partie. Ici, l'Ensemble W est constitué des blocs de bois. La caisse contient des blocs de bois et des blocs qui ne sont pas en bois. Cassez les blocs, puis placez uniquement les blocs de W sur les cases vertes. Le pavé et le sable ne sont pas du bois, donc ils ne sont pas des éléments de W.",
-  "pt": "Um conjunto é uma coleção bem definida de objetos. Uma regra clara decide o que pertence. Aqui, o Conjunto W são os blocos de madeira. A caixa tem blocos de madeira e blocos que não são de madeira. Quebre os blocos e depois coloque apenas os blocos de W nas células verdes. Pedra britada e areia não são madeira, então não são elementos de W."
+  "ar": "المجموعة هي مجموعة محددة جيدًا من الأشياء. هناك قاعدة واضحة تحدد ما ينتمي إليها. هنا مجموعة W هي قطع الخشب. الصندوق يحتوي على قطع خشب وقطع ليست خشبًا. اكسر القطع، ثم ضع فقط قطع W على الخلايا الخضراء. كتل مثل cobblestone و sand ليست خشبًا، لذلك ليست عناصر من W.",
+  "fa": "مجموعه، مجموعه‌ای مشخص و تعریف‌شده از اشیاء است. یک قانون واضح تعیین می‌کند چه چیزی به آن تعلق دارد. در اینجا، مجموعه W بلوک‌های چوبی هستند. جعبه شامل بلوک‌های چوبی و بلوک‌هایی است که چوب نیستند. بلوک‌ها را جدا کنید، سپس فقط بلوک‌های W را روی خانه‌های سبز قرار دهید. بلوک‌هایی مانند cobblestone و sand چوب نیستند، بنابراین عناصر W نیستند.",
+  "fr": "Un ensemble est une collection bien définie d'objets. Une règle claire détermine ce qui en fait partie. Ici, l'Ensemble W est constitué des blocs de bois. La caisse contient des blocs de bois et des blocs qui ne sont pas en bois. Cassez les blocs, puis placez uniquement les blocs de W sur les cases vertes. Des blocs comme cobblestone et sand ne sont pas du bois, donc ils ne sont pas des éléments de W.",
+  "pt": "Um conjunto é uma coleção bem definida de objetos. Uma regra clara decide o que pertence. Aqui, o Conjunto W são os blocos de madeira. A caixa tem blocos de madeira e blocos que não são de madeira. Quebre os blocos e depois coloque apenas os blocos de W nas células verdes. Blocos como cobblestone e sand não são madeira, então não são elementos de W."
  },
  "s1_done": {
   "ar": "W = {oak_planks, oak_log}. القاعدة 'قطع الخشب' واضحة، لذلك كل شيء إما ينتمي إلى W أو لا ينتمي. هذا يجعل W مجموعة محددة جيدًا.",
@@ -630,10 +630,10 @@
   "pt": "Esse bloco está em B, então ele é removido de A \\ B. oak_log não está em A de forma alguma. A \\ B contém elementos de A que não estão em B."
  },
  "s23_brief": {
-  "ar": "A = {oak_planks, cobblestone}؛ B = {oak_planks, cobblestone, hewn_stone}. بناء A \\ B على الخلايا الخضراء. إذا وجدت أن A \\ B ليس به عناصر، اكسر الكتلة الذهبية للضغط على الزر. يمكنك اختيار الكتل من الصندوق لاختبار إجابتك.",
-  "fa": "A = {oak_planks, cobblestone}؛ B = {oak_planks, cobblestone, hewn_stone}. ساختن A \\ B روی سلول‌های سبز. اگر دیدید که A \\ B هیچ عنصری ندارد، بلوک طلایی را بشکنید تا دکمه را فشار دهید. می‌توانید بلوک‌ها را از جعبه بردارید تا جواب خود را آزمایش کنید.",
-  "fr": "A = {oak_planks, cobblestone} ; B = {oak_planks, cobblestone, hewn_stone}. Construisez A \\ B sur les cellules vertes. Si vous constatez que A \\ B n'a aucun élément, cassez le bloc d'or pour appuyer sur le bouton. Vous pouvez prendre des blocs dans la caisse pour tester votre réponse.",
-  "pt": "A = {oak_planks, cobblestone}; B = {oak_planks, cobblestone, hewn_stone}. Construa A \\ B nas células verdes. Se você perceber que A \\ B não tem elementos, quebre o bloco de ouro para pressionar o botão. Você pode pegar blocos da caixa para testar sua resposta."
+  "ar": "A = {oak_planks, cobblestone}؛ B = {oak_planks, cobblestone, hewn_stone}. ابنِ A \\ B على الصينية الخضراء. اختبر إجابتك: خذ كتلًا من الصندوق وضعها على الصينية. الكتلة الذهبية مقفلة حتى تملأ الصينية. عندما تجد أن A \\ B ليس بها عناصر، أزل كتل الاختبار واكسر الكتلة الذهبية للإجابة.",
+  "fa": "A = {oak_planks, cobblestone}؛ B = {oak_planks, cobblestone, hewn_stone}. A \\ B را روی سینی سبز بسازید. پاسخ خود را آزمایش کنید: بلوک‌هایی از جعبه بردارید و روی سینی بگذارید. بلوک طلایی تا وقتی سینی را پر نکنید قفل است. وقتی دیدید که A \\ B هیچ عنصری ندارد، بلوک‌های آزمایشی خود را بردارید و بلوک طلایی را بشکنید تا پاسخ دهید.",
+  "fr": "A = {oak_planks, cobblestone} ; B = {oak_planks, cobblestone, hewn_stone}. Construisez A \\ B sur le plateau vert. Testez votre réponse : prenez des blocs dans la caisse et placez-les sur le plateau. Le bloc d'or est verrouillé tant que vous n'avez pas rempli le plateau. Quand vous constatez que A \\ B n'a aucun élément, retirez vos blocs d'essai et cassez le bloc d'or pour répondre.",
+  "pt": "A = {oak_planks, cobblestone}; B = {oak_planks, cobblestone, hewn_stone}. Construa A \\ B na bandeja verde. Teste sua resposta: pegue blocos da caixa e coloque-os na bandeja. O bloco de ouro fica trancado até você encher a bandeja. Quando perceber que A \\ B não tem elementos, retire seus blocos de teste e quebre o bloco de ouro para responder."
  },
  "s23_done": {
   "ar": "A \\ B = ∅، المجموعة الفارغة. كل عنصر من A موجود أيضاً في B (A ⊆ B)، لذا لا يتبقى شيء عند إزالة عناصر B من A. المجموعة الفارغة ليس لها عناصر وتكتب { } أو ∅.",
@@ -648,10 +648,22 @@
   "pt": "A \\ B = ∅"
  },
  "s23_dummy": {
-  "ar": "المهمة 23: بناء A \\ B على الخلايا الخضراء. إذا كانت A \\ B فارغة، اكسر الكتلة الذهبية للإجابة.",
-  "fa": "ماموریت ۲۳: ساختن A \\ B روی سلول‌های سبز. اگر A \\ B خالی است، بلوک طلایی را بشکنید تا پاسخ دهید.",
-  "fr": "Mission 23 : Construisez A \\ B sur les cellules vertes. Si A \\ B est vide, cassez le bloc d'or pour répondre.",
-  "pt": "Missão 23: Construa A \\ B nas células verdes. Se A \\ B estiver vazio, quebre o bloco de ouro para responder."
+  "ar": "المهمة 23: ابنِ A \\ B على الصينية الخضراء. املأ الصينية لاختبار إجابتك. إذا كانت A \\ B فارغة، أزل الكتل واكسر الكتلة الذهبية.",
+  "fa": "ماموریت ۲۳: A \\ B را روی سینی سبز بسازید. برای آزمایش پاسخ، سینی را پر کنید. اگر A \\ B خالی است، بلوک‌ها را بردارید و بلوک طلایی را بشکنید.",
+  "fr": "Mission 23 : Construisez A \\ B sur le plateau vert. Remplissez le plateau pour tester votre réponse. Si A \\ B est vide, retirez les blocs et cassez le bloc d'or.",
+  "pt": "Missão 23: Construa A \\ B na bandeja verde. Encha a bandeja para testar sua resposta. Se A \\ B estiver vazio, remova os blocos e quebre o bloco de ouro."
+ },
+ "s23_need_test": {
+  "ar": "الكتلة الذهبية مقفلة حتى تختبر الصينية. خذ كتلة من الصندوق وضعها على الصينية الخضراء: تحقق مما إذا كانت في A وليست في B. A = {oak_planks, cobblestone}؛ B = {oak_planks, cobblestone, hewn_stone}. لا تنكسر الكتلة الذهبية إلا بعد أن تملأ الصينية، لذا أزل كتل الاختبار واكسر الكتلة الذهبية للإجابة.",
+  "fa": "بلوک طلایی تا وقتی سینی را آزمایش نکنید قفل است. بلوکی از جعبه بردارید و روی سینی سبز بگذارید: بررسی کنید که در A هست و در B نیست. A = {oak_planks, cobblestone}؛ B = {oak_planks, cobblestone, hewn_stone}. بلوک طلایی فقط بعد از پر کردن سینی می‌شکند، پس بلوک‌های آزمایشی خود را بردارید و بلوک طلایی را بشکنید تا پاسخ دهید.",
+  "fr": "Le bloc d'or est verrouillé tant que vous n'avez pas testé le plateau. Prenez un bloc dans la caisse et placez-le sur le plateau vert : vérifiez s'il est dans A et pas dans B. A = {oak_planks, cobblestone} ; B = {oak_planks, cobblestone, hewn_stone}. Le bloc d'or ne se casse qu'après avoir rempli le plateau ; retirez donc vos blocs d'essai et cassez le bloc d'or pour répondre.",
+  "pt": "O bloco de ouro fica trancado até você testar a bandeja. Pegue um bloco da caixa e coloque-o na bandeja verde: verifique se está em A e não em B. A = {oak_planks, cobblestone}; B = {oak_planks, cobblestone, hewn_stone}. O bloco de ouro só quebra depois que você enche a bandeja; então retire seus blocos de teste e quebre o bloco de ouro para responder."
+ },
+ "s23_need_test_title": {
+  "ar": "اختبر الصينية أولًا",
+  "fa": "ابتدا سینی را آزمایش کنید",
+  "fr": "Testez d'abord le plateau",
+  "pt": "Teste a bandeja primeiro"
  },
  "s23_title": {
   "ar": "المهمة 23: الفرق الفارغ",
@@ -660,10 +672,10 @@
   "pt": "Missão 23: A Diferença Vazia"
  },
  "s23_wrong": {
-  "ar": "مجموعة \\ B فارغة: كل عنصر من A موجود أيضاً في B، لذا A ⊆ B. أزل الكتلة من الصينية، ثم اكسر الكتلة الذهبية للإجابة.",
-  "fa": "A \\ B خالی است: هر عنصر از A نیز در B موجود است، بنابراین A ⊆ B. بلوک را از سینی بردارید، سپس بلوک طلا را بشکنید تا پاسخ دهید.",
-  "fr": "Un \\ B est vide : chaque élément de A est également dans B, donc A ⊆ B. Retirez le bloc du plateau, puis cassez le bloc d'or pour répondre.",
-  "pt": "Um \\ B está vazio: todo elemento de A também está em B, então A ⊆ B. Remova o bloco da bandeja, depois quebre o bloco de ouro para responder."
+  "ar": "A \\ B فارغة: كل عنصر من A موجود أيضًا في B، لذا A ⊆ B. أزل الكتل من الصينية، ثم اكسر الكتلة الذهبية للإجابة.",
+  "fa": "A \\ B خالی است: هر عنصر از A نیز در B موجود است، بنابراین A ⊆ B. بلوک‌ها را از سینی بردارید، سپس بلوک طلایی را بشکنید تا پاسخ دهید.",
+  "fr": "A \\ B est vide : chaque élément de A est aussi dans B, donc A ⊆ B. Retirez les blocs du plateau, puis cassez le bloc d'or pour répondre.",
+  "pt": "A \\ B está vazio: todo elemento de A também está em B, então A ⊆ B. Remova os blocos da bandeja, depois quebre o bloco de ouro para responder."
  },
  "s2_brief": {
   "ar": "عناصر المجموعة هي الأشياء الموجودة بداخلها. المجموعة E هي الثلاثة كتل الموجودة في الصندوق. اكسر كل كتلة من الصندوق وضع الثلاثة على الخلايا الخضراء. اكتب كل عنصر مرة واحدة.",
@@ -804,10 +816,10 @@
   "pt": "Missão 5: Reorganizando o Mesmo Conjunto"
  },
  "s6_brief": {
-  "ar": "المجموعة M هي مكعبات الحجر الموجودة في الصندوق، وفقط تلك. الصندوق يحتوي على cobblestone، hewn_stone، oak_planks ورمل. ابنِ M في الصينية الخضراء: احتفظ بكل عنصر مرة واحدة، واترك المكعبات التي ليست حجر.",
-  "fa": "مجموعه M، بلوک‌های سنگی در جعبه است، و فقط آن‌ها. جعبه شامل cobblestone، hewn_stone، oak_planks و شن است. M را در سینی سبز بسازید: هر عنصر را یک‌بار نگه دارید و بلوک‌هایی که سنگ نیستند را کنار بگذارید.",
-  "fr": "L’ensemble M correspond aux blocs de pierre dans la caisse, et seulement ceux-là. La caisse contient cobblestone, hewn_stone, oak_planks et du sable. Construis M dans le plateau vert : garde chaque élément une fois, et laisse de côté les blocs qui ne sont pas en pierre.",
-  "pt": "O conjunto M são os blocos de pedra na caixa, e apenas esses. A caixa tem cobblestone, hewn_stone, oak_planks e areia. Construa M na bandeja verde: mantenha cada elemento uma vez e deixe de fora os blocos que não são de pedra."
+  "ar": "المجموعة M هي مكعبات الصخر الموجودة في الصندوق، وفقط تلك. الصندوق يحتوي على cobblestone، hewn_stone، oak_planks و sand. ابنِ M في الصينية الخضراء: احتفظ بكل عنصر مرة واحدة، واترك المكعبات التي ليست من الصخر.",
+  "fa": "مجموعه M، بلوک‌های صخره‌ای در جعبه است، و فقط آن‌ها. جعبه شامل cobblestone، hewn_stone، oak_planks و sand است. M را در سینی سبز بسازید: هر عنصر را یک‌بار نگه دارید و بلوک‌هایی که صخره‌ای نیستند را کنار بگذارید.",
+  "fr": "L’ensemble M correspond aux blocs de roche dans la caisse, et seulement ceux-là. La caisse contient cobblestone, hewn_stone, oak_planks et sand. Construis M dans le plateau vert : garde chaque élément une fois, et laisse de côté les blocs qui ne sont pas de la roche.",
+  "pt": "O conjunto M são os blocos de rocha na caixa, e apenas esses. A caixa tem cobblestone, hewn_stone, oak_planks e sand. Construa M na bandeja verde: mantenha cada elemento uma vez e deixe de fora os blocos que não são de rocha."
  },
  "s6_done": {
   "ar": "M = {cobblestone, hewn_stone}. استخدمت قاعدة واضحة لاختيار العناصر، احتفظت بكل عنصر فريد، وتجاهلت الترتيب. المجموعة معرفة جيدًا، ولا تحتوي على مكررات، وترتيبها لا يهم.",
@@ -822,10 +834,10 @@
   "pt": "Você conhece as propriedades de um conjunto"
  },
  "s6_dummy": {
-  "ar": "المهمة 6: ابنِ M = مكعبات الحجر في الصندوق. الرمل و oak_planks ليست حجر. احتفظ بكل عنصر بشكل فريد.",
-  "fa": "ماموریت ۶: M = بلوک‌های سنگی در جعبه را بسازید. شن و oak_planks سنگ نیستند. هر عنصر را یکتا نگه دارید.",
-  "fr": "Mission 6 : Build M = les blocs de pierre dans la caisse. Le sable et oak_planks ne sont pas de la pierre. Gardez chaque élément unique.",
-  "pt": "Missão 6: Construa M = os blocos de pedra na caixa. Areia e oak_planks não são pedra. Mantenha cada elemento único."
+  "ar": "المهمة 6: ابنِ M = مكعبات الصخر في الصندوق. sand و oak_planks ليستا من الصخر. احتفظ بكل عنصر مرة واحدة فقط.",
+  "fa": "ماموریت ۶: M = بلوک‌های صخره‌ای در جعبه را بسازید. sand و oak_planks صخره‌ای نیستند. هر عنصر را یکتا نگه دارید.",
+  "fr": "Mission 6 : Construis M = les blocs de roche dans la caisse. sand et oak_planks ne sont pas de la roche. Garde chaque élément unique.",
+  "pt": "Missão 6: Construa M = os blocos de rocha na caixa. sand e oak_planks não são rocha. Mantenha cada elemento único."
  },
  "s6_dup": {
   "ar": "المجموعة لا تحتوي على مكررات. احتفظ بعنصر واحد فقط cobblestone وعنصر واحد فقط hewn_stone.",
@@ -840,22 +852,22 @@
   "pt": "Missão 6: Único e Bem Definido"
  },
  "s6_wrong": {
-  "ar": "ذلك القالب ليس قالب حجر، لذا فهو ليس في M. المجموعة المعرفة جيدًا لها قاعدة واضحة حول ما ينتمي إليها.",
-  "fa": "آن بلوک یک بلوک سنگی نیست، بنابراین در M نیست. یک مجموعه به خوبی تعریف شده دارای قانون واضحی درباره آنچه متعلق است، می‌باشد.",
-  "fr": "Ce bloc n'est pas un bloc de pierre, donc il n'est pas dans M. Un ensemble bien défini a une règle claire sur ce qui en fait partie.",
-  "pt": "Esse bloco não é um bloco de pedra, então não está em M. Um conjunto bem definido tem uma regra clara sobre o que pertence."
+  "ar": "هذه الكتلة ليست كتلة صخر، لذا فهي ليست في M. المجموعة المعرفة جيدًا لها قاعدة واضحة حول ما ينتمي إليها.",
+  "fa": "آن بلوک یک بلوک صخره‌ای نیست، بنابراین در M نیست. یک مجموعه به خوبی تعریف شده دارای قانون واضحی درباره آنچه متعلق است، می‌باشد.",
+  "fr": "Ce bloc n'est pas un bloc de roche, donc il n'est pas dans M. Un ensemble bien défini a une règle claire sur ce qui en fait partie.",
+  "pt": "Esse bloco não é um bloco de rocha, então não está em M. Um conjunto bem definido tem uma regra clara sobre o que pertence."
  },
  "s7_brief": {
-  "ar": "المستودع يحتوي على مجموعة R = {oak_planks, oak_log}. تفتح البوابة فقط إذا كنت تحمل فقط القوالب من R وتحمل كل من oak_planks و oak_log. الحجر ليس في R: الحجر ∉ R. إذا حملت قالبًا آخر، تبقى البوابة مغلقة وتوضح المشكلة. ضع القوالب الخاطئة مرة أخرى على الرف المميز، ثم ادخل وضع كلا قالبَي الخشب على الخلايا الخضراء بالداخل.",
-  "fa": "انبار دارای مجموعه R = {oak_planks, oak_log} است. دروازه فقط در صورتی باز می‌شود که شما فقط بلوک‌های R را حمل کنید و هر دو oak_planks و oak_log را داشته باشید. سنگ در R نیست: سنگ ∉ R. اگر بلوک دیگری حمل کنید، دروازه بسته می‌ماند و مشکل را توضیح می‌دهد. بلوک‌های اشتباه را دوباره روی قفسه علامت‌گذاری شده قرار دهید، سپس وارد شوید و هر دو بلوک چوب را روی خانه‌های سبز داخل قرار دهید.",
-  "fr": "L'entrepôt contient l'Ensemble R = {oak_planks, oak_log}. La porte ne s'ouvre que si vous transportez uniquement des blocs de R et que vous transportez à la fois oak_planks et oak_log. La pierre n'est pas dans R : pierre ∉ R. Si vous transportez un autre bloc, la porte reste fermée et explique le problème. Remettez les mauvais blocs sur l'étagère marquée, puis entrez et placez les deux blocs de bois sur les cases vertes à l'intérieur.",
-  "pt": "O depósito contém o Conjunto R = {oak_planks, oak_log}. O portão só abre se você carregar apenas blocos de R e se você carregar tanto oak_planks quanto oak_log. Pedra não está em R: pedra ∉ R. Se você carregar outro bloco, o portão permanece fechado e explica o problema. Coloque os blocos errados de volta na prateleira marcada, então entre e coloque ambos os blocos de madeira nas células verdes dentro."
+  "ar": "المستودع يحتوي على المجموعة R = {oak_planks, oak_log}. تُفتح البوابة عندما تحمل كلاً من oak_planks و oak_log ولا تحمل stone: فـ stone ليس في R، إذاً stone ∉ R. القطع المتبقية من المهام السابقة لا تغلق البوابة. أعد stone إلى الرف المميز، ثم اعبر البوابة وضع كتلتَي الخشب على الخلايا الخضراء بالداخل.",
+  "fa": "انبار دارای مجموعه R = {oak_planks, oak_log} است. دروازه وقتی باز می‌شود که هم oak_planks و هم oak_log را حمل کنید و هیچ stone را نه: stone در R نیست، پس stone ∉ R. بلوک‌های باقی‌مانده از ماموریت‌های قبلی دروازه را نمی‌بندند. stone را دوباره روی قفسه علامت‌گذاری‌شده قرار دهید، سپس از دروازه عبور کنید و هر دو بلوک چوب را روی خانه‌های سبز داخل بگذارید.",
+  "fr": "L'entrepôt contient l'Ensemble R = {oak_planks, oak_log}. La porte s'ouvre quand vous transportez à la fois oak_planks et oak_log sans stone : stone n'est pas dans R, donc stone ∉ R. Les blocs restants des missions précédentes ne ferment pas la porte. Remettez stone sur l'étagère marquée, puis passez la porte et placez les deux blocs de bois sur les cases vertes à l'intérieur.",
+  "pt": "O depósito contém o Conjunto R = {oak_planks, oak_log}. O portão abre quando você carrega tanto oak_planks quanto oak_log e nenhum stone: stone não está em R, então stone ∉ R. Blocos que sobraram das missões anteriores não fecham o portão. Coloque o stone de volta na prateleira marcada, depois passe pelo portão e coloque os dois blocos de madeira nas células verdes lá dentro."
  },
  "s7_done": {
-  "ar": "مررت بالبوابة مع أعضاء R ووضعتهم بالداخل. oak_planks ∈ R و oak_log ∈ R: ينتميان إلى R. حجر ∉ R: لا ينتمي إلى R.",
-  "fa": "شما از دروازه با اعضای R عبور کردید و آن‌ها را درون آن قرار دادید. oak_planks ∈ در R و oak_log ∈ در R: آن‌ها به R تعلق دارند. سنگ ∉ در R: به R تعلق ندارد.",
-  "fr": "Vous avez passé la porte avec les membres de R et les avez placés à l'intérieur. oak_planks ∈ R et oak_log ∈ R : ils appartiennent à R. pierre ∉ R : il n'appartient pas à R.",
-  "pt": "Você passou pelo portão com os membros de R e os colocou dentro. oak_planks ∈ R e oak_log ∈ R: eles pertencem a R. Pedra ∉ R: ela não pertence a R."
+  "ar": "مررت بالبوابة مع أعضاء R ووضعتهم بالداخل. oak_planks ∈ R و oak_log ∈ R: ينتميان إلى R. stone ∉ R: إنه لا ينتمي إلى R.",
+  "fa": "شما از دروازه با اعضای R عبور کردید و آن‌ها را درون آن قرار دادید. oak_planks ∈ R و oak_log ∈ R: آن‌ها به R تعلق دارند. stone ∉ R: آن به R تعلق ندارد.",
+  "fr": "Vous avez passé la porte avec les membres de R et les avez placés à l'intérieur. oak_planks ∈ R et oak_log ∈ R : ils appartiennent à R. stone ∉ R : il n'appartient pas à R.",
+  "pt": "Você passou pelo portão com os membros de R e os colocou dentro. oak_planks ∈ R e oak_log ∈ R: eles pertencem a R. stone ∉ R: ele não pertence a R."
  },
  "s7_done_title": {
   "ar": "R وأعضاؤها",
@@ -864,22 +876,22 @@
   "pt": "R e seus membros"
  },
  "s7_dummy": {
-  "ar": "المهمة 7: اضبط R = {oak_planks, oak_log}. احمل فقط أعضاء R عبر البوابة. الحجر ∉ R: أعده.",
-  "fa": "ماموریت ۷: R را برابر {oak_planks, oak_log} قرار دهید. تنها اعضای R را از دروازه عبور دهید. سنگ ∉ را در R قرار دهید: آن را دوباره برگردانید.",
-  "fr": "Mission 7 : Définir R = {oak_planks, oak_log}. Ne faites passer à travers la porte que les membres de R. Pierre ∉ R : remettez-la à sa place.",
-  "pt": "Missão 7: Defina R = {oak_planks, oak_log}. Carregue apenas os membros de R pelo portão. Pedra ∉ R: coloque-a de volta."
+  "ar": "المهمة 7: R = {oak_planks, oak_log}. احمل oak_planks و oak_log، ولا تحمل stone: stone ∉ R، فأعده.",
+  "fa": "ماموریت ۷: R = {oak_planks, oak_log}. هم oak_planks و هم oak_log را حمل کنید و هیچ stone را نه: stone ∉ R، پس آن را برگردانید.",
+  "fr": "Mission 7 : R = {oak_planks, oak_log}. Transportez oak_planks et oak_log, sans stone : stone ∉ R, remettez-le à sa place.",
+  "pt": "Missão 7: R = {oak_planks, oak_log}. Carregue oak_planks e oak_log, e nenhum stone: stone ∉ R, coloque-o de volta."
  },
  "s7_gate_open": {
-  "ar": "تفتح البوابة: كل كتلة تحملها تعود ل R.",
-  "fa": "دروازه باز می‌شود: هر بلوکی که حمل می‌کنید به R تعلق دارد.",
-  "fr": "La porte s'ouvre : chaque bloc que vous transportez appartient à R.",
-  "pt": "O portão abre: todos os blocos que você carrega pertencem a R."
+  "ar": "تُفتح البوابة: أنت تحمل oak_planks و oak_log، ولا تحمل stone.",
+  "fa": "دروازه باز می‌شود: شما oak_planks و oak_log را حمل می‌کنید و هیچ stone را نه.",
+  "fr": "La porte s'ouvre : vous transportez oak_planks et oak_log, et pas de stone.",
+  "pt": "O portão abre: você carrega oak_planks e oak_log, e nenhum stone."
  },
  "s7_gate_wrong": {
-  "ar": "تحمل كتلة لا تنتمي إلى R = {oak_planks, oak_log}. على سبيل المثال، حجر ∉ R. تمنعك البوابة من المرور حتى تكون كل كتلة تحملها في R وتحمل كلا من oak_planks و oak_log. أعد الكتل الأخرى إلى الرف المميز.",
-  "fa": "شما یک بلوک را حمل می‌کنید که به R = {oak_planks, oak_log} تعلق ندارد. برای مثال، سنگ ∉ را در R. دروازه جلوی عبور شما را می‌گیرد تا وقتی که هر بلوکی که حمل می‌کنید در R باشد و شما هر دو oak_planks و oak_log را حمل کنید. دیگر بلوک‌ها را دوباره روی قفسه علامت‌گذاری شده قرار دهید.",
-  "fr": "Vous transportez un bloc qui n'appartient pas à R = {oak_planks, oak_log}. Par exemple, pierre ∉ R. La porte vous empêche de passer tant que chaque bloc que vous transportez n'est pas dans R et que vous ne transportez pas à la fois oak_planks et oak_log. Remettez les autres blocs sur l'étagère marquée.",
-  "pt": "Você carrega um bloco que não pertence a R = {oak_planks, oak_log}. Por exemplo, pedra ∉ R. O portão impede que você passe até que todos os blocos que você carrega pertençam a R e você carregue tanto oak_planks quanto oak_log. Coloque os outros blocos de volta na prateleira marcada."
+  "ar": "أنت تحمل stone. الـ stone لا ينتمي إلى R = {oak_planks, oak_log}: stone ∉ R. تبقى البوابة مغلقة حتى تعيد stone إلى الرف المميز وتحمل كلاً من oak_planks و oak_log. القطع الأخرى لا تغلقها.",
+  "fa": "شما stone را حمل می‌کنید. stone به R = {oak_planks, oak_log} تعلق ندارد: stone ∉ R. دروازه بسته می‌ماند تا stone را دوباره روی قفسه علامت‌گذاری‌شده بگذارید و هم oak_planks و هم oak_log را حمل کنید. بلوک‌های دیگر آن را نمی‌بندند.",
+  "fr": "Vous transportez stone. stone n'appartient pas à R = {oak_planks, oak_log} : stone ∉ R. La porte reste fermée jusqu'à ce que vous remettiez stone sur l'étagère marquée et transportiez à la fois oak_planks et oak_log. Les autres blocs ne la ferment pas.",
+  "pt": "Você carrega stone. stone não pertence a R = {oak_planks, oak_log}: stone ∉ R. O portão fica fechado até você colocar o stone de volta na prateleira marcada e carregar tanto oak_planks quanto oak_log. Outros blocos não o fecham."
  },
  "s7_gate_wrong_title": {
   "ar": "البوابة مغلقة",
@@ -918,10 +930,10 @@
   "pt": "Escolha um bloco em R"
  },
  "s8_done": {
-  "ar": "الكتلة التي اخترتها تنتمي إلى R: إنها عنصر من R، مكتوبة ككتلة ∈ R. الكتلة خارج R، مثل الرمل أو cobblestone، ليست عنصرًا من R: الرمل ∉ R.",
-  "fa": "بلوکی که انتخاب کردید متعلق به R است: این یک عنصر از R است، بلوک نوشته‌شده ∈ R. بلوکی خارج از R، مانند شن یا cobblestone، عنصر R نیست: شن ∉ R.",
-  "fr": "Le bloc que vous avez choisi appartient à R : c'est un élément de R, écrit bloc ∈ R. Un bloc en dehors de R, comme le sable ou cobblestone, n'est pas un élément de R : sable ∉ R.",
-  "pt": "O bloco que você escolheu pertence a R: é um elemento de R, escrito bloco ∈ R. Um bloco fora de R, como areia ou cobblestone, não é um elemento de R: areia ∉ R."
+  "ar": "الكتلة التي اخترتها تنتمي إلى R: إنها عنصر من R، وتُكتب ككتلة ∈ R. الكتلة خارج R، مثل sand أو cobblestone، ليست عنصرًا من R: sand ∉ R.",
+  "fa": "بلوکی که انتخاب کردید متعلق به R است: این یک عنصر از R است، به صورت block ∈ R نوشته می‌شود. بلوکی خارج از R، مانند sand یا cobblestone، عنصر R نیست: sand ∉ R.",
+  "fr": "Le bloc que vous avez choisi appartient à R : c'est un élément de R, écrit bloc ∈ R. Un bloc en dehors de R, comme sand ou cobblestone, n'est pas un élément de R : sand ∉ R.",
+  "pt": "O bloco que você escolheu pertence a R: é um elemento de R, escrito bloco ∈ R. Um bloco fora de R, como sand ou cobblestone, não é um elemento de R: sand ∉ R."
  },
  "s8_done_title": {
   "ar": "لقد اخترت عنصرًا من R",

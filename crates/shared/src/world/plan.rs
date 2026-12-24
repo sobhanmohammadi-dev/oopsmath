@@ -215,6 +215,7 @@ pub fn compile_plan(plan: &WorldPlan) -> Result<PlannedWorld, String> {
             .iter()
             .map(|&at| cell_of(at, "placeable"))
             .collect::<Result<Vec<_>, _>>()?,
+        placed: Vec::new(),
     };
     if access.breakable.len() > MAX_ACCESS_CELLS || access.placeable.len() > MAX_ACCESS_CELLS {
         return Err(format!(

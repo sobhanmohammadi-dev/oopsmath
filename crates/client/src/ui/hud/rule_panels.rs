@@ -21,6 +21,7 @@ use crate::i18n::{language, tr};
 use crate::network::SendGameMessageExtension;
 use crate::state::GameState;
 use crate::ui::assets::FONT_PATH;
+use crate::ui::block_text::{icon_sprite, pieces, Piece};
 use crate::ui::fonts::{label_font, text_font};
 use crate::ui::theme;
 use crate::ui::widgets::button::{button, ButtonVariant};
@@ -28,6 +29,7 @@ use crate::ui::widgets::dialog::DIALOG_Z;
 use crate::ui::widgets::focus::keep_focus_inside;
 use crate::ui::widgets::list::spawn_scroll_page;
 use crate::ui::widgets::text_field::set_text;
+use crate::world::MaterialResource;
 
 /// The panels on screen: the small hints and the one large panel waiting for an answer.
 #[derive(Resource, Default)]
@@ -137,6 +139,7 @@ fn tick_rule_panels(time: Res<Time>, mut panels: ResMut<RulePanels>) {
 fn render_rule_panels(
     mut commands: Commands,
     assets: Res<AssetServer>,
+    materials: Res<MaterialResource>,
     mut panels: ResMut<RulePanels>,
     mut focus: ResMut<InputFocus>,
     filter_inputs: Query<&EditableText, With<RulePanelFilter>>,
@@ -181,23 +184,28 @@ fn render_rule_panels(
                 if content.is_empty() {
                     continue;
                 }
-                commands.spawn((
-                    Node {
-                        padding: UiRect::all(px(theme::space_s())),
-                        border: UiRect::all(px(theme::bevel_width())),
-                        max_width: percent(100),
-                        ..default()
-                    },
-                    BackgroundColor(theme::bevel_lo().with_alpha(0.8)),
-                    BorderColor::all(theme::line_strong()),
-                    ChildOf(root),
-                    children![(
-                        Text::new(content.to_string()),
-                        text_font(theme::font_m()),
-                        TextColor(theme::text()),
-                        TextLayout::linebreak(LineBreak::WordBoundary),
-                    )],
-                ));
+                let card = commands
+                    .spawn((
+                        Node {
+                            padding: UiRect::all(px(theme::space_s())),
+                            border: UiRect::all(px(theme::bevel_width())),
+                            max_width: percent(100),
+                            ..default()
+                        },
+                        BackgroundColor(theme::bevel_lo().with_alpha(0.8)),
+                        BorderColor::all(theme::line_strong()),
+                        ChildOf(root),
+                    ))
+                    .id();
+                spawn_rich_text(
+                    &mut commands,
+                    card,
+                    content,
+                    text_font(theme::font_m()),
+                    theme::text(),
+                    theme::font_m(),
+                    &materials,
+                );
             }
             *small_root = Some(root);
         }
@@ -223,7 +231,7 @@ fn render_rule_panels(
             commands.entity(root).despawn();
         }
         if let Some(modal) = panels.modal.as_ref() {
-            let root = spawn_modal(&mut commands, modal, &assets);
+            let root = spawn_modal(&mut commands, modal, &assets, &materials);
             *modal_root = Some(root);
         }
         *last_modal = modal_id;
@@ -241,31 +249,114 @@ fn localized_or(texts: &PanelTexts, code: &str, fallback: &str) -> String {
     }
 }
 
+/// Spawns `content` under `parent` as a wrapping row of words, with the icon of a block in
+/// the place of each block name (`spawn_rich_text`). `font` gives the font of the words, their
+/// `size` the size of the words and of the icons, and `color` their colour.
+fn spawn_rich_text(
+    commands: &mut Commands,
+    parent: Entity,
+    content: &str,
+    mut font: TextFont,
+    color: Color,
+    size: f32,
+    materials: &MaterialResource,
+) {
+    if content.trim().is_empty() {
+        return;
+    }
+    font.font_size = px(size).into();
+    let rtl = language().is_rtl();
+    let container = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                flex_direction: if rtl {
+                    FlexDirection::RowReverse
+                } else {
+                    FlexDirection::Row
+                },
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::Center,
+                column_gap: px(size * 0.28),
+                row_gap: px(size * 0.2),
+                ..default()
+            },
+            ChildOf(parent),
+        ))
+        .id();
+    let atlas = materials.items.as_ref();
+    for part in pieces(content) {
+        match part {
+            Piece::Text(text) => spawn_words(commands, container, &text, &font, color),
+            Piece::Block { block, name } => {
+                let icon = atlas.and_then(|atlas| {
+                    let sprite = icon_sprite(atlas, block)?;
+                    Some((atlas.texture.clone(), sprite))
+                });
+                if let Some((texture, sprite)) = icon {
+                    commands.spawn((
+                        ImageNode::from_atlas_image(texture, sprite),
+                        Node {
+                            width: px(size * 1.15),
+                            height: px(size * 1.15),
+                            ..default()
+                        },
+                        ChildOf(container),
+                    ));
+                } else {
+                    spawn_words(commands, container, &name, &font, color);
+                }
+            }
+        }
+    }
+}
+
+/// Spawns the words of `text` under `parent`, one node each, so that the row of their parent
+/// wraps them between words.
+fn spawn_words(commands: &mut Commands, parent: Entity, text: &str, font: &TextFont, color: Color) {
+    for word in text.split_whitespace() {
+        commands.spawn((
+            Text::new(word.to_string()),
+            font.clone(),
+            TextColor(color),
+            ChildOf(parent),
+        ));
+    }
+}
+
 fn spawn_heading(
     commands: &mut Commands,
     parent: Entity,
     text: String,
     font: &Handle<Font>,
     large: bool,
+    materials: &MaterialResource,
 ) {
     if text.trim().is_empty() {
         return;
     }
     if large {
-        commands.spawn((
-            Text::new(text),
+        spawn_rich_text(
+            commands,
+            parent,
+            &text,
             text_font(theme::font_l()),
-            TextColor(theme::text()),
-            ChildOf(parent),
-        ));
+            theme::text(),
+            theme::font_l(),
+            materials,
+        );
     } else {
-        commands.spawn((
-            Text::new(text),
+        spawn_rich_text(
+            commands,
+            parent,
+            &text,
             label_font(theme::font_s()),
-            TextColor(theme::muted()),
-            ChildOf(parent),
-        ));
+            theme::muted(),
+            theme::font_s(),
+            materials,
+        );
     }
+    let _ = font;
 }
 
 /// A scrolling well of `height` pixels holding `content`, as children of `parent`.
@@ -275,6 +366,7 @@ fn spawn_scrolling_body(
     content: &str,
     height: f32,
     font: &Handle<Font>,
+    materials: &MaterialResource,
 ) {
     if content.trim().is_empty() {
         return;
@@ -292,21 +384,24 @@ fn spawn_scrolling_body(
         .id();
     let (frame, page) = spawn_scroll_page(commands, theme::space_xs());
     commands.entity(frame).insert(ChildOf(holder));
-    commands.spawn((
-        Text::new(content.to_string()),
+    spawn_rich_text(
+        commands,
+        page,
+        content,
         text_font(theme::font_m()),
-        TextColor(theme::text()),
-        TextLayout::linebreak(LineBreak::WordBoundary),
-        Node {
-            width: percent(100),
-            ..default()
-        },
-        ChildOf(page),
-    ));
+        theme::text(),
+        theme::font_m(),
+        materials,
+    );
     let _ = font;
 }
 
-fn spawn_modal(commands: &mut Commands, modal: &ModalPanel, assets: &AssetServer) -> Entity {
+fn spawn_modal(
+    commands: &mut Commands,
+    modal: &ModalPanel,
+    assets: &AssetServer,
+    materials: &MaterialResource,
+) -> Entity {
     let id = modal.spec.id;
     let code = language().code().to_string();
     let font: Handle<Font> = assets.load(FONT_PATH);
@@ -365,9 +460,16 @@ fn spawn_modal(commands: &mut Commands, modal: &ModalPanel, assets: &AssetServer
             body,
             button: button_texts,
         } => {
-            spawn_heading(commands, panel, localized_or(title, &code, ""), &font, true);
+            spawn_heading(
+                commands,
+                panel,
+                localized_or(title, &code, ""),
+                &font,
+                true,
+                materials,
+            );
             let body = localized(body, &code).to_string();
-            spawn_scrolling_body(commands, panel, &body, 340.0, &font);
+            spawn_scrolling_body(commands, panel, &body, 340.0, &font, materials);
             let label = localized_or(button_texts, &code, tr("rulepanel.continue"));
             let row = action_row(commands, panel);
             let action = commands
@@ -401,9 +503,10 @@ fn spawn_modal(commands: &mut Commands, modal: &ModalPanel, assets: &AssetServer
                 localized_or(title, &code, tr("rulepanel.ask")),
                 &font,
                 true,
+                materials,
             );
             let body = localized(body, &code).to_string();
-            spawn_scrolling_body(commands, panel, &body, 220.0, &font);
+            spawn_scrolling_body(commands, panel, &body, 220.0, &font, materials);
             let holder = commands
                 .spawn((
                     Node {
@@ -472,9 +575,10 @@ fn spawn_modal(commands: &mut Commands, modal: &ModalPanel, assets: &AssetServer
                 localized_or(title, &code, tr("rulepanel.choose_block")),
                 &font,
                 true,
+                materials,
             );
             let body = localized(body, &code).to_string();
-            spawn_scrolling_body(commands, panel, &body, 120.0, &font);
+            spawn_scrolling_body(commands, panel, &body, 120.0, &font, materials);
             let search_row = commands
                 .spawn((
                     Node {

@@ -792,11 +792,13 @@ pub fn update_world_from_network(
                 });
             }
             ServerToClientMessage::PortalFarOutcome { refused, .. } => {
-                // the portal itself comes with the portals; only a refusal is told
-                if let Some(refused) = refused {
-                    let text = crate::i18n::tr(crate::portal::shot::refusal_key(refused));
-                    commands.insert_resource(ModActionBar(Some(text.to_string())));
-                }
+                // the portal itself comes with the portals; the shooter is told that it opened,
+                // or why it did not
+                let text = match refused {
+                    Some(refused) => crate::i18n::tr(crate::portal::shot::refusal_key(refused)),
+                    None => crate::i18n::tr("portal.far.opened"),
+                };
+                commands.insert_resource(ModActionBar(Some(text.to_string())));
             }
             // The movers, which the prediction pushes the player by, are known at once
             ServerToClientMessage::Feature(msg)

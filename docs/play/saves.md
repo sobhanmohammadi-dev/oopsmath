@@ -98,11 +98,13 @@ player can break only the blocks marked with the **Break Access Tool** and put b
 the blocks marked with the **Put Access Tool**. Both tools are in Creative and in the world
 builder: hold one and right click a block to mark or unmark it. The marks are drawn as boxes
 while you hold an access tool, and as a tint at all times: breakable blocks have a red tint,
-placeable cells a green tint. A block put on a placeable cell can be broken again from any
-face, even after the break mark of that cell was used, so a wrong block never gets stuck.
-Breaking in Practice mode takes one hit and gives the block at once. A block of the world only
-loses its marks when an access tool changes them, not when the block is broken. Training
-dummies turn to face the local player.
+placeable cells a green tint. The blocks of the world around a marked cell, such as the floor
+under a green tray, stay protected: only a block a player put on a placeable cell can be broken
+again from any face, even after the break mark of that cell was used, so a wrong block never
+gets stuck and the tray or the wall beside it cannot be broken by accident. Breaking in
+Practice mode takes one hit and gives the block at once. A block of the world only loses its
+marks when an access tool changes them, not when the block is broken. Training dummies turn to
+face the local player, and their boards show the icons of blocks named in their texts.
 
 ## Rulebook
 

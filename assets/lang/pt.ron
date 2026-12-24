@@ -1671,6 +1671,7 @@
     "portal.far.protected": "Esse lugar está protegido",
     "portal.far.no_charge": "A arma não tem carga para um tiro tão longe",
     "portal.far.too_soon": "A arma precisa de um instante entre dois tiros longos de uma cor",
+    "portal.far.opened": "Portal aberto",
     "power.gauge": "Energia",
     "power.generator.title": "Gerador a combustão",
     "power.induction.title": "Forno de indução",

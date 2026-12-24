@@ -29,8 +29,9 @@ use crate::player::model::{
 use crate::player::skin::skin_texture;
 use crate::player::{body_transform, CurrentPlayerMarker};
 use crate::state::GameState;
+use crate::ui::block_text::{icon_key, pieces, IconSheet, Piece};
 use crate::world::decor::ClientDecorations;
-use crate::world::{BlockChanged, ChunkLoadEvent, ClientWorldMap};
+use crate::world::{BlockChanged, ChunkLoadEvent, ClientWorldMap, MaterialResource};
 
 /// Where the pedestal of a dummy block ends, in the cell: the model stands on it.
 const PEDESTAL_TOP: f32 = 0.25;
@@ -161,6 +162,8 @@ struct DrawnDummy {
     skin: PlayerSkin,
     animation: DummyAnimation,
     text: String,
+    /// Whether the boards were drawn with the item atlas, and so with the icons of blocks.
+    icons: bool,
     root: Entity,
     board: Option<Entity>,
 }
@@ -175,9 +178,23 @@ fn board_fonts_ready(font_cx: &mut FontCx) -> bool {
         .all(|family| font_cx.collection.family_id(family).is_some())
 }
 
-/// The picture of the board for `text`: a dark panel with a light border and the text centred.
-/// The text engine shapes the text, so Persian and Arabic letters join and read right to left.
-fn board_pixels(text: &str, font_cx: &mut FontCx, layout_cx: &mut LayoutCx) -> Vec<u8> {
+/// The font sizes the board tries, from the largest to the smallest, until the whole text fits.
+const BOARD_FONT_SIZES: [f32; 6] = [30.0, 26.0, 22.0, 19.0, 16.0, 13.0];
+/// The room left free around the text of the board, in pixels.
+const BOARD_PADDING: f32 = 22.0;
+
+/// The picture of the board for `text`: a dark panel with a light border, the text centred, and
+/// the icon of each block in the place of its name. The text engine shapes the text, so Persian
+/// and Arabic letters join and read right to left.
+///
+/// The text is made to fit: the size goes down until every line fits the board, and a text that
+/// is still too long is cut and ends with `…`, so no line is ever cut in half.
+fn board_pixels(
+    text: &str,
+    icons: Option<&IconSheet>,
+    font_cx: &mut FontCx,
+    layout_cx: &mut LayoutCx,
+) -> Vec<u8> {
     let (width, height) = (BOARD_WIDTH as usize, BOARD_HEIGHT as usize);
     let mut pixels = vec![0u8; width * height * 4];
     let background = [24u8, 28, 38, 235];
@@ -190,86 +207,196 @@ fn board_pixels(text: &str, font_cx: &mut FontCx, layout_cx: &mut LayoutCx) -> V
             pixels[i..i + 4].copy_from_slice(&color);
         }
     }
-    // Longer texts, and Persian and Arabic texts that need more room, use a smaller size.
-    let chars = text.chars().count();
-    let font_size = if chars > 170 {
-        20.0
-    } else if chars > 110 {
-        24.0
-    } else {
-        30.0
+    // Each block name leaves the text, and its icon takes its place at the same spot.
+    let mut shown = String::new();
+    let mut boxes: Vec<BlockId> = Vec::new();
+    let mut box_at: Vec<(usize, usize)> = Vec::new();
+    for part in pieces(text) {
+        match part {
+            Piece::Text(rest) => shown.push_str(&rest),
+            Piece::Block { block, name } => {
+                let drawn = icons.is_some_and(|sheet| {
+                    icon_key(block).is_some_and(|key| sheet.atlas.tiles.contains_key(&key))
+                });
+                if drawn {
+                    box_at.push((shown.len(), boxes.len()));
+                    boxes.push(block);
+                } else {
+                    shown.push_str(&name);
+                }
+            }
+        }
+    }
+    let max_width = width as f32 - 2.0 * BOARD_PADDING;
+    let max_height = height as f32 - 2.0 * BOARD_PADDING;
+    let mut fitted = None;
+    for font_size in BOARD_FONT_SIZES {
+        let layout = board_layout(
+            &shown, &boxes, &box_at, font_size, max_width, font_cx, layout_cx,
+        );
+        if board_fits(&layout, max_height) {
+            fitted = Some((layout, font_size));
+            break;
+        }
+    }
+    let (layout, font_size) = match fitted {
+        Some(fitted) => fitted,
+        None => {
+            // Still too long at the smallest size: cut the text and end it with the ellipsis.
+            let font_size = *BOARD_FONT_SIZES.last().unwrap_or(&13.0);
+            let (mut low, mut high) = (0usize, shown.chars().count());
+            while low < high {
+                let mid = (low + high).div_ceil(2);
+                let cut = shown
+                    .char_indices()
+                    .nth(mid)
+                    .map_or(shown.len(), |(at, _)| at);
+                let candidate = format!("{}…", &shown[..cut]);
+                let kept: Vec<(usize, usize)> = box_at
+                    .iter()
+                    .copied()
+                    .filter(|(at, _)| *at <= cut)
+                    .collect();
+                let test = board_layout(
+                    &candidate, &boxes, &kept, font_size, max_width, font_cx, layout_cx,
+                );
+                if board_fits(&test, max_height) {
+                    low = mid;
+                } else {
+                    high = mid - 1;
+                }
+            }
+            let cut = shown
+                .char_indices()
+                .nth(low)
+                .map_or(shown.len(), |(at, _)| at);
+            shown = format!("{}…", &shown[..cut]);
+            box_at.retain(|(at, _)| *at <= cut);
+            let layout = board_layout(
+                &shown, &boxes, &box_at, font_size, max_width, font_cx, layout_cx,
+            );
+            (layout, font_size)
+        }
     };
-    let max_lines = if font_size < 22.0 {
-        7
-    } else if font_size < 28.0 {
-        6
-    } else {
-        5
-    };
+    let line_metrics: Vec<_> = layout.lines().map(|line| line.metrics().clone()).collect();
+    let total: f32 = line_metrics.iter().map(|metrics| metrics.line_height).sum();
+    let top = ((height as f32 - total) / 2.0).max(0.0);
+    let mut y = top;
+    let ink = [242u8, 238, 228];
+    let scale = PxScale::from(font_size);
+    let padding = BOARD_PADDING;
+    for (line, metrics) in layout.lines().zip(&line_metrics) {
+        let line_top = y;
+        for item in line.items() {
+            match item {
+                PositionedLayoutItem::GlyphRun(glyph_run) => {
+                    let run = glyph_run.run();
+                    let font = run.font();
+                    let Ok(font_ref) =
+                        FontRef::try_from_slice_and_index(font.data.as_ref(), font.index)
+                    else {
+                        continue;
+                    };
+                    for glyph in glyph_run.positioned_glyphs() {
+                        let Ok(id) = u16::try_from(glyph.id) else {
+                            continue;
+                        };
+                        let glyph = ab_glyph::GlyphId(id).with_scale_and_position(
+                            scale,
+                            point(glyph.x + padding, line_top + glyph.y),
+                        );
+                        let Some(outlined) = font_ref.outline_glyph(glyph) else {
+                            continue;
+                        };
+                        let bounds = outlined.px_bounds();
+                        outlined.draw(|gx, gy, coverage| {
+                            let px = bounds.min.x as i32 + gx as i32;
+                            let py = bounds.min.y as i32 + gy as i32;
+                            if (0..width as i32).contains(&px) && (0..height as i32).contains(&py) {
+                                let i = (py as usize * width + px as usize) * 4;
+                                let a = coverage.clamp(0.0, 1.0);
+                                for channel in 0..3 {
+                                    pixels[i + channel] = (f32::from(pixels[i + channel])
+                                        * (1.0 - a)
+                                        + f32::from(ink[channel]) * a)
+                                        as u8;
+                                }
+                                pixels[i + 3] = 255;
+                            }
+                        });
+                    }
+                }
+                PositionedLayoutItem::InlineBox(inline) => {
+                    let Some(sheet) = icons else {
+                        continue;
+                    };
+                    let Some(&block) = boxes.get(inline.id as usize) else {
+                        continue;
+                    };
+                    let side = inline.width.round().max(1.0) as u32;
+                    sheet.draw(
+                        block,
+                        &mut pixels,
+                        BOARD_WIDTH,
+                        BOARD_HEIGHT,
+                        (inline.x + padding).round() as i32,
+                        (line_top + inline.y).round() as i32,
+                        side,
+                    );
+                }
+            }
+        }
+        y += metrics.line_height;
+    }
+    pixels
+}
+
+/// Whether every line of `layout` fits the height of the board.
+fn board_fits(layout: &Layout<TextBrush>, max_height: f32) -> bool {
+    let total: f32 = layout.lines().map(|line| line.metrics().line_height).sum();
+    total <= max_height
+}
+
+/// Shapes `shown` at `font_size`, its block icons as boxes at the offsets of `box_at`.
+#[allow(clippy::too_many_arguments)]
+fn board_layout(
+    shown: &str,
+    boxes: &[BlockId],
+    box_at: &[(usize, usize)],
+    font_size: f32,
+    max_width: f32,
+    font_cx: &mut FontCx,
+    layout_cx: &mut LayoutCx,
+) -> Layout<TextBrush> {
     let families: Vec<FontFamilyName<'_>> = FAMILIES
         .iter()
         .map(|name| FontFamilyName::Named(Cow::Borrowed(name)))
         .collect();
     let mut builder = layout_cx
         .0
-        .ranged_builder(&mut font_cx.context, text, 1.0, true);
+        .ranged_builder(&mut font_cx.context, shown, 1.0, true);
     builder.push_default(&families[..]);
     builder.push_default(StyleProperty::FontSize(font_size));
     builder.push_default(StyleProperty::OverflowWrap(
         parley::style::OverflowWrap::Anywhere,
     ));
-    let mut layout: Layout<TextBrush> = builder.build(text);
-    layout.break_all_lines(Some(width as f32 - 44.0));
-    layout.align(Alignment::Center, AlignmentOptions::default());
-    let lines = layout.lines().take(max_lines);
-    let line_metrics: Vec<_> = lines.map(|line| line.metrics().clone()).collect();
-    let total: f32 = line_metrics.iter().map(|metrics| metrics.line_height).sum();
-    let top = ((height as f32 - total) / 2.0).max(0.0);
-    let mut y = top;
-    let ink = [242u8, 238, 228];
-    let scale = PxScale::from(font_size);
-    let padding = 22.0;
-    for (line, metrics) in layout.lines().take(max_lines).zip(&line_metrics) {
-        let line_top = y;
-        for item in line.items() {
-            let PositionedLayoutItem::GlyphRun(glyph_run) = item else {
-                continue;
-            };
-            let run = glyph_run.run();
-            let font = run.font();
-            let Ok(font_ref) = FontRef::try_from_slice_and_index(font.data.as_ref(), font.index)
-            else {
-                continue;
-            };
-            for glyph in glyph_run.positioned_glyphs() {
-                let Ok(id) = u16::try_from(glyph.id) else {
-                    continue;
-                };
-                let glyph = ab_glyph::GlyphId(id)
-                    .with_scale_and_position(scale, point(glyph.x + padding, line_top + glyph.y));
-                let Some(outlined) = font_ref.outline_glyph(glyph) else {
-                    continue;
-                };
-                let bounds = outlined.px_bounds();
-                outlined.draw(|gx, gy, coverage| {
-                    let px = bounds.min.x as i32 + gx as i32;
-                    let py = bounds.min.y as i32 + gy as i32;
-                    if (0..width as i32).contains(&px) && (0..height as i32).contains(&py) {
-                        let i = (py as usize * width + px as usize) * 4;
-                        let a = coverage.clamp(0.0, 1.0);
-                        for channel in 0..3 {
-                            pixels[i + channel] = (f32::from(pixels[i + channel]) * (1.0 - a)
-                                + f32::from(ink[channel]) * a)
-                                as u8;
-                        }
-                        pixels[i + 3] = 255;
-                    }
-                });
-            }
+    // A box whose id is past the boxes of the text, as a cut text leaves, draws nothing.
+    let side = font_size * 1.1;
+    for &(at, index) in box_at {
+        if index < boxes.len() {
+            builder.push_inline_box(parley::InlineBox {
+                id: index as u64,
+                kind: parley::InlineBoxKind::InFlow,
+                index: at,
+                width: side,
+                height: side,
+            });
         }
-        y += metrics.line_height;
     }
-    pixels
+    let mut layout: Layout<TextBrush> = builder.build(shown);
+    layout.break_all_lines(Some(max_width));
+    layout.align(Alignment::Center, AlignmentOptions::default());
+    layout
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -284,6 +411,7 @@ fn spawn_dummy(
     text: &str,
     font_cx: &mut FontCx,
     layout_cx: &mut LayoutCx,
+    content: &MaterialResource,
 ) -> (Entity, Option<Entity>) {
     let skin = data.skin.clone().validated();
     let texture = skin_texture(&skin, assets, images);
@@ -319,6 +447,14 @@ fn spawn_dummy(
     let board = if text.trim().is_empty() {
         None
     } else {
+        let pixels = {
+            let icons = content.items.as_ref().and_then(|atlas| {
+                images
+                    .get(&atlas.texture)
+                    .map(|image| IconSheet { atlas, image })
+            });
+            board_pixels(text, icons.as_ref(), font_cx, layout_cx)
+        };
         let mut image = Image::new(
             Extent3d {
                 width: BOARD_WIDTH,
@@ -326,7 +462,7 @@ fn spawn_dummy(
                 depth_or_array_layers: 1,
             },
             TextureDimension::D2,
-            board_pixels(text, font_cx, layout_cx),
+            pixels,
             TextureFormat::Rgba8UnormSrgb,
             RenderAssetUsages::RENDER_WORLD,
         );
@@ -365,14 +501,12 @@ fn place_dummies(
     assets: Res<AssetServer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    content: Res<MaterialResource>,
     mut images: ResMut<Assets<Image>>,
     figures: Query<(), With<DummyFigure>>,
-    mut drawn: Local<HashMap<IVec3, DrawnDummy>>,
-    mut pending: Local<HashMap<IVec3, DummyData>>,
+    mut state: Local<DummyState>,
     mut changes: MessageReader<BlockChanged>,
     mut loads: MessageReader<ChunkLoadEvent>,
-    mut chunks_seen: Local<usize>,
-    mut language_seen: Local<Option<Language>>,
     font_cx: Option<ResMut<FontCx>>,
     layout_cx: Option<ResMut<LayoutCx>>,
 ) {
@@ -385,14 +519,14 @@ fn place_dummies(
     let mut moved = false;
     for change in changes.read() {
         if world.blocks.get_block(change.position).map(|b| b.id) != Some(BlockId::Dummy) {
-            pending.remove(&change.position);
+            state.pending.remove(&change.position);
         } else if !decorations
             .decorations
             .dummies
             .iter()
             .any(|(at, _)| *at == change.position)
         {
-            pending.entry(change.position).or_default();
+            state.pending.entry(change.position).or_default();
         }
         moved = true;
     }
@@ -402,12 +536,21 @@ fn place_dummies(
     }
     let chunks = world.blocks.chunk_count();
     let current_language = language();
-    let language_changed = *language_seen != Some(current_language);
-    *language_seen = Some(current_language);
-    if !decorations.is_changed() && !moved && !language_changed && *chunks_seen == chunks {
+    let language_changed = state.language_seen != Some(current_language);
+    state.language_seen = Some(current_language);
+    // The boards of dummies draw block icons: draw them again once the item atlas is there.
+    let icons_ready = content.items.is_some();
+    let icons_changed = state.icons_seen != icons_ready;
+    state.icons_seen = icons_ready;
+    if !decorations.is_changed()
+        && !moved
+        && !language_changed
+        && !icons_changed
+        && state.chunks_seen == chunks
+    {
         return;
     }
-    *chunks_seen = chunks;
+    state.chunks_seen = chunks;
     let language = current_language.code();
     let mut wanted: HashMap<IVec3, (DummyData, String)> = HashMap::new();
     let is_dummy = |at: IVec3| {
@@ -419,20 +562,21 @@ fn place_dummies(
     for (at, dummy) in &decorations.decorations.dummies {
         if is_dummy(*at) {
             wanted.insert(*at, (dummy.clone(), dummy.text(language).to_string()));
-            pending.remove(at);
+            state.pending.remove(at);
         }
     }
-    pending.retain(|at, _| is_dummy(*at));
-    for (at, dummy) in pending.iter() {
+    state.pending.retain(|at, _| is_dummy(*at));
+    for (at, dummy) in state.pending.iter() {
         wanted
             .entry(*at)
             .or_insert_with(|| (dummy.clone(), dummy.text(language).to_string()));
     }
-    drawn.retain(|at, shown| {
+    state.drawn.retain(|at, shown| {
         let keep = wanted.get(at).is_some_and(|(data, text)| {
             shown.skin == data.skin.clone().validated()
                 && shown.animation == data.animation
                 && shown.text == *text
+                && shown.icons == icons_ready
         });
         if !keep {
             commands.entity(shown.root).despawn();
@@ -442,11 +586,15 @@ fn place_dummies(
         }
         keep
     });
-    if drawn.values().any(|shown| figures.get(shown.root).is_err()) {
-        drawn.clear();
+    if state
+        .drawn
+        .values()
+        .any(|shown| figures.get(shown.root).is_err())
+    {
+        state.drawn.clear();
     }
     for (at, (data, text)) in wanted {
-        if drawn.contains_key(&at) {
+        if state.drawn.contains_key(&at) {
             continue;
         }
         let (root, board) = spawn_dummy(
@@ -460,18 +608,31 @@ fn place_dummies(
             &text,
             &mut font_cx,
             &mut layout_cx,
+            &content,
         );
-        drawn.insert(
+        state.drawn.insert(
             at,
             DrawnDummy {
                 skin: data.skin.clone().validated(),
                 animation: data.animation,
                 text,
+                icons: icons_ready,
                 root,
                 board,
             },
         );
     }
+}
+
+/// What the dummy system remembers between frames: the dummies drawn, the ones waiting for
+/// their chunk, and the world it saw last time.
+#[derive(Default)]
+struct DummyState {
+    drawn: HashMap<IVec3, DrawnDummy>,
+    pending: HashMap<IVec3, DummyData>,
+    chunks_seen: usize,
+    language_seen: Option<Language>,
+    icons_seen: bool,
 }
 
 /// Poses each dummy's body from its animation clip.

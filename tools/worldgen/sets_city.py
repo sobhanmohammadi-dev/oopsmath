@@ -311,7 +311,7 @@ def add_entry_rule(room, title_key, body_key, extra_actions=()):
     add_rule(f"sets-city-stage-{state}-brief", f"Stage {state}: brief", condition, actions)
 
 
-def add_complete_rule(room, terms, title_key, body_key):
+def add_complete_rule(room, terms, title_key, body_key, extra_actions=()):
     state = room.stage
     condition = " and ".join(
         [inside(room.area)] + list(terms) + [is_at(room.exit_seal, "gold_block")]
@@ -319,6 +319,7 @@ def add_complete_rule(room, terms, title_key, body_key):
     actions = [
         destroy(room.exit_door),
         put_air(room.exit_seal),
+        *extra_actions,
         big(title_key, body_key, "btn_continue"),
     ]
     add_rule(f"sets-city-stage-{state}-done", f"Stage {state}: complete", condition, actions)
@@ -779,14 +780,15 @@ def stage_7(room):
     tray = room.cells(3, 17, 4, 17)
     room.tray(3, 17, 4, 17)
     room.dummy(20, 3, "Guard", "point", "s7_dummy")
-    allowed = '["oak_planks", "oak_log"]'
-    outside = f"player.block_outside({allowed})"
+    # The gate refuses stone, the one block of the room outside R; blocks left over from
+    # earlier missions do not close it.
+    wrong = 'player.holds("stone")'
+    carries = 'player.holds("oak_planks") and player.holds("oak_log")'
     add_entry_rule(room, "s7_title", "s7_brief")
     add_rule(
         "sets-city-stage-7-gate-open",
         "Stage 7: open the gate for carried members of R",
-        f"{is_at(gate_cell, 'barrier')} and {inside(approach)} and player.holds(\"oak_planks\") "
-        f"and player.holds(\"oak_log\") and not {outside}",
+        f"{is_at(gate_cell, 'barrier')} and {inside(approach)} and {carries} and not {wrong}",
         [destroy(gate_box), small("s7_gate_open", 5)],
     )
     close_actions = [
@@ -794,15 +796,14 @@ def stage_7(room):
     ]
     add_rule(
         "sets-city-stage-7-gate-close",
-        "Stage 7: close the gate when a carried block is not in R",
-        f"not {is_at(gate_cell, 'barrier')} and {inside(approach)} and "
-        f"({outside} or not player.holds(\"oak_planks\") or not player.holds(\"oak_log\"))",
+        "Stage 7: close the gate when stone is carried or a member of R is missing",
+        f"not {is_at(gate_cell, 'barrier')} and {inside(approach)} and ({wrong} or not ({carries}))",
         close_actions,
     )
     add_rule(
         "sets-city-stage-7-gate-wrong",
-        "Stage 7: the gate explains a block outside R",
-        f"{inside(approach)} and {outside}",
+        "Stage 7: the gate explains stone, a block outside R",
+        f"{inside(approach)} and {wrong}",
         [big("s7_gate_wrong_title", "s7_gate_wrong", "btn_got")],
     )
     add_complete_rule(
@@ -1268,12 +1269,38 @@ def stage_23(room):
     room.tray(11, 13, 12, 13)
     room.supply(18, 16, "gold_block")
     button = room.cells(18, 16, 18, 16)
+    gold_cell = room.at(18, 65, 16)
+    # A hidden flag on the wall top records that the tray was filled once: the gold block
+    # answers only after the player tested the tray, and it comes back until then.
+    flag = room.at(24, 68, 2)
+    door_cell = (DOOR_BOX[22][0][0], 65, DOOR_BOX[22][0][2])
     add_entry_rule(room, "s23_title", "s23_brief")
+    add_rule(
+        "sets-city-stage-23-test",
+        "Stage 23: note that the tray was filled to test the answer",
+        f"{inside(room.area)} and {count(tray, 'any')} > 0 and {is_at(flag, 'air')} "
+        f"and {is_at(door_cell, 'barrier')}",
+        [put_at(flag, "diamond_block")],
+    )
     add_small_rule("sets-city-stage-23-wrong", room, [f"{count(tray, 'any')} > 0"], "s23_wrong")
+    add_rule(
+        "sets-city-stage-23-guard",
+        "Stage 23: the gold block waits for the tray test",
+        f"{is_at(door_cell, 'barrier')} and {is_at(gold_cell, 'air')} and {is_at(flag, 'air')}",
+        [
+            put_at(gold_cell, "gold_block"),
+            big("s23_need_test_title", "s23_need_test"),
+        ],
+    )
     add_complete_rule(
         room,
-        [f"{count(tray, 'any')} == 0", f"{count(button, 'gold_block')} == 0"],
+        [
+            f"{count(tray, 'any')} == 0",
+            f"{count(button, 'gold_block')} == 0",
+            is_at(flag, "diamond_block"),
+        ],
         "s23_done_title", "s23_done",
+        extra_actions=[put_air(flag)],
     )
 
 
